@@ -1449,13 +1449,13 @@ async function startCam(mode){
   camMode=mode;
   $("camTitle").textContent=mode==="in"?"Punch-in selfie":"Punch-out selfie";
   $("camHint").textContent="Hold the phone away - head to belt and the background must show";
-  show("cam");
+  $("cam").classList.add("show");
   try{
     camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:false});
     $("camVideo").srcObject=camStream;
 }catch(e){cancelCam();alert("Camera nahi khula: "+e.name+". WhatsApp/Instagram ke andar mat kholo - Chrome ya Safari use karo, aur camera Allow karo.");}
 }
-function cancelCam(){if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null;}hideEl("cam");selfieCb=null;}
+function cancelCam(){if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null;}$("cam").classList.remove("show");selfieCb=null;}
 async function snap(){
   const v=$("camVideo"),c=$("snapCanvas");
   if(!v.videoWidth){toast("Camera is getting ready, one moment");return;}
@@ -1471,7 +1471,7 @@ async function snap(){
 async function startSelfie(title,hint,cb){
   selfieCb=cb;camMode=null;
   $("camTitle").textContent=title;$("camHint").textContent=hint||"Hold the phone away - head to waist and background must show";
-  show("cam");
+  $("cam").classList.add("show");
   try{ camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:false}); $("camVideo").srcObject=camStream; }
   catch(e){cancelCam();toast("Camera access is required. Allow the camera and try again.");}
 }
@@ -1541,7 +1541,7 @@ async function doPunch(mode,selfie){
     $("byeMsg").textContent=m;
     const q=pickDaily(QUOTES,5);
     $("byeQuote").innerHTML='<b>Today\'s lesson:</b> "'+q[0]+'"';
-    show("bye");
+    $("bye").classList.add("show");
     const live=LS.live();delete live[me.id];LS.saveLive(live);
   }
 }
@@ -1550,10 +1550,10 @@ function runScan(mode){
   return new Promise(res=>{
     $("scanTitle").textContent=mode==="in"?"Verifying punch-in":"Verifying punch-out";
     ["sc1","sc2","sc3","sc4"].forEach(id=>$(id).classList.remove("done"));
-    show("scan");
+    $("scan").classList.add("show");
     const steps=["sc1","sc2","sc3","sc4"];let i=0;
     const iv=setInterval(()=>{if(i<steps.length){$(steps[i]).classList.add("done");i++;}
-      else{clearInterval(iv);setTimeout(()=>{hideEl("scan");res();},420);}},320);
+      else{clearInterval(iv);setTimeout(()=>{$("scan").classList.remove("show");res();},420);}},320);
   });
 }
 
