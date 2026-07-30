@@ -1,70 +1,86 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="titanium">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#0071E3" id="metaTheme">
+<meta name="theme-color" content="#29B6F6" id="metaTheme">
 <title>PropBillion Pulse</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='11' fill='%231a1a1c'/%3E%3Cpath d='M6 24h6l4-12 6 24 5-16 3 8h12' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
+/* ============================================================
+   THEME SYSTEM v6 - 4 named premium themes (replaces old
+   light/dark/grey/graphite mode toggle entirely)
+   ============================================================ */
 :root{
-  --bg:#F5F5F7; --bg2:#FFFFFF; --card:#FFFFFF; --ink:#1D1D1F; --ink2:#424245; --sub:#86868B;
-  --line:#E8E8ED; --line2:#D2D2D7; --field:#F0F0F3; --field2:#F7F7FA;
-  --brand:#0071E3; --brand2:#0A5FC4; --brand-bg:#E8F2FE;
-  --green:#34C759; --green2:#248A3D; --green-bg:#E5F8EA;
-  --amber:#FF9F0A; --amber2:#B26B00; --amber-bg:#FFF4E0;
-  --red:#FF3B30; --red2:#C72A20; --red-bg:#FFEBEA;
-  --violet:#AF52DE; --violet-bg:#F4E9FB;
-  --gold:#C8911B; --gold-bg:#FBF3E0;
-  --shadow:0 1px 2px rgba(0,0,0,.04),0 8px 28px rgba(0,0,0,.06);
-  --shadow2:0 12px 40px rgba(0,0,0,.12);
+  --bg:#121316; --bg2:#191B1F; --card:#1E2126; --ink:#F2F3F5; --ink2:#C9CCD3; --sub:#8A8F99;
+  --line:#2C2F36; --line2:#3A3E47; --field:#1E2126; --field2:#191B1F;
+  --brand:#29B6F6; --brand2:#0E4C6B; --brand-bg:#123246;
+  --green:#30D158; --green2:#30D158; --green-bg:#10301A;
+  --amber:#FFD60A; --amber2:#FFD60A; --amber-bg:#2E2A0B;
+  --red:#FF6961; --red2:#FF6961; --red-bg:#321411;
+  --violet:#5FE0C8; --violet-bg:#0F2E28;
+  --gold:#5FE0C8; --gold-bg:#0F2E28;
+  --onBrand:#08141C; --onAccent:#08141C;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px rgba(0,0,0,.5);
+  --shadow2:0 14px 44px rgba(0,0,0,.6);
   --r:22px; --r2:16px;
   --safe-top:env(safe-area-inset-top,0px);
   --safe-bot:env(safe-area-inset-bottom,0px);
   --t:.22s cubic-bezier(.4,0,.2,1);
 }
-html[data-theme="dark"]{
-  --bg:#000000; --bg2:#0A0A0C; --card:#1C1C1E; --ink:#F5F5F7; --ink2:#D1D1D6; --sub:#8E8E93;
-  --line:#2C2C2E; --line2:#3A3A3C; --field:#1C1C1E; --field2:#161618;
-  --brand:#0A84FF; --brand2:#0071E3; --brand-bg:#102A47;
+html[data-theme="sunlit"]{
+  --bg:#FFFBEF; --bg2:#FFFFFF; --card:#FFFFFF; --ink:#2B2415; --ink2:#4A3F26; --sub:#8C7F5C;
+  --line:#F0E6C8; --line2:#E3D6AC; --field:#FBF3DC; --field2:#FDF8EB;
+  --brand:#E0AC3E; --brand2:#B98B25; --brand-bg:#FBEFD2;
+  --green:#34C759; --green2:#248A3D; --green-bg:#E5F8EA;
+  --amber:#FF9F0A; --amber2:#B26B00; --amber-bg:#FFF4E0;
+  --red:#FF3B30; --red2:#C72A20; --red-bg:#FFEBEA;
+  --violet:#AF52DE; --violet-bg:#F4E9FB;
+  --gold:#C8911B; --gold-bg:#FBF3E0;
+  --onBrand:#2B2211; --onAccent:#2B2211;
+  --shadow:0 1px 2px rgba(120,90,20,.06),0 8px 28px rgba(120,90,20,.10);
+  --shadow2:0 12px 40px rgba(120,90,20,.18);
+}
+html[data-theme="golden"]{
+  --bg:#FFF7DE; --bg2:#FFFFFF; --card:#FFFFFF; --ink:#3A2E12; --ink2:#5A481F; --sub:#8C7A4A;
+  --line:#F0DFA8; --line2:#E2CD84; --field:#FBEFC7; --field2:#FDF6DF;
+  --brand:#D9A441; --brand2:#A97C2A; --brand-bg:#F7E6BE;
+  --green:#34C759; --green2:#248A3D; --green-bg:#E5F8EA;
+  --amber:#FF9F0A; --amber2:#B26B00; --amber-bg:#FFF4E0;
+  --red:#FF3B30; --red2:#C72A20; --red-bg:#FFEBEA;
+  --violet:#AF52DE; --violet-bg:#F4E9FB;
+  --gold:#B98B25; --gold-bg:#F7E6BE;
+  --onBrand:#3A2E12; --onAccent:#3A2E12;
+  --shadow:0 1px 2px rgba(120,90,10,.07),0 8px 28px rgba(120,90,10,.12);
+  --shadow2:0 12px 40px rgba(120,90,10,.2);
+}
+html[data-theme="crimson"]{
+  --bg:#0B0B0C; --bg2:#131314; --card:#1A1A1B; --ink:#F2EFE9; --ink2:#CFC9BE; --sub:#8F887C;
+  --line:#2A2725; --line2:#3A3632; --field:#1A1A1B; --field2:#131314;
+  --brand:#C8102E; --brand2:#7A0C1C; --brand-bg:#2E0E14;
   --green:#30D158; --green2:#30D158; --green-bg:#0E2C16;
-  --amber:#FFD60A; --amber2:#FFD60A; --amber-bg:#2E2509;
+  --amber:#FFC300; --amber2:#FFC300; --amber-bg:#2E2509;
   --red:#FF453A; --red2:#FF453A; --red-bg:#2E0F0D;
-  --violet:#BF5AF2; --violet-bg:#241033;
-  --gold:#E0A82E; --gold-bg:#2B2208;
-  --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 28px rgba(0,0,0,.5);
-  --shadow2:0 12px 40px rgba(0,0,0,.6);
-}
-html[data-theme="grey"]{
-  --bg:#E3E4E8; --bg2:#F2F3F6; --card:#FBFBFD; --ink:#1D1D1F; --ink2:#3A3A3E; --sub:#6E6E76;
-  --line:#D2D4DA; --line2:#BFC2CA; --field:#E7E8ED; --field2:#F0F1F4;
-  --brand:#5E5CE6; --brand2:#3634A3; --brand-bg:#E6E5FB;
-  --green:#248A3D; --green2:#1B6E30; --green-bg:#E0F2E5;
-  --amber:#B26B00; --amber2:#8A5200; --amber-bg:#F7EAD4;
-  --red:#C72A20; --red2:#A01F17; --red-bg:#F8E4E2;
-  --violet:#7D4FD6; --violet-bg:#ECE4F9; --gold:#9C7115; --gold-bg:#F3EAD6;
-  --shadow:0 1px 2px rgba(40,40,55,.07),0 8px 28px rgba(40,40,55,.12);
-  --shadow2:0 12px 40px rgba(40,40,55,.2);
-}
-html[data-theme="graphite"]{
-  --bg:#16181D; --bg2:#1E2127; --card:#23262E; --ink:#ECEDF1; --ink2:#C4C6CE; --sub:#8A8D97;
-  --line:#31343D; --line2:#3E4250; --field:#23262E; --field2:#1C1F25;
-  --brand:#64D2FF; --brand2:#0A84FF; --brand-bg:#13303F;
-  --green:#30D158; --green2:#30D158; --green-bg:#10301A;
-  --amber:#FFD60A; --amber2:#FFD60A; --amber-bg:#2E2A0B;
-  --red:#FF6961; --red2:#FF6961; --red-bg:#321411;
-  --violet:#BF5AF2; --violet-bg:#251238; --gold:#E5B53A; --gold-bg:#2E2609;
-  --shadow:0 1px 2px rgba(0,0,0,.45),0 10px 30px rgba(0,0,0,.5);
-  --shadow2:0 14px 44px rgba(0,0,0,.6);
+  --violet:#FFC300; --violet-bg:#2E2509;
+  --gold:#C89A1E; --gold-bg:#2B2208;
+  --onBrand:#FFFFFF; --onAccent:#1A1200;
+  --shadow:0 1px 2px rgba(0,0,0,.5),0 10px 30px rgba(0,0,0,.55);
+  --shadow2:0 14px 44px rgba(0,0,0,.65);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
 html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
   font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Segoe UI",Roboto,Inter,system-ui,sans-serif;
   -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;
   transition:background var(--t),color var(--t);}
-body{max-width:540px;margin:0 auto;min-height:100vh;min-height:100dvh;position:relative;overflow-x:hidden;}
+body{
+  max-width:540px;margin:0 auto;min-height:100vh;min-height:100dvh;position:relative;overflow-x:hidden;
+  background-image:radial-gradient(circle at 12% 0%, color-mix(in srgb,var(--brand) 7%,transparent), transparent 42%),
+                   radial-gradient(circle at 88% 18%, color-mix(in srgb,var(--violet) 6%,transparent), transparent 40%);
+  background-attachment:fixed;background-color:var(--bg);
+}
 .num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum";}
 button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;}
 input,select,textarea{font-family:inherit;font-size:16px;}
@@ -91,7 +107,8 @@ input,select,textarea{font-family:inherit;font-size:16px;}
 
 /* ---------- generic ---------- */
 .wrap{padding:18px 18px calc(46px + var(--safe-bot));}
-.card{background:var(--card);border:.5px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);}
+.card{background:var(--card);border:.5px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);transition:box-shadow .25s var(--t),transform .15s var(--t);}
+.card:active{transform:scale(.995);}
 .h1{font-size:28px;font-weight:680;letter-spacing:-.03em;margin:0 0 5px;}
 .sub{color:var(--sub);font-size:14px;line-height:1.5;margin:0;letter-spacing:-.006em;}
 .field{width:100%;padding:15px 16px;border:1px solid var(--line2);border-radius:14px;background:var(--field);
@@ -107,13 +124,13 @@ select.field{appearance:none;-webkit-appearance:none;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%2386868B' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
   background-repeat:no-repeat;background-position:right 14px center;padding-right:42px;}
 textarea.field{resize:vertical;min-height:84px;line-height:1.5;}
-.bigbtn{width:100%;padding:16px;border-radius:15px;background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;font-size:16px;font-weight:600;
-  letter-spacing:-.01em;transition:transform .1s,opacity var(--t),box-shadow var(--t);box-shadow:0 6px 20px color-mix(in srgb,var(--brand) 30%,transparent);}
-.bigbtn:active{transform:scale(.98);}
-.bigbtn.green{background:linear-gradient(135deg,var(--green),var(--green2));box-shadow:0 6px 20px color-mix(in srgb,var(--green) 30%,transparent);}
-.bigbtn.danger{background:linear-gradient(135deg,#FF5B52,var(--red));box-shadow:0 6px 20px color-mix(in srgb,var(--red) 28%,transparent);}
+.bigbtn{width:100%;padding:16px;border-radius:15px;background:linear-gradient(135deg,var(--brand),var(--brand2));color:var(--onBrand,#fff);font-size:16px;font-weight:600;
+  letter-spacing:-.01em;transition:transform .12s cubic-bezier(.4,0,.2,1),opacity var(--t),box-shadow .25s var(--t),filter .12s;box-shadow:0 8px 24px color-mix(in srgb,var(--brand) 32%,transparent);}
+.bigbtn:active{transform:scale(.97);filter:brightness(.94);}
+.bigbtn.green{background:linear-gradient(135deg,var(--green),var(--green2));box-shadow:0 8px 24px color-mix(in srgb,var(--green) 32%,transparent);color:#062b0d;}
+.bigbtn.danger{background:linear-gradient(135deg,#FF5B52,var(--red));box-shadow:0 8px 24px color-mix(in srgb,var(--red) 30%,transparent);color:#fff;}
 .bigbtn.ghost{background:var(--field);color:var(--ink);box-shadow:none;border:.5px solid var(--line);}
-.bigbtn.gold{background:linear-gradient(135deg,#E0A82E,var(--gold));box-shadow:0 6px 20px color-mix(in srgb,var(--gold) 28%,transparent);}
+.bigbtn.gold{background:linear-gradient(135deg,#E0A82E,var(--gold));box-shadow:0 8px 24px color-mix(in srgb,var(--gold) 30%,transparent);color:var(--onAccent,#111);}
 .bigbtn[disabled]{opacity:.4;pointer-events:none;}
 .linkbtn{color:var(--brand);font-weight:560;font-size:14px;padding:9px;letter-spacing:-.01em;}
 .center{text-align:center;}
@@ -136,17 +153,21 @@ textarea.field{resize:vertical;min-height:84px;line-height:1.5;}
 .admin-hero .logo-mark{background:linear-gradient(135deg,#1D1D1F,#3A3A3C);box-shadow:0 16px 40px rgba(0,0,0,.3);}
 
 /* ---------- daily motivation ---------- */
-.motiv{border-radius:var(--r);padding:20px;margin-bottom:14px;color:#fff;position:relative;overflow:hidden;
-  background:linear-gradient(135deg,var(--brand) 0%,var(--violet) 100%);box-shadow:0 12px 34px color-mix(in srgb,var(--brand) 26%,transparent);}
+.motiv{border-radius:var(--r);padding:20px;margin-bottom:14px;color:#fff;position:relative;overflow:hidden;cursor:pointer;
+  background:linear-gradient(135deg,var(--brand) 0%,var(--violet) 100%);box-shadow:0 12px 34px color-mix(in srgb,var(--brand) 26%,transparent);transition:transform .12s var(--t);}
+.motiv:active{transform:scale(.985);}
 .motiv::after{content:"";position:absolute;right:-34px;top:-34px;width:130px;height:130px;border-radius:99px;background:rgba(255,255,255,.1);}
-.motiv .ql{font-size:10px;font-weight:680;letter-spacing:.16em;opacity:.85;text-transform:uppercase;margin-bottom:9px;}
-.motiv .qt{font-size:17px;font-weight:580;line-height:1.45;letter-spacing:-.015em;position:relative;z-index:1;}
+.motiv .ql{font-size:10px;font-weight:680;letter-spacing:.16em;opacity:.85;text-transform:uppercase;margin-bottom:9px;display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.motiv .ql .refreshhint{font-size:8.5px;opacity:.7;text-transform:none;letter-spacing:.02em;font-weight:600;}
+.motiv .qt{font-size:17px;font-weight:580;line-height:1.45;letter-spacing:-.015em;position:relative;z-index:1;transition:opacity .18s;}
 .motiv .qa{font-size:12.5px;opacity:.82;margin-top:9px;letter-spacing:-.01em;}
 .tipgrid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:16px;}
-.tipc{border-radius:var(--r2);padding:14px 15px;border:.5px solid var(--line);background:var(--card);box-shadow:var(--shadow);}
-.tipc .th{font-size:9.5px;font-weight:680;letter-spacing:.1em;text-transform:uppercase;display:flex;align-items:center;gap:6px;margin-bottom:8px;}
-.tipc .tt{font-size:13px;line-height:1.46;font-weight:480;color:var(--ink2);letter-spacing:-.008em;}
+.tipc{border-radius:var(--r2);padding:14px 15px;border:.5px solid var(--line);background:var(--card);box-shadow:var(--shadow);cursor:pointer;transition:transform .12s var(--t);}
+.tipc:active{transform:scale(.97);}
+.tipc .th{font-size:9.5px;font-weight:680;letter-spacing:.1em;text-transform:uppercase;display:flex;align-items:center;gap:6px;margin-bottom:8px;justify-content:space-between;}
+.tipc .tt{font-size:13px;line-height:1.46;font-weight:480;color:var(--ink2);letter-spacing:-.008em;transition:opacity .18s;}
 .tipc.pro .th{color:var(--brand);} .tipc.groom .th{color:var(--violet);}
+.tiprefresh{font-size:12px;opacity:.55;}
 
 /* ---------- scorecards ---------- */
 .scorerow{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;}
@@ -159,6 +180,7 @@ textarea.field{resize:vertical;min-height:84px;line-height:1.5;}
 
 /* ---------- clock ---------- */
 .clockcard{padding:30px 20px 24px;text-align:center;position:relative;overflow:hidden;}
+.clockcard::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% -10%,color-mix(in srgb,var(--brand) 10%,transparent),transparent 60%);pointer-events:none;}
 .ring{width:200px;height:200px;margin:4px auto 18px;position:relative;}
 .ring svg{transform:rotate(-90deg);}
 .ring .time{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
@@ -177,7 +199,7 @@ textarea.field{resize:vertical;min-height:84px;line-height:1.5;}
 /* ---------- live monitor (prominent) ---------- */
 .mon{border-radius:var(--r);padding:18px;margin-top:14px;position:relative;overflow:hidden;
   background:linear-gradient(160deg,#0B1437 0%,#16235C 100%);color:#fff;box-shadow:0 12px 34px rgba(11,20,55,.32);}
-html[data-theme="dark"] .mon{background:linear-gradient(160deg,#10182E 0%,#1B2A55 100%);}
+html[data-theme="crimson"] .mon,html[data-theme="titanium"] .mon{background:linear-gradient(160deg,#10182E 0%,#1B2A55 100%);}
 .mon h3{margin:0;font-size:13.5px;font-weight:680;letter-spacing:.01em;display:flex;align-items:center;gap:11px;color:#fff;}
 .mon .liveled{position:relative;width:9px;height:9px;flex:none;}
 .mon .liveled .core{position:absolute;inset:0;border-radius:99px;background:#30F58A;box-shadow:0 0 10px #30F58A,0 0 3px #fff;animation:livecore .9s ease-in-out infinite;}
@@ -191,9 +213,7 @@ html[data-theme="dark"] .mon{background:linear-gradient(160deg,#10182E 0%,#1B2A5
 .mon .rec .rd{width:8px;height:8px;border-radius:99px;background:#FF4D4D;animation:recblink 1s steps(1) infinite;box-shadow:0 0 10px #FF4D4D;}
 @keyframes recblink{0%,49%{opacity:1;}50%,100%{opacity:.2;}}
 .mon .foot{margin-top:13px;font-size:12px;color:#9FB0E0;text-align:center;letter-spacing:-.01em;}
-/* idle (not punched in) - no blink, muted */
 .mon.idle{background:linear-gradient(160deg,#2A2E38 0%,#3A3F4C 100%);box-shadow:0 8px 24px rgba(0,0,0,.18);}
-html[data-theme="dark"] .mon.idle{background:linear-gradient(160deg,#1A1C22 0%,#26282F 100%);}
 .mon.idle .liveled .core{background:#8A8F99;box-shadow:none;animation:none;transform:scale(.85);}
 .mon.idle .liveled .ring1,.mon.idle .liveled .ring2{display:none;}
 .mon.idle .lt{-webkit-text-fill-color:#AEB3BD;color:#AEB3BD;background:none;animation:none;}
@@ -217,6 +237,10 @@ html[data-theme="dark"] .mon.idle{background:linear-gradient(160deg,#1A1C22 0%,#
 .drawer .dbody{flex:1;overflow-y:auto;padding:8px 0;-webkit-overflow-scrolling:touch;}
 .dsec{font-size:11px;font-weight:680;letter-spacing:.06em;text-transform:uppercase;color:var(--sub);padding:16px 24px 6px;}
 .ditem{display:flex;align-items:center;gap:15px;padding:13px 24px;font-size:15.5px;font-weight:480;transition:background .12s;letter-spacing:-.012em;}
+.whistleblow-item{background:linear-gradient(135deg,#F0C24B,#D9A62E);color:#1D1D1F;margin:12px 16px 18px;border-radius:14px;padding:14px 16px;font-weight:700;box-shadow:0 8px 20px rgba(201,162,75,.35);}
+.whistleblow-item svg.ic{color:#1D1D1F;}
+.whistleblow-item .chev{color:#1D1D1F;}
+.whistleblow-item:active{background:linear-gradient(135deg,#E5B53A,#C8911B);}
 .ditem:active{background:var(--field);}
 .ditem svg.ic{width:21px;height:21px;color:var(--brand);flex:none;}
 .ditem .chev{margin-left:auto;color:var(--line2);}
@@ -253,6 +277,8 @@ html[data-theme="dark"] .mon.idle{background:linear-gradient(160deg,#1A1C22 0%,#
 /* ---------- admin ---------- */
 .adminbar{display:flex;gap:5px;background:var(--field);border-radius:14px;padding:4px;margin:4px 0 18px;border:.5px solid var(--line);overflow-x:auto;}
 .adminbar button{flex:1;padding:10px 6px;border-radius:11px;font-weight:560;font-size:12.5px;color:var(--sub);transition:var(--t);position:relative;white-space:nowrap;letter-spacing:-.01em;}
+.adminbar button.wbtab{color:var(--gold);font-weight:700;}
+.adminbar button.wbtab.on{background:var(--gold-bg);color:var(--gold);}
 .adminbar button.on{background:var(--bg2);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.1);}
 .adminbar .dot2{position:absolute;top:4px;right:6px;width:7px;height:7px;border-radius:99px;background:var(--red);}
 .stat{flex:1;text-align:center;padding:15px 6px;}
@@ -338,10 +364,14 @@ html[data-theme="dark"] .mon.idle{background:linear-gradient(160deg,#1A1C22 0%,#
 .cam .camtop{position:absolute;top:calc(var(--safe-top) + 18px);left:0;right:0;text-align:center;color:#fff;z-index:2;padding:0 20px;}
 .cam .camtop b{font-size:15px;font-weight:600;display:block;letter-spacing:-.01em;}
 .cam .camtop span{font-size:12px;opacity:.82;line-height:1.4;display:block;margin-top:4px;}
-.cam .guide{position:absolute;top:50%;left:50%;transform:translate(-50%,-54%);width:64%;height:66%;border:2px dashed rgba(255,255,255,.5);border-radius:130px 130px 26px 26px;z-index:1;}
+.cam .guide{position:absolute;top:50%;left:50%;transform:translate(-50%,-54%);width:64%;height:66%;border:2px dashed rgba(255,255,255,.5);border-radius:130px 130px 26px 26px;z-index:1;transition:border-color .2s,box-shadow .2s;}
+.cam .guide.fit{border-color:#30D158;border-style:solid;box-shadow:0 0 0 3000px rgba(0,0,0,0) ,0 0 24px rgba(48,209,88,.5);}
+.fitstatus{position:absolute;top:calc(50% + 34%);left:50%;transform:translateX(-50%);z-index:2;color:#fff;font-size:13px;font-weight:600;background:rgba(0,0,0,.45);padding:7px 16px;border-radius:99px;letter-spacing:-.01em;white-space:nowrap;}
+.fitstatus.fit{background:rgba(48,209,88,.85);}
 .cam .camctl{position:absolute;bottom:calc(var(--safe-bot) + 34px);left:0;right:0;display:flex;align-items:center;justify-content:center;z-index:2;}
-.cam .shutter{width:76px;height:76px;border-radius:99px;background:#fff;border:5px solid rgba(255,255,255,.4);transition:transform .1s;}
+.cam .shutter{width:76px;height:76px;border-radius:99px;background:#fff;border:5px solid rgba(255,255,255,.4);transition:transform .1s,opacity .2s,background .2s;}
 .cam .shutter:active{transform:scale(.92);}
+.cam .shutter[disabled]{opacity:.35;background:#999;pointer-events:none;}
 .cam .xbtn{position:absolute;top:calc(var(--safe-top) + 16px);left:18px;color:#fff;font-size:26px;z-index:3;width:40px;height:40px;}
 
 /* ---------- scan ---------- */
@@ -361,23 +391,19 @@ html[data-theme="dark"] .mon.idle{background:linear-gradient(160deg,#1A1C22 0%,#
 .scan .st.done .ck{background:var(--green);border-color:var(--green);color:#fff;}
 
 /* ========== v5 components ========== */
-/* premium clock + score circles */
 .ring svg{filter:drop-shadow(0 6px 18px color-mix(in srgb,var(--brand) 26%,transparent));}
 .clockcard .time .hm{font-size:46px;font-weight:680;letter-spacing:-.03em;background:linear-gradient(180deg,var(--ink),color-mix(in srgb,var(--ink) 60%,var(--sub)));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
 .clockcard .time .dt{letter-spacing:.04em;text-transform:uppercase;font-size:10.5px;font-weight:600;color:var(--sub);}
 .donut{position:relative;filter:drop-shadow(0 4px 12px rgba(0,0,0,.08));}
 .donut .pct{font-weight:680;letter-spacing:-.02em;}
 .youcontrol{margin-top:7px;text-align:center;font-size:11.5px;font-weight:600;letter-spacing:.02em;color:var(--green2);}
-/* visit counters */
 .visitrow{display:flex;gap:10px;margin-bottom:14px;}
 .visitc{flex:1;background:var(--card);border:.5px solid var(--line);border-radius:var(--r2);padding:13px 14px;box-shadow:var(--shadow);}
 .visitc .vn{font-size:25px;font-weight:700;letter-spacing:-.02em;}
 .visitc .vl{font-size:11px;color:var(--sub);font-weight:560;margin-top:2px;}
 .visitc.hot .vn{color:var(--red);} .visitc.warm .vn{color:var(--amber);} .visitc.cold .vn{color:var(--brand);}
-/* temperature dots */
 .tdot{display:inline-block;width:9px;height:9px;border-radius:50%;vertical-align:middle;margin-right:5px;box-shadow:0 0 0 2px color-mix(in srgb,var(--bg2) 60%,transparent);}
 .tdot.hot{background:var(--red);box-shadow:0 0 8px var(--red);} .tdot.warm{background:var(--amber);box-shadow:0 0 8px var(--amber);} .tdot.cold{background:var(--green);box-shadow:0 0 8px var(--green);}
-/* vacation widgets */
 .vacw{background:linear-gradient(140deg,color-mix(in srgb,var(--brand) 12%,var(--card)),var(--card));border:.5px solid var(--line);border-radius:var(--r);padding:17px 18px;margin-bottom:12px;box-shadow:var(--shadow);position:relative;overflow:hidden;}
 .vacw.intl{background:linear-gradient(140deg,color-mix(in srgb,var(--gold) 16%,var(--card)),var(--card));}
 .vacw .vh{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--sub);display:flex;align-items:center;gap:6px;}
@@ -388,13 +414,11 @@ html[data-theme="dark"] .mon.idle{background:linear-gradient(160deg,#1A1C22 0%,#
 .vmeta{display:flex;justify-content:space-between;margin-top:11px;font-size:12px;}
 .vmeta b{font-weight:640;} .vmeta .vpct{font-weight:720;font-size:14px;}
 .vstrip{display:flex;justify-content:space-between;margin-top:8px;font-size:11px;color:var(--sub);}
-/* grooming widget */
 .groomw{display:flex;align-items:center;gap:13px;background:var(--card);border:.5px solid var(--line);border-radius:var(--r2);padding:13px 15px;margin-bottom:14px;box-shadow:var(--shadow);}
 .groomw .gi{width:38px;height:38px;border-radius:11px;background:var(--violet-bg);display:grid;place-items:center;font-size:19px;flex:none;}
 .groomw .gtxt{flex:1;} .groomw .gtxt b{font-size:13.5px;font-weight:620;} .groomw .gtxt span{display:block;font-size:11.5px;color:var(--sub);margin-top:1px;}
 .gcyc{font-size:11px;font-weight:600;padding:3px 9px;border-radius:20px;}
 .gcyc.ok{background:var(--green-bg);color:var(--green2);} .gcyc.pend{background:var(--amber-bg);color:var(--amber2);}
-/* incentive / booking cards */
 .incsum{display:flex;gap:10px;margin-bottom:14px;}
 .incsum>div{flex:1;background:var(--card);border:.5px solid var(--line);border-radius:var(--r2);padding:13px 14px;box-shadow:var(--shadow);}
 .incsum .in{font-size:19px;font-weight:700;letter-spacing:-.02em;} .incsum .il{font-size:10.5px;color:var(--sub);font-weight:560;margin-top:2px;}
@@ -402,19 +426,24 @@ html[data-theme="dark"] .mon.idle{background:linear-gradient(160deg,#1A1C22 0%,#
 .credit{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:640;padding:3px 10px;border-radius:20px;}
 .credit.yes{background:var(--green-bg);color:var(--green2);} .credit.no{background:var(--amber-bg);color:var(--amber2);}
 .tentnote{font-size:11px;color:var(--sub);font-style:italic;margin-top:6px;line-height:1.4;}
-.flabel{display:block;font-size:12px;font-weight:560;color:var(--sub);margin:10px 2px 5px;}
-/* watermark */
-#wmark{position:fixed;inset:0;z-index:9990;pointer-events:none;display:none;opacity:.06;overflow:hidden;}
-#wmark.on{display:block;}
-#wmark .wm{position:absolute;font-size:13px;font-weight:700;color:var(--ink);white-space:nowrap;transform:rotate(-30deg);}
-/* theme chooser */
-.themerow{display:flex;gap:8px;padding:4px 20px 10px;}
-.thchip{flex:1;text-align:center;padding:9px 0;border-radius:12px;border:1.5px solid var(--line);font-size:11px;font-weight:600;color:var(--sub);transition:var(--t);}
-.thchip.on{border-color:var(--brand);color:var(--brand);background:var(--brand-bg);}
-.thchip .sw{width:18px;height:18px;border-radius:50%;margin:0 auto 5px;border:1px solid var(--line2);}
-/* daily accent pill */
-.dailypill{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:640;padding:4px 11px;border-radius:20px;margin-bottom:10px;}
-/* goodbye */
+
+/* ---------- v6 premium appearance: theme chips + language chips ---------- */
+.appear-row{display:flex;gap:9px;padding:6px 20px 6px;flex-wrap:wrap;}
+.thchip2{position:relative;flex:1;min-width:0;text-align:left;padding:12px 12px 11px;border-radius:16px;border:1.5px solid var(--line);
+  background:var(--card);transition:transform .15s var(--t),border-color var(--t),box-shadow var(--t);overflow:hidden;}
+.thchip2:active{transform:scale(.96);}
+.thchip2 .swatches{display:flex;gap:4px;margin-bottom:8px;}
+.thchip2 .swatches i{width:14px;height:14px;border-radius:50%;display:block;box-shadow:0 1px 3px rgba(0,0,0,.25);}
+.thchip2 .tname{font-size:11.5px;font-weight:700;letter-spacing:-.01em;display:block;line-height:1.25;}
+.thchip2 .tmood{font-size:9.5px;color:var(--sub);display:block;margin-top:2px;font-weight:560;}
+.thchip2 .ck{position:absolute;top:8px;right:8px;width:18px;height:18px;border-radius:99px;display:none;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.3);}
+.thchip2.on{border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 18%,transparent),0 8px 20px color-mix(in srgb,var(--brand) 20%,transparent);}
+.thchip2.on .ck{display:flex;background:var(--brand);}
+.langrow{display:flex;gap:9px;padding:6px 20px 14px;}
+.langchip{flex:1;text-align:center;padding:11px 6px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);font-size:13px;font-weight:700;letter-spacing:-.01em;transition:var(--t);}
+.langchip.on{border-color:var(--brand);color:var(--brand);background:var(--brand-bg);}
+.appear-hint{font-size:11px;color:var(--sub);padding:0 24px 10px;line-height:1.5;}
+
 /* ---------- goodbye ---------- */
 .bye{position:fixed;inset:0;z-index:130;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;padding:34px;text-align:center;}
 .bye.show{display:flex;}
@@ -431,43 +460,43 @@ html[data-theme="dark"] .mon.idle{background:linear-gradient(160deg,#1A1C22 0%,#
 <div id="loginScreen" class="wrap">
   <div id="empHero" class="login-hero">
     <div class="logo-mark"><svg viewBox="0 0 48 48" fill="none"><path d="M6 24h10l3-10 3 16 3-6h13" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-    <h1>PropBillion Pulse</h1>
-    <p>Sign in to punch in. Your account is private to you.</p>
+    <h1 data-i18n="loginTitle">PropBillion Pulse</h1>
+    <p data-i18n="loginSub">Sign in to punch in. Your account is private to you.</p>
   </div>
   <div id="adminHero" class="login-hero admin-hero hide">
     <div class="logo-mark"><svg viewBox="0 0 48 48" fill="none"><path d="M6 24h10l3-10 3 16 3-6h13" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-    <h1>Owner Console</h1>
-    <p>Admin access only. All rights reserved.</p>
+    <h1 data-i18n="ownerTitle">Owner Console</h1>
+    <p data-i18n="ownerSub">Admin access only. All rights reserved.</p>
   </div>
 
   <div class="seg" style="margin-top:26px;">
-    <button id="tabEmp" class="on" onclick="setLoginTab('emp')">Employee</button>
-    <button id="tabAdmin" onclick="setLoginTab('admin')">Owner</button>
+    <button id="tabEmp" class="on" onclick="setLoginTab('emp')" data-i18n="tabEmployee">Employee</button>
+    <button id="tabAdmin" onclick="setLoginTab('admin')" data-i18n="tabOwner">Owner</button>
   </div>
 
   <div id="empLogin">
     <select id="loginName" class="field">
-      <option value="">Select your name</option>
+      <option value="" data-i18n="selectName">Select your name</option>
     </select>
     <div class="pwwrap">
-      <input id="loginPass" class="field" type="password" placeholder="Your password" autocomplete="off">
+      <input id="loginPass" class="field" type="password" data-i18n-ph="yourPassword" placeholder="Your password" autocomplete="off">
       <button class="pweye" onclick="togglePw('loginPass',this)" aria-label="show password">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
       </button>
     </div>
-    <button class="bigbtn" onclick="empLoginGo()">Sign in</button>
-    <button class="linkbtn" style="display:block;margin:12px auto 0;" onclick="openForgot()">Forgot password?</button>
+    <button class="bigbtn" onclick="empLoginGo()" data-i18n="signIn">Sign in</button>
+    <button class="linkbtn" style="display:block;margin:12px auto 0;" onclick="openForgot()" data-i18n="forgotPass">Forgot password?</button>
   </div>
 
   <div id="adminLogin" class="hide">
     <div class="pwwrap">
-      <input id="adminPassIn" class="field" type="password" placeholder="Admin password" autocomplete="off">
+      <input id="adminPassIn" class="field" type="password" data-i18n-ph="adminPassword" placeholder="Admin password" autocomplete="off">
       <button class="pweye" onclick="togglePw('adminPassIn',this)" aria-label="show password">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
       </button>
     </div>
-    <button class="bigbtn" onclick="adminLoginGo()">Open console</button>
-    <button class="linkbtn" style="display:block;margin:12px auto 0;" onclick="adminForgot()">Forgot admin password?</button>
+    <button class="bigbtn" onclick="adminLoginGo()" data-i18n="openConsole">Open console</button>
+    <button class="linkbtn" style="display:block;margin:12px auto 0;" onclick="adminForgot()" data-i18n="forgotAdminPass">Forgot admin password?</button>
   </div>
 </div>
 
@@ -475,19 +504,19 @@ html[data-theme="dark"] .mon.idle{background:linear-gradient(160deg,#1A1C22 0%,#
 <div id="setupScreen" class="wrap hide">
   <div class="login-hero">
     <div class="logo-mark"><svg viewBox="0 0 48 48" fill="none"><path d="M6 24h10l3-10 3 16 3-6h13" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-    <h1>Set your password</h1>
-    <p id="setupWho">Create a private password for your account.</p>
+    <h1 data-i18n="setPassTitle">Set your password</h1>
+    <p id="setupWho" data-i18n="setPassSub">Create a private password for your account.</p>
   </div>
   <div style="margin-top:24px;">
     <div class="pwwrap">
-      <input id="newPass1" class="field" type="password" placeholder="New password (min 4 characters)" autocomplete="off">
+      <input id="newPass1" class="field" type="password" data-i18n-ph="newPassMin" placeholder="New password (min 4 characters)" autocomplete="off">
       <button class="pweye" onclick="togglePw('newPass1',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></button>
     </div>
     <div class="pwwrap">
-      <input id="newPass2" class="field" type="password" placeholder="Confirm password" autocomplete="off">
+      <input id="newPass2" class="field" type="password" data-i18n-ph="confirmPass" placeholder="Confirm password" autocomplete="off">
       <button class="pweye" onclick="togglePw('newPass2',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></button>
     </div>
-    <button class="bigbtn" onclick="firstSetPass()">Save and continue</button>
+    <button class="bigbtn" onclick="firstSetPass()" data-i18n="saveContinue">Save and continue</button>
   </div>
 </div>
 
@@ -501,25 +530,7 @@ html[data-theme="dark"] .mon.idle{background:linear-gradient(160deg,#1A1C22 0%,#
   </div>
 
   <div class="wrap">
-    <div class="motiv">
-      <div class="ql">Today's mindset</div>
-      <div class="qt" id="motivQuote">&mdash;</div>
-      <div class="qa" id="motivBy"></div>
-    </div>
-    <div class="tipgrid">
-      <div class="tipc pro"><div class="th">&#9889; PRO TIP</div><div class="tt" id="proTip">&mdash;</div></div>
-      <div class="tipc groom"><div class="th">&#10024; GROOMING</div><div class="tt" id="groomTip">&mdash;</div></div>
-    </div>
-
-    <div class="scorerow">
-      <div class="scorec"><div class="donut" id="attDonut"></div><div class="sl">Attendance</div><div class="sv">this month</div></div>
-      <div class="scorec"><div class="donut" id="discDonut"></div><div class="sl">Discipline</div><div class="sv">this month</div></div>
-    </div>
-
-    <div id="vacHost"></div>
-    <div class="visitrow" id="visitHost"></div>
-    <div id="groomHost"></div>
-
+    <!-- TOP OF PAGE: punch circle, then break / personal-time-out right below it -->
     <div class="card clockcard">
       <div class="ring">
         <svg width="200" height="200" viewBox="0 0 200 200">
@@ -529,31 +540,53 @@ html[data-theme="dark"] .mon.idle{background:linear-gradient(160deg,#1A1C22 0%,#
         </svg>
         <div class="time">
           <div class="hm num" id="liveClock">--:--</div>
-          <div class="dt" id="liveDate">&mdash;</div>
+          <div class="dt" id="liveDate">-</div>
         </div>
       </div>
-      <div class="pill t-off statuschip" id="punchState"><span class="led"></span> Not punched in</div>
+      <div class="pill t-off statuschip" id="punchState"><span class="led"></span> <span id="punchStateTxt" data-i18n="notPunchedIn">Not punched in</span></div>
     </div>
 
     <div style="height:14px;"></div>
-    <button id="punchBtn" class="bigbtn" onclick="onPunch()">Punch in</button>
-    <button id="breakBtn" class="bigbtn ghost hide" style="margin-top:10px;" onclick="onBreak()">Start break</button>
+    <button id="punchBtn" class="bigbtn" onclick="onPunch()" data-i18n="punchIn">Punch in</button>
+    <button id="breakBtn" class="bigbtn ghost hide" style="margin-top:10px;" onclick="onBreak()" data-i18n="startBreak">Start break</button>
+    <button id="ptoBtn" class="bigbtn gold hide" style="margin-top:10px;" onclick="openPTO()" data-i18n="personalTimeOut">Personal Time Out</button>
 
-    <div class="card tbl" style="margin-top:16px;">
-      <div class="row"><span class="k">Punch in</span><span class="v num" id="rIn">-</span></div>
-      <div class="row"><span class="k">Status</span><span class="v" id="rStatus">-</span></div>
-      <div class="row"><span class="k">Break</span><span class="v num" id="rBreak">-</span></div>
-      <div class="row"><span class="k">Punch out</span><span class="v num" id="rOut">-</span></div>
+    <!-- everything else below -->
+    <div class="motiv" id="motivBox" onclick="refreshQuote()">
+      <div class="ql"><span data-i18n="todaysMindset">Today's mindset</span><span class="refreshhint" data-i18n="tapForNew">tap for new</span></div>
+      <div class="qt" id="motivQuote">-</div>
+      <div class="qa" id="motivBy"></div>
+    </div>
+    <div class="tipgrid">
+      <div class="tipc pro" onclick="refreshProTip()"><div class="th"><span data-i18n="proTipLbl">&#9889; PRO TIP</span><span class="tiprefresh">&#8635;</span></div><div class="tt" id="proTip">-</div></div>
+      <div class="tipc groom" onclick="refreshGroomTip()"><div class="th"><span data-i18n="groomingLbl">&#10024; GROOMING</span><span class="tiprefresh">&#8635;</span></div><div class="tt" id="groomTip">-</div></div>
+    </div>
+
+    <div class="scorerow">
+      <div class="scorec"><div class="donut" id="attDonut"></div><div class="sl" data-i18n="attendance">Attendance</div><div class="sv" data-i18n="thisMonth">this month</div></div>
+      <div class="scorec"><div class="donut" id="discDonut"></div><div class="sl" data-i18n="discipline">Discipline</div><div class="sv" data-i18n="thisMonth">this month</div></div>
+    </div>
+
+    <div id="vacHost"></div>
+    <div class="visitrow" id="visitHost"></div>
+    <div id="groomHost"></div>
+
+    <div class="card tbl" style="margin-top:0;">
+      <div class="row"><span class="k" data-i18n="punchInLbl">Punch in</span><span class="v num" id="rIn">-</span></div>
+      <div class="row"><span class="k" data-i18n="statusLbl">Status</span><span class="v" id="rStatus">-</span></div>
+      <div class="row"><span class="k" data-i18n="breakLbl">Break</span><span class="v num" id="rBreak">-</span></div>
+      <div class="row"><span class="k" data-i18n="personalTimeLbl">Personal Time</span><span class="v num" id="rPTO">-</span></div>
+      <div class="row"><span class="k" data-i18n="punchOutLbl">Punch out</span><span class="v num" id="rOut">-</span></div>
     </div>
 
     <div class="mon idle" id="monBox">
       <h3>
         <span class="liveled"><span class="ring1"></span><span class="ring2"></span><span class="core"></span></span>
-        <span class="lt" id="monLabel">LIVE MONITORING NOT ACTIVE</span>
+        <span class="lt" id="monLabel" data-i18n="liveMonNotActive">LIVE MONITORING NOT ACTIVE</span>
         <span class="rec"><span class="rd"></span>REC</span>
       </h3>
-      <div class="youcontrol" id="youControl">Punch in to go live</div>
-      <div class="foot" id="monFoot">Monitoring starts when you punch in and stops when you punch out.</div>
+      <div class="youcontrol" id="youControl" data-i18n="punchToGoLive">Punch in to go live</div>
+      <div class="foot" id="monFoot" data-i18n="monFootIdle">Monitoring starts when you punch in and stops when you punch out.</div>
     </div>
   </div>
 </div>
@@ -568,21 +601,28 @@ html[data-theme="dark"] .mon.idle{background:linear-gradient(160deg,#1A1C22 0%,#
 
   <div class="wrap">
     <div class="adminbar">
-      <button id="aTabToday" class="on" onclick="adminTab('today')">Today</button>
-      <button id="aTabAppr" onclick="adminTab('appr')">Approvals<span id="apprDot2" class="dot2 hide"></span></button>
-      <button id="aTabBook" onclick="adminTab('book')">Bookings</button>
-      <button id="aTabSalary" onclick="adminTab('salary')">Salary</button>
-      <button id="aTabPeople" onclick="adminTab('people')">People</button>
-      <button id="aTabSetup" onclick="adminTab('setup')">Setup</button>
+      <button id="aTabWb" class="wbtab" onclick="adminTab('wb')">&#128226; Whistleblower</button>
+      <button id="aTabToday" class="on" onclick="adminTab('today')" data-i18n="today">Today</button>
+      <button id="aTabAppr" onclick="adminTab('appr')" data-i18n="approvals">Approvals<span id="apprDot2" class="dot2 hide"></span></button>
+      <button id="aTabBook" onclick="adminTab('book')" data-i18n="bookings">Bookings</button>
+      <button id="aTabSalary" onclick="adminTab('salary')" data-i18n="salary">Salary</button>
+      <button id="aTabPeople" onclick="adminTab('people')" data-i18n="people">People</button>
+      <button id="aTabSetup" onclick="adminTab('setup')" data-i18n="setup">Setup</button>
+    </div>
+
+    <div id="paneWb" class="hide">
+      <div class="sectit">PropBillion Whistleblower - anonymous reports</div>
+      <p class="sub" style="font-size:12px;padding:0 4px 8px;">Same reports also appear on the PropBillion Voice admin panel - one shared, anonymous source. Nothing here can be traced to an employee.</p>
+      <div id="wbList"></div>
     </div>
 
     <div id="paneToday">
       <div class="card" style="display:flex;padding:8px 0;margin-bottom:16px;">
-        <div class="stat"><div class="n num" id="stPresent">0</div><div class="l">Present</div></div>
-        <div class="stat" style="border-left:.5px solid var(--line);"><div class="n num" id="stLate">0</div><div class="l">Late / half</div></div>
-        <div class="stat" style="border-left:.5px solid var(--line);"><div class="n num" id="stAbsent">0</div><div class="l">Absent</div></div>
+        <div class="stat"><div class="n num" id="stPresent">0</div><div class="l" data-i18n="present">Present</div></div>
+        <div class="stat" style="border-left:.5px solid var(--line);"><div class="n num" id="stLate">0</div><div class="l" data-i18n="lateHalf">Late / half</div></div>
+        <div class="stat" style="border-left:.5px solid var(--line);"><div class="n num" id="stAbsent">0</div><div class="l" data-i18n="absent">Absent</div></div>
       </div>
-      <div class="sectit">Live now &mdash; tap for location &amp; selfie</div>
+      <div class="sectit">Live now - tap for location &amp; selfie</div>
       <div class="card" style="padding:6px 16px;"><div id="todayList"></div></div>
       <button class="bigbtn ghost" style="margin-top:14px;" onclick="openActivity()">View app activity log</button>
     </div>
@@ -605,13 +645,13 @@ html[data-theme="dark"] .mon.idle{background:linear-gradient(160deg,#1A1C22 0%,#
         <div class="stat" style="border-left:.5px solid var(--line);"><div class="n num" id="sHead">0</div><div class="l">Employees</div></div>
       </div>
       <p class="sub" style="font-size:12px;padding:0 4px 6px;">Auto-calculated from rules up to today. Tap anyone for the day-by-day breakup.</p>
-      <div class="sectit">Per employee &mdash; this month</div>
+      <div class="sectit">Per employee - this month</div>
       <div class="card" style="padding:6px 16px;"><div id="salaryList"></div></div>
       <button class="bigbtn ghost" style="margin-top:14px;" onclick="exportCSV()">Export month CSV</button>
     </div>
 
     <div id="panePeople" class="hide">
-      <div class="sectit">Employees &mdash; tap to manage</div>
+      <div class="sectit">Employees - tap to manage</div>
       <div class="card" style="padding:6px 16px;"><div id="peopleList"></div></div>
       <button class="bigbtn" style="margin-top:12px;" onclick="openAddEmp()">Add employee</button>
       <button class="bigbtn ghost" style="margin-top:10px;" onclick="openBulkImport()">Bulk import</button>
@@ -631,10 +671,12 @@ html[data-theme="dark"] .mon.idle{background:linear-gradient(160deg,#1A1C22 0%,#
         <div class="ruler"><span>Approval window (minutes)</span><input id="rkApprWin" class="field2 sm num" inputmode="numeric" placeholder="30"></div>
         <div class="ruler"><span>Perfect-score bonus (&#8377;)</span><input id="rkBonus" class="field2 sm num" inputmode="numeric" placeholder="3000"></div>
         <div class="ruler"><span>Auto punch-out hour (0-23)</span><input id="rkAutoOut" class="field2 sm num" inputmode="numeric" placeholder="23"></div>
+        <div class="ruler"><span>Required work-hours per day</span><input id="rkShiftHrs" class="field2 sm" placeholder="8.5"></div>
       </div>
       <p class="sub" style="font-size:12px;padding:6px 4px 0;">Week-off must be declared one day in advance in the app. Surprise / same-day leave is deducted and cancels that week's week-off. No week-off on Fri / Sat / Sun.</p>
+      <p class="sub" style="font-size:12px;padding:2px 4px 0;">Personal Time Out (namaz, medical, family, essential personal work) does not deduct pay automatically - the employee's shortfall is measured against "Required work-hours per day" above, across the month, and reconciled at month end like any other shortfall. Same rule for every employee, every reason.</p>
 
-      <div class="sectit">Work sites (GPS fence &mdash; punch only here)</div>
+      <div class="sectit">Work sites (GPS fence - punch only here)</div>
       <div class="card" style="padding:6px 16px;"><div id="siteList"></div></div>
       <button class="bigbtn ghost" style="margin-top:12px;" onclick="openAddSite()">Add work site</button>
 
@@ -659,81 +701,89 @@ html[data-theme="dark"] .mon.idle{background:linear-gradient(160deg,#1A1C22 0%,#
   </div>
   <div class="dbody">
     <div id="drawerEmpItems">
-      <div class="dsec">Sales</div>
+      <div class="ditem whistleblow-item" onclick="openWhistleblower()">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+        <b data-i18n="blowWhistle">Blow the Whistle</b> <span class="chev">&rsaquo;</span>
+      </div>
+      <div class="dsec" data-i18n="secSales">Sales</div>
       <div class="ditem" onclick="openBooking()">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2l2.4 7.4H22l-6 4.6 2.3 7.4L12 17l-6.3 4.4L8 14 2 9.4h7.6z"/></svg>
-        Booking / VDNB <span class="chev">&rsaquo;</span>
+        <span data-i18n="bookingVdnb">Booking / VDNB</span> <span class="chev">&rsaquo;</span>
       </div>
       <div class="ditem" onclick="openSheet('mybookings')">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-        My Bookings / Incentives <span class="chev">&rsaquo;</span>
+        <span data-i18n="myBookingsInc">My Bookings / Incentives</span> <span class="chev">&rsaquo;</span>
       </div>
       <div class="ditem" onclick="openSheet('locations')">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-        Approved punch locations <span class="chev">&rsaquo;</span>
+        <span data-i18n="approvedLocations">Approved punch locations</span> <span class="chev">&rsaquo;</span>
       </div>
 
-      <div class="dsec">Rewards</div>
+      <div class="dsec" data-i18n="secRewards">Rewards</div>
       <div class="ditem" onclick="openSheet('vacation')">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 22l10-10M12 12l8-8M14 4l6 6M4 14l6 6"/><circle cx="12" cy="12" r="2"/></svg>
-        Vacation rewards <span class="chev">&rsaquo;</span>
+        <span data-i18n="vacationRewards">Vacation rewards</span> <span class="chev">&rsaquo;</span>
       </div>
       <div class="ditem" onclick="openSheet('grooming')">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.12 15.88M14.47 14.48L20 20M8.12 8.12L12 12"/></svg>
-        Grooming reimbursement <span class="chev">&rsaquo;</span>
+        <span data-i18n="groomingReimb">Grooming reimbursement</span> <span class="chev">&rsaquo;</span>
       </div>
 
-      <div class="dsec">My account</div>
+      <div class="dsec" data-i18n="secMyAccount">My account</div>
       <div class="ditem" onclick="openSheet('salaryPreview')">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-        My salary preview <span class="chev">&rsaquo;</span>
+        <span data-i18n="mySalaryPreview">My salary preview</span> <span class="chev">&rsaquo;</span>
       </div>
       <div class="ditem" onclick="openSlipRequest()">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 15h6"/></svg>
-        Request salary slip <span class="chev">&rsaquo;</span>
+        <span data-i18n="requestSlip">Request salary slip</span> <span class="chev">&rsaquo;</span>
       </div>
       <div class="ditem" onclick="openDataRequest()">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
-        Request data export <span class="chev">&rsaquo;</span>
+        <span data-i18n="requestDataExport">Request data export</span> <span class="chev">&rsaquo;</span>
       </div>
       <div class="ditem" onclick="openRequest()">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-        Raise an approval request <span class="chev">&rsaquo;</span>
+        <span data-i18n="raiseApproval">Raise an approval request</span> <span class="chev">&rsaquo;</span>
       </div>
       <div class="ditem" onclick="openSheet('myreqs')">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-        My request status <span class="chev">&rsaquo;</span>
+        <span data-i18n="myRequestStatus">My request status</span> <span class="chev">&rsaquo;</span>
       </div>
     </div>
 
-    <div class="dsec">Information</div>
+    <div class="dsec" data-i18n="secInformation">Information</div>
     <div class="ditem" onclick="openSheet('rules')">
       <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 12h6M9 16h6M9 8h6"/><rect x="4" y="3" width="16" height="18" rx="2"/></svg>
-      Rules &amp; Regulations <span class="chev">&rsaquo;</span>
+      <span data-i18n="rulesRegs">Rules &amp; Regulations</span> <span class="chev">&rsaquo;</span>
     </div>
     <div class="ditem" onclick="openSheet('selfie')">
       <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-      Selfie rules <span class="chev">&rsaquo;</span>
+      <span data-i18n="selfieRules">Selfie rules</span> <span class="chev">&rsaquo;</span>
     </div>
     <div class="ditem" id="ditemHelp" onclick="openSheet('helpdesk')">
       <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><circle cx="12" cy="12" r="9"/><path d="M12 17h.01"/></svg>
-      Data &amp; help desk <span class="chev">&rsaquo;</span>
+      <span data-i18n="dataHelpDesk">Data &amp; help desk</span> <span class="chev">&rsaquo;</span>
     </div>
     <div class="ditem" onclick="openSheet('about')">
       <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
-      About PropBillion <span class="chev">&rsaquo;</span>
+      <span data-i18n="aboutPB">About PropBillion</span> <span class="chev">&rsaquo;</span>
     </div>
 
-    <div class="dsec">Appearance</div>
-    <div class="themerow" id="themeChooser"></div>
+    <div class="dsec" data-i18n="secAppearance">Appearance</div>
+    <div class="appear-row" id="themeChooser"></div>
+    <div class="appear-hint" data-i18n="appearHint">Tap a theme to instantly re-skin the whole app.</div>
+
+    <div class="dsec" data-i18n="secLanguage">Language</div>
+    <div class="langrow" id="langChooser"></div>
 
     <div class="dsec">&nbsp;</div>
     <div class="ditem" onclick="logout()" style="color:var(--red);">
       <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="1.8"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
-      Sign out
+      <span data-i18n="signOut">Sign out</span>
     </div>
   </div>
-  <div class="df">P R O P B I L L I O N &nbsp;&middot;&nbsp; PULSE v5</div>
+  <div class="df">P R O P B I L L I O N &nbsp;&middot;&nbsp; PULSE v6</div>
 </div>
 
 <!-- ============ SHEET ============ -->
@@ -753,10 +803,11 @@ html[data-theme="dark"] .mon.idle{background:linear-gradient(160deg,#1A1C22 0%,#
 
 <div id="cam" class="cam">
   <button class="xbtn" onclick="cancelCam()">&#10005;</button>
-  <div class="camtop"><b id="camTitle">Punch-in selfie</b><span id="camHint">Hold the phone away &mdash; head to belt and the background must show</span></div>
-  <div class="guide"></div>
+  <div class="camtop"><b id="camTitle">Punch-in selfie</b><span id="camHint">Hold the phone away - head to belt and the background must show</span></div>
+  <div class="guide" id="camGuide"></div>
+  <div class="fitstatus" id="fitStatus">Position yourself in the frame</div>
   <video id="camVideo" autoplay playsinline muted></video>
-  <div class="camctl"><button class="shutter" onclick="snap()"></button></div>
+  <div class="camctl"><button class="shutter" id="shutterBtn" onclick="snap()" disabled></button></div>
 </div>
 
 <div id="scan" class="scan">
@@ -784,7 +835,7 @@ html[data-theme="dark"] .mon.idle{background:linear-gradient(160deg,#1A1C22 0%,#
 
 <script>
 /* ============================================================
-   PROPBILLION PULSE v4  -  CONFIG
+   PROPBILLION PULSE v6  -  CONFIG
    ============================================================ */
 const CONFIG = {
   ADMIN_PASS_HASH: "b34d0f85af52a25a7b9444b193747f1efc8ae82a8456a52bfc2413fcf82be14b", // default "PBowner@2580"
@@ -802,9 +853,24 @@ const CONFIG = {
     storageBucket:"propbillion-pulse.firebasestorage.app",
     messagingSenderId:"874496124611",
     appId:"1:874496124611:web:d18bf529f677503815e476"
-  }
+  },
+  SUPABASE_URL:"https://xfrvjhrxojosnhwntski.supabase.co",
+  SUPABASE_ANON_KEY:"sb_publishable_tADh7YtGEfUUJbPnZHr8mQ_S1qnme-I",
+  SUPABASE_OWNER_EMAIL:"propbillionpune@gmail.com",
+  SUPABASE_OWNER_PASSWORD:"PropBillion@2026!"
 };
 const FB_ON=!!CONFIG.FIREBASE.apiKey; let db=null;
+const sb = window.supabase ? window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY) : null;
+let sbAdminReady=false;
+async function ensureSbAdmin(){
+  if(!sb||sbAdminReady)return sbAdminReady;
+  try{
+    const {data:{session}}=await sb.auth.getSession();
+    if(!session){await sb.auth.signInWithPassword({email:CONFIG.SUPABASE_OWNER_EMAIL,password:CONFIG.SUPABASE_OWNER_PASSWORD});}
+    sbAdminReady=true;
+  }catch(e){sbAdminReady=false;}
+  return sbAdminReady;
+}
 
 /* ---------- localStorage layer (v4, migrates v3) ---------- */
 const LS={
@@ -820,8 +886,10 @@ const LS={
   saveSession(s){s?localStorage.setItem("pb_sess_v4",JSON.stringify(s)):localStorage.removeItem("pb_sess_v4");},
   live(){try{return JSON.parse(localStorage.getItem("pb_live_v4")||"{}");}catch{return{};}},
   saveLive(l){localStorage.setItem("pb_live_v4",JSON.stringify(l));},
-  theme(){return localStorage.getItem("pb_theme")||"light";},
-  saveTheme(t){localStorage.setItem("pb_theme",t);}
+  theme(){return localStorage.getItem("pb_theme_v6")||"titanium";},
+  saveTheme(t){localStorage.setItem("pb_theme_v6",t);},
+  lang(){return localStorage.getItem("pb_lang_v1")||"en";},
+  saveLang(l){localStorage.setItem("pb_lang_v1",l);}
 };
 
 let me=null, isAdmin=false, today=null, loginTab="emp";
@@ -847,7 +915,8 @@ let RULES={
   halfdayAfter:CONFIG.HALFDAY_AFTER, punchoutBenchmark:CONFIG.PUNCHOUT_BENCHMARK,
   breakLimit:CONFIG.BREAK_LIMIT_MIN, approvalWindow:CONFIG.APPROVAL_WINDOW_MIN,
   perfectBonus:CONFIG.PERFECT_BONUS, autoOutHour:CONFIG.AUTO_OUT_HOUR,
-  breakFrom:660, breakTo:1020
+  breakFrom:660, breakTo:1020,
+  shiftMinutes:510
 };
 let SITES=(CONFIG.SITES||[]).slice();
 
@@ -893,7 +962,10 @@ async function putRecord(rec){
   rec.updatedAt=Date.now();
   const a=LS.att();const i=a.findIndex(r=>r.empId===rec.empId&&r.date===rec.date);
   if(i>=0)a[i]=rec;else a.push(rec);LS.saveAtt(a);
-  if(FB_ON&&db){try{await db.collection("attendance").doc(recId(rec.empId,rec.date)).set(rec,{merge:true});}catch(e){}}
+  if(FB_ON&&db){
+    try{await db.collection("attendance").doc(recId(rec.empId,rec.date)).set(rec,{merge:true});}
+    catch(e){enqueueSync("attendance",recId(rec.empId,rec.date),rec);}
+  }
 }
 async function deleteRecordsFor(empId){
   if(FB_ON&&db){try{const s=await db.collection("attendance").where("empId","==",empId).get();for(const d of s.docs)await d.ref.delete();}catch(e){}}
@@ -917,14 +989,20 @@ async function getRequests(){
 async function putRequest(req){
   const a=LS.reqs();const i=a.findIndex(r=>r.id===req.id);
   if(i>=0)a[i]=req;else a.push(req);LS.saveReqs(a);
-  if(FB_ON&&db){try{await db.collection("requests").doc(req.id).set(req,{merge:true});}catch(e){}}
+  if(FB_ON&&db){
+    try{await db.collection("requests").doc(req.id).set(req,{merge:true});}
+    catch(e){enqueueSync("request",req.id,req);}
+  }
 }
 async function myRequests(empId){return (await getRequests()).filter(r=>r.empId===empId);}
 
 /* ---------- data: live location ---------- */
 async function pingLive(empId,name,geo){
   const live=LS.live();live[empId]={name,geo,at:Date.now()};LS.saveLive(live);
-  if(FB_ON&&db){try{await db.collection("live").doc(empId).set({empId,name,geo,at:Date.now()},{merge:true});}catch(e){}}
+  if(FB_ON&&db){
+    try{await db.collection("live").doc(empId).set({empId,name,geo,at:Date.now()},{merge:true});}
+    catch(e){enqueueSync("live",empId,{empId,name,geo,at:Date.now()});}
+  }
 }
 async function getLive(){
   if(FB_ON&&db){try{const s=await db.collection("live").get();const o={};s.docs.forEach(d=>o[d.id]=d.data());return o;}catch(e){}}
@@ -960,7 +1038,30 @@ function breakMinutes(rec){
   return Math.max(0,Math.round((end-rec.breakStart)/60000));
 }
 
-/* central half/full decision */
+/* ---------- Personal Time Out (PTO) ---------- */
+const PTO_REASONS={religious:"Religious Observance",medical:"Medical / Appointment",family:"Family Necessity",essential:"Essential Personal Work",other:"Other"};
+function ptoMinutes(rec){
+  if(!rec||!rec.ptoLog||!rec.ptoLog.length)return 0;
+  let m=0;
+  for(const p of rec.ptoLog){const end=p.end||(rec.outTs||Date.now());m+=Math.max(0,Math.round((end-p.start)/60000));}
+  return m;
+}
+function ptoActive(rec){
+  if(!rec||!rec.ptoLog||!rec.ptoLog.length)return null;
+  const last=rec.ptoLog[rec.ptoLog.length-1];
+  return (last&&!last.end)?last:null;
+}
+function workedMinutes(rec){
+  if(!rec||!rec.inTs)return 0;
+  const end=rec.outTs||Date.now();
+  const gross=Math.max(0,Math.round((end-rec.inTs)/60000));
+  return Math.max(0,gross-breakMinutes(rec)-ptoMinutes(rec));
+}
+function dayBalanceMinutes(rec){
+  if(!rec||!rec.inTs||!rec.outTs)return 0;
+  return workedMinutes(rec)-RULES.shiftMinutes;
+}
+
 function dayHalfInfo(rec,runningLate){
   if(rec.forceFull)return {half:false,fullMinus:false};
   let half=false,fullMinus=false;
@@ -1000,6 +1101,7 @@ async function computeMonth(emp,mk=monthKey()){
   const [yy,mm]=mk.split("-");
   const base=emp.baseline||{};
   let full=base.full||0,half=base.half||0,lateCount=base.lates||0,paidWeekoff=base.paidOffs||0,unpaidLeave=0,absents=base.absents||0;
+  let balanceMin=0;
   const cancelledWeeks={};
 
   for(let d=1;d<=lastDay;d++){
@@ -1013,9 +1115,11 @@ async function computeMonth(emp,mk=monthKey()){
     if(r&&r.inTs){
       if(r.inStatus==="late"&&!r.lateWaived)lateCount++;
       const {half:isHalf,fullMinus}=dayHalfInfo(r,lateCount);
-      if(fullMinus){absents++;perDay.push({date:ds,label:"Half, left early - full cut",pay:0});}
-      else if(isHalf){half++;perDay.push({date:ds,label:"Half day",pay:0.5});}
-      else{full++;perDay.push({date:ds,label:"Full day",pay:1});}
+      const pto=ptoMinutes(r);const ptoNote=pto?` (PTO ${pto}min)`:"";
+      if(r.outTs){const db=dayBalanceMinutes(r);balanceMin+=db;}
+      if(fullMinus){absents++;perDay.push({date:ds,label:"Half, left early - full cut"+ptoNote,pay:0});}
+      else if(isHalf){half++;perDay.push({date:ds,label:"Half day"+ptoNote,pay:0.5});}
+      else{full++;perDay.push({date:ds,label:"Full day"+ptoNote,pay:1});}
     }
     else if(r&&r.weekOff){
       const declaredInTime=r.adminPaidOff||(r.weekOffDeclaredAt&&r.weekOffDeclaredAt<dayStartTs(ds));
@@ -1034,7 +1138,8 @@ async function computeMonth(emp,mk=monthKey()){
   let bonus=0;
   if(sc.attendance===100&&sc.discipline===100&&lastDay>=20){bonus=RULES.perfectBonus;earned+=bonus;}
   const adj=+(emp.salaryAdj||0); earned+=adj;
-  // v5 reimbursements: approved grooming (Rs100 each, max 2/mo) + approved family dinner amounts this month
+  const balanceAdj=RULES.shiftMinutes?Math.round((balanceMin/RULES.shiftMinutes)*dailyRate):0;
+  earned+=balanceAdj;
   let groomReimb=0,dinnerReimb=0,reimbItems=[];
   try{
     const reqs=(await getRequests()).filter(r=>r.empId===emp.id&&r.status==="approved"&&(r.date||"").startsWith(mk));
@@ -1045,7 +1150,7 @@ async function computeMonth(emp,mk=monthKey()){
   }catch(e){}
   earned+=groomReimb+dinnerReimb;
   const deducted=(absents+unpaidLeave)*dailyRate;
-  return {salary,dailyRate,dim,full,half,paidOffs:paidWeekoff,unpaidLeave,absents,lateCount,earned,deducted,perDay,bonus,adj,groomReimb,dinnerReimb,reimbItems,score:sc};
+  return {salary,dailyRate,dim,full,half,paidOffs:paidWeekoff,unpaidLeave,absents,lateCount,earned,deducted,perDay,bonus,adj,groomReimb,dinnerReimb,reimbItems,balanceMin,balanceAdj,score:sc};
 }
 
 /* ============================================================
@@ -1061,93 +1166,233 @@ function scoreFromCounts({full,half,lateCount,absents,unpaidLeave}){
 function scoreColor(p){return p>=85?"#34C759":p>=60?"#FF9F0A":"#FF3B30";}
 
 /* ============================================================
-   THEME
+   v6 - PREMIUM THEME SYSTEM (4 named themes, replaces old
+   light/dark/grey/graphite mode toggle entirely)
    ============================================================ */
-function applyTheme(t){
-  document.documentElement.setAttribute("data-theme",t);
-  const meta={light:"#0071E3",dark:"#000000",grey:"#E3E4E8",graphite:"#16181D"};
-  const mt=document.getElementById("metaTheme");if(mt)mt.setAttribute("content",meta[t]||"#0071E3");
-  const tg=document.getElementById("themeTg");if(tg)tg.classList.toggle("on",t==="dark");
+const THEMES=[
+  {id:"sunlit",  swatches:["#FFFBEF","#E0AC3E","#B98B25","#2B2415"]},
+  {id:"titanium",swatches:["#121316","#29B6F6","#5FE0C8","#F2F3F5"]},
+  {id:"golden",  swatches:["#FFF7DE","#D9A441","#A97C2A","#3A2E12"]},
+  {id:"crimson", swatches:["#0B0B0C","#C8102E","#FFC300","#F2EFE9"]}
+];
+const THEME_META_COLOR={sunlit:"#E0AC3E",titanium:"#0B1418",golden:"#D9A441",crimson:"#0B0B0C"};
+function applyTheme(id){
+  if(!THEMES.find(t=>t.id===id))id="titanium";
+  document.documentElement.setAttribute("data-theme",id);
+  const mt=document.getElementById("metaTheme");if(mt)mt.setAttribute("content",THEME_META_COLOR[id]||"#29B6F6");
+  renderThemeChooser();
 }
-function toggleTheme(){const t=LS.theme()==="dark"?"light":"dark";LS.saveTheme(t);applyTheme(t);}
+function setTheme(id){
+  LS.saveTheme(id);applyTheme(id);
+  const name=T("themeName_"+id);
+  toast(T("themeApplied").replace("{name}",name));
+  logUsage("theme",id);
+}
+function renderThemeChooser(){
+  const box=$("themeChooser");if(!box)return;const cur=LS.theme();
+  box.innerHTML=THEMES.map(t=>`<div class="thchip2 ${t.id===cur?"on":""}" onclick="setTheme('${t.id}')">
+      <div class="swatches">${t.swatches.map(c=>`<i style="background:${c};"></i>`).join("")}</div>
+      <span class="tname">${T("themeName_"+t.id)}</span>
+      <span class="tmood">${T("themeMood_"+t.id)}</span>
+      <span class="ck">&#10003;</span>
+    </div>`).join("");
+  const lbox=$("langChooser");if(lbox){
+    const curL=LS.lang();
+    lbox.innerHTML=LANGS.map(l=>`<div class="langchip ${l.id===curL?"on":""}" onclick="setLanguage('${l.id}')">${l.label}</div>`).join("");
+  }
+}
 
 /* ============================================================
-   MOTIVATION (deterministic, non-repeating per day)
+   v6 - LANGUAGE SYSTEM (English / Hindi / Marathi)
    ============================================================ */
-const QUOTES=[
-  ["Har 'no' aapko us 'yes' ke kareeb le jaata hai jo deal close karta hai.","Sales truth"],
-  ["Customer property nahi, bharosa kharidta hai. Pehle bharosa becho.","PropBillion"],
-  ["Jo broker site pe pehle pahunchta hai, woh deal pehle padta hai.","Field wisdom"],
-  ["Follow-up me hi fortune hai - 80% deals 5th call ke baad bante hain.","Sales rule"],
-  ["Aaj ka mehnat, agle mahine ki commission hai.","Discipline"],
-  ["Client ke sawaal objection nahi, buying signal hote hain.","Closing"],
-  ["Location bechna seekho, sirf flat nahi - emotion bikta hai.","Real estate"],
-  ["Jaldi aao, taiyaar raho - opportunity time nahi maangti.","Mindset"],
-  ["Ek achhi site visit, das phone calls se zyada powerful hai.","Conversion"],
-  ["Aapki energy bikti hai customer tak - charged raho.","Presence"],
-  ["Number game khelo: zyada outreach = zyada closing.","Pipeline"],
-  ["Honest broker repeat client banata hai. Lambi race ka ghoda bano.","Trust"],
-  ["Discipline woh pul hai jo target aur result ke beech khada hota hai.","Discipline"],
-  ["Customer ka 'sochta hoon' asli objection chhupata hai - khodo, samjho.","Closing"],
-  ["Site pe pehle pahunchne wala broker control me rehta hai.","Field wisdom"],
-  ["Jo aaj seekha, kal ki commission usi se banegi.","Growth"],
-  ["Sabse mehnga flat bhi sasta lagta hai jab value sahi dikhao.","Value"],
-  ["Tumhari body language deal ka pehla pitch hoti hai.","Presence"],
-  ["Roz ek hot lead banao, mahine me deal apne aap banegi.","Pipeline"],
-  ["Trust 5 minute me toot-ta hai, banane me 5 visit lagti hain.","Trust"]
-];
-const PROTIPS=[
-  "Site visit se pehle 3 nearby projects ke rate yaad rakho - comparison me confidence dikhega.",
-  "Customer ka budget pehle, phir options - ulta karoge to time waste.",
-  "WhatsApp pe location pin + 3 photos visit se pehle bhejo, show-up rate badhta hai.",
-  "Har lead ko 24 ghante me first follow-up - warm lead thanda ho jaata hai.",
-  "Closing line ready rakho: 'Booking aaj karenge to ye floor lock ho jaayega.'",
-  "Objection aaye to sun-na pehle, bolna baad me. Sunne se deal banti hai.",
-  "Family decision-maker pehchaano - pitch usi ko karo jo haan bolega.",
-  "Site pe amenities walk karwao, brochure baad me - experience bikta hai.",
-  "Price batane se pehle value build karo, warna sasta dhoondega.",
-  "Din ke end me 3 hot leads note karo, subah pehle unhi ko call karo.",
-  "Visit ke baad 2 ghante me thank-you message bhejo - tum yaad rahoge.",
-  "Customer ke bachhe ki school location pucho - emotional connect banta hai.",
-  "Har 'busy hoon' ke baad time pucho - 'kab call karu' deal ko zinda rakhta hai.",
-  "Competitor ko gaali mat do, apni value upar rakho - professional dikho.",
-  "Token amount ka clear next step batao - confusion deal ko maar deti hai.",
-  "Ek pen aur visiting card hamesha jeb me - chhoti taiyaari badi impression.",
-  "Customer bole 'mehenga hai' to EMI breakdown dikhao, total nahi.",
-  "Site visit slot subah ya shaam rakho - tab light aur mood dono best.",
-  "Har call ke baad CRM ya note me 1 line likho - agli baar tum tez dikhoge.",
-  "Referral maango har closed deal pe - sabse sasti lead wahi hoti hai."
-];
-const GROOMTIPS=[
-  "Shirt formal aur press ki hui ho - pehli impression 7 second me banti hai.",
-  "Polished shoes pehno - log neeche tak dekhte hain, dirty shoes deal bigaadte hain.",
-  "Light formal shirt + dark trouser combo safe aur professional dikhta hai.",
-  "Nakhun saaf aur trimmed - haath milate waqt notice hota hai.",
-  "Subtle perfume lagao, overpowering nahi - close conversation me matter karta hai.",
-  "Belt aur shoes ka color match karo - chhoti detail, badi impression.",
-  "Hair set aur neat rakho - thaka look customer ko bhi thakata hai.",
-  "Formal shoes ghisi na ho - heel ghisna laparwah dikhata hai.",
-  "Crumpled shirt avoid karo - 2 min ki press 2 lakh ki deal bacha sakti hai.",
-  "Fresh aur confident dikho - grooming self-belief ka pehla step hai.",
-  "Collar aur cuffs clean rakho - close-up me yahi sabse pehle dikhta hai.",
-  "Light colours subah, dark colours shaam - profession me bhi mood matter karta hai.",
-  "Phone aur pen jeb me organized rakho - bikhra hua look avoid karo.",
-  "Daadhi trim ya clean - bich ka bikhra look professional nahi lagta.",
-  "Socks trouser se match karo, shoes se nahi - chhota detail bada farak.",
-  "Shirt tuck-in proper ho - half tucked look casual aur laparwah lagta hai.",
-  "Mooh ki freshness rakho - mint ya mouth spray pass me ho meeting se pehle.",
-  "Watch simple aur clean ho - over-flashy avoid karo client meetings me.",
-  "Glasses saaf rakho - dhundle glass se poora face dull dikhta hai.",
-  "Subah nikalne se pehle aaine me ek baar poora dekho - sar se shoes tak."
-];
-function dayIndex(){const d=todayKey();let h=0;for(let i=0;i<d.length;i++)h=(h*31+d.charCodeAt(i))>>>0;return h;}
-function pickDaily(arr,salt){return arr[(dayIndex()+salt)%arr.length];}
+const LANGS=[{id:"en",label:"English"},{id:"hi",label:"\u0939\u093F\u0902\u0926\u0940"},{id:"mr",label:"\u092E\u0930\u093E\u0920\u0940"}];
+const LANG={
+  en:{
+    loginTitle:"PropBillion Pulse", loginSub:"Sign in to punch in. Your account is private to you.",
+    ownerTitle:"Owner Console", ownerSub:"Admin access only. All rights reserved.",
+    tabEmployee:"Employee", tabOwner:"Owner", selectName:"Select your name",
+    yourPassword:"Your password", signIn:"Sign in", forgotPass:"Forgot password?",
+    adminPassword:"Admin password", openConsole:"Open console", forgotAdminPass:"Forgot admin password?",
+    setPassTitle:"Set your password", setPassSub:"Create a private password for your account.",
+    newPassMin:"New password (min 4 characters)", confirmPass:"Confirm password", saveContinue:"Save and continue",
+    notPunchedIn:"Not punched in", punchIn:"Punch in", startBreak:"Start break", personalTimeOut:"Personal Time Out",
+    todaysMindset:"Today's mindset", tapForNew:"tap for new",
+    proTipLbl:"\u26A1 PRO TIP", groomingLbl:"\u2728 GROOMING",
+    attendance:"Attendance", thisMonth:"this month", discipline:"Discipline",
+    punchInLbl:"Punch in", statusLbl:"Status", breakLbl:"Break", personalTimeLbl:"Personal Time", punchOutLbl:"Punch out",
+    liveMonNotActive:"LIVE MONITORING NOT ACTIVE", punchToGoLive:"Punch in to go live",
+    monFootIdle:"Monitoring starts when you punch in and stops when you punch out.",
+    blowWhistle:"Blow the Whistle", secSales:"Sales", bookingVdnb:"Booking / VDNB",
+    myBookingsInc:"My Bookings / Incentives", approvedLocations:"Approved punch locations",
+    secRewards:"Rewards", vacationRewards:"Vacation rewards", groomingReimb:"Grooming reimbursement",
+    secMyAccount:"My account", mySalaryPreview:"My salary preview", requestSlip:"Request salary slip",
+    requestDataExport:"Request data export", raiseApproval:"Raise an approval request", myRequestStatus:"My request status",
+    secInformation:"Information", rulesRegs:"Rules & Regulations", selfieRules:"Selfie rules",
+    dataHelpDesk:"Data & help desk", aboutPB:"About PropBillion",
+    secAppearance:"Appearance", appearHint:"Tap a theme to instantly re-skin the whole app.",
+    secLanguage:"Language", signOut:"Sign out",
+    today:"Today", approvals:"Approvals", bookings:"Bookings", salary:"Salary", people:"People", setup:"Setup",
+    present:"Present", lateHalf:"Late / half", absent:"Absent",
+    statusDoneToday:"Done for today", statusOnShift:"On shift",
+    btnPunchOutDone:"Punched out for today", btnPunchOut:"Punch out",
+    btnEndBreak:"End break", btnEndPersonal:"End Personal Time",
+    statusOnTime:"On time", statusLate:"Late", statusHalf:"Half day",
+    liveMonActive:"LIVE MONITORING ACTIVE", monFootActive:"Your location is being recorded during your shift.",
+    monFootDone:"Shift done - monitoring off", youControlSuffix:"you are in control",
+    themeApplied:"{name} theme applied", offlineRestored:"Offline punch-in safely restored -",
+    themeName_sunlit:"Sunlit Ivory", themeMood_sunlit:"Warm & elegant",
+    themeName_titanium:"Titanium Electric", themeMood_titanium:"Technical & modern",
+    themeName_golden:"Golden Hour", themeMood_golden:"Rich honey-gold",
+    themeName_crimson:"Crimson Aurum", themeMood_crimson:"Bold carbon & red"
+  },
+  hi:{
+    loginTitle:"PropBillion Pulse", loginSub:"Punch karne ke liye sign in karein. Aapka account private hai.",
+    ownerTitle:"Owner Console", ownerSub:"Sirf admin access. Sabhi adhikar surakshit.",
+    tabEmployee:"Employee", tabOwner:"Owner", selectName:"Apna naam chunein",
+    yourPassword:"Aapka password", signIn:"Sign in karein", forgotPass:"Password bhool gaye?",
+    adminPassword:"Admin password", openConsole:"Console kholein", forgotAdminPass:"Admin password bhool gaye?",
+    setPassTitle:"Apna password set karein", setPassSub:"Apne account ke liye ek private password banayein.",
+    newPassMin:"Naya password (kam se kam 4 characters)", confirmPass:"Password confirm karein", saveContinue:"Save karke aage badhein",
+    notPunchedIn:"Punch in nahi kiya", punchIn:"Punch in", startBreak:"Break shuru karein", personalTimeOut:"Personal Time Out",
+    todaysMindset:"Aaj ka mindset", tapForNew:"naya dekhne ke liye tap karein",
+    proTipLbl:"\u26A1 PRO TIP", groomingLbl:"\u2728 GROOMING",
+    attendance:"Attendance", thisMonth:"is mahine", discipline:"Discipline",
+    punchInLbl:"Punch in", statusLbl:"Status", breakLbl:"Break", personalTimeLbl:"Personal Time", punchOutLbl:"Punch out",
+    liveMonNotActive:"LIVE MONITORING ACTIVE NAHI HAI", punchToGoLive:"Live jaane ke liye punch in karein",
+    monFootIdle:"Punch in karte hi monitoring shuru hoti hai, punch out karte hi band ho jaati hai.",
+    blowWhistle:"Whistle Blow Karein", secSales:"Sales", bookingVdnb:"Booking / VDNB",
+    myBookingsInc:"Meri Bookings / Incentives", approvedLocations:"Approved punch locations",
+    secRewards:"Rewards", vacationRewards:"Vacation rewards", groomingReimb:"Grooming reimbursement",
+    secMyAccount:"Mera account", mySalaryPreview:"Meri salary preview", requestSlip:"Salary slip mangwayein",
+    requestDataExport:"Data export mangwayein", raiseApproval:"Approval request bhejein", myRequestStatus:"Meri request status",
+    secInformation:"Jaankari", rulesRegs:"Rules & Regulations", selfieRules:"Selfie ke niyam",
+    dataHelpDesk:"Data & help desk", aboutPB:"PropBillion ke baare mein",
+    secAppearance:"Appearance", appearHint:"Theme pe tap karke poora app turant badal dein.",
+    secLanguage:"Bhasha", signOut:"Sign out",
+    today:"Aaj", approvals:"Approvals", bookings:"Bookings", salary:"Salary", people:"People", setup:"Setup",
+    present:"Present", lateHalf:"Late / half", absent:"Absent",
+    statusDoneToday:"Aaj ke liye done", statusOnShift:"Shift par hain",
+    btnPunchOutDone:"Aaj ke liye punch out ho chuka", btnPunchOut:"Punch out",
+    btnEndBreak:"Break khatam karein", btnEndPersonal:"Personal Time khatam karein",
+    statusOnTime:"Samay par", statusLate:"Late", statusHalf:"Half day",
+    liveMonActive:"LIVE MONITORING ACTIVE HAI", monFootActive:"Aapki location shift ke dauran record ho rahi hai.",
+    monFootDone:"Shift khatam - monitoring band", youControlSuffix:"aap control mein hain",
+    themeApplied:"{name} theme apply ho gaya", offlineRestored:"Offline punch-in surakshit restore ho gaya -",
+    themeName_sunlit:"Sunlit Ivory", themeMood_sunlit:"Garam aur elegant",
+    themeName_titanium:"Titanium Electric", themeMood_titanium:"Technical aur modern",
+    themeName_golden:"Golden Hour", themeMood_golden:"Gehra honey-gold",
+    themeName_crimson:"Crimson Aurum", themeMood_crimson:"Bold carbon aur red"
+  },
+  mr:{
+    loginTitle:"PropBillion Pulse", loginSub:"Punch karnyasathi sign in kara. Tumcha account khaji aahe.",
+    ownerTitle:"Owner Console", ownerSub:"Fakt admin access. Sarva hakk surakshit.",
+    tabEmployee:"Employee", tabOwner:"Owner", selectName:"Tumche naav nivda",
+    yourPassword:"Tumcha password", signIn:"Sign in kara", forgotPass:"Password visarlat?",
+    adminPassword:"Admin password", openConsole:"Console ughda", forgotAdminPass:"Admin password visarlat?",
+    setPassTitle:"Tumcha password set kara", setPassSub:"Tumchya account sathi khaji password tayar kara.",
+    newPassMin:"Naveen password (kimaan 4 characters)", confirmPass:"Password confirm kara", saveContinue:"Save karun pudhe jaa",
+    notPunchedIn:"Punch in kele nahi", punchIn:"Punch in", startBreak:"Break suru kara", personalTimeOut:"Personal Time Out",
+    todaysMindset:"Aajcha mindset", tapForNew:"navin sathi tap kara",
+    proTipLbl:"\u26A1 PRO TIP", groomingLbl:"\u2728 GROOMING",
+    attendance:"Attendance", thisMonth:"ya mahinyat", discipline:"Discipline",
+    punchInLbl:"Punch in", statusLbl:"Status", breakLbl:"Break", personalTimeLbl:"Personal Time", punchOutLbl:"Punch out",
+    liveMonNotActive:"LIVE MONITORING ACTIVE NAHI", punchToGoLive:"Live honyasathi punch in kara",
+    monFootIdle:"Punch in kelyavar monitoring suru hote, punch out kelyavar band hote.",
+    blowWhistle:"Whistle Blow Kara", secSales:"Sales", bookingVdnb:"Booking / VDNB",
+    myBookingsInc:"Majhya Bookings / Incentives", approvedLocations:"Approved punch locations",
+    secRewards:"Rewards", vacationRewards:"Vacation rewards", groomingReimb:"Grooming reimbursement",
+    secMyAccount:"Majha account", mySalaryPreview:"Majhi salary preview", requestSlip:"Salary slip request kara",
+    requestDataExport:"Data export request kara", raiseApproval:"Approval request pathva", myRequestStatus:"Majhya request status",
+    secInformation:"Mahiti", rulesRegs:"Rules & Regulations", selfieRules:"Selfie chi niyam",
+    dataHelpDesk:"Data & help desk", aboutPB:"PropBillion baddal",
+    secAppearance:"Appearance", appearHint:"Theme var tap karun pura app tatkal badla.",
+    secLanguage:"Bhasha", signOut:"Sign out",
+    today:"Aaj", approvals:"Approvals", bookings:"Bookings", salary:"Salary", people:"People", setup:"Setup",
+    present:"Present", lateHalf:"Late / half", absent:"Absent",
+    statusDoneToday:"Aajsathi done", statusOnShift:"Shift var aahat",
+    btnPunchOutDone:"Aajsathi punch out zhale", btnPunchOut:"Punch out",
+    btnEndBreak:"Break sampva", btnEndPersonal:"Personal Time sampva",
+    statusOnTime:"Vel var", statusLate:"Late", statusHalf:"Half day",
+    liveMonActive:"LIVE MONITORING ACTIVE AAHE", monFootActive:"Tumchi location shift dhrmyan record hot aahe.",
+    monFootDone:"Shift sampli - monitoring band", youControlSuffix:"tumhi control madhe aahat",
+    themeApplied:"{name} theme apply zhali", offlineRestored:"Offline punch-in surakshit restore zhale -",
+    themeName_sunlit:"Sunlit Ivory", themeMood_sunlit:"Ushnya aani elegant",
+    themeName_titanium:"Titanium Electric", themeMood_titanium:"Technical aani modern",
+    themeName_golden:"Golden Hour", themeMood_golden:"Ghatta honey-gold",
+    themeName_crimson:"Crimson Aurum", themeMood_crimson:"Bold carbon aani red"
+  }
+};
+function T(key){const l=LS.lang();return (LANG[l]&&LANG[l][key])!=null?LANG[l][key]:(LANG.en[key]!=null?LANG.en[key]:key);}
+function setLanguage(id){
+  LS.saveLang(id);applyLanguage(id);
+  logUsage("lang",id);
+}
+function applyLanguage(id){
+  if(!LANGS.find(l=>l.id===id))id="en";
+  LS.saveLang(id);
+  document.documentElement.setAttribute("lang",id);
+  document.querySelectorAll("[data-i18n]").forEach(el=>{
+    const k=el.getAttribute("data-i18n");const v=T(k);
+    if(v!=null)el.innerHTML=v;
+  });
+  document.querySelectorAll("[data-i18n-ph]").forEach(el=>{
+    const k=el.getAttribute("data-i18n-ph");const v=T(k);
+    if(v!=null)el.setAttribute("placeholder",v);
+  });
+  renderThemeChooser();
+  if(me&&!isAdmin&&$("empApp")&&!$("empApp").classList.contains("hide"))renderEmp();
+}
+
+/* ============================================================
+   v6 - INFINITE QUOTE / TIP GENERATOR (combinatorial, feels
+   AI-written, tap to regenerate instantly). A true live-LLM
+   call is not used here since this file runs standalone on the
+   employee's phone with no safe place to keep an API key -
+   this generator gives effectively unlimited unique lines
+   without exposing any secret.
+   ============================================================ */
+const QG={
+  openers:["Yaad rakho","Field mein seekha yeh hai","Aaj ka mantra","PropBillion ka usool","Ek baat pakki","Har broker ko pata hona chahiye","Subah sabse pehle yeh sochna","Client ke saamne yeh mat bhoolna","Deal band karte waqt yeh yaad rakhna","Site visit se pehle yeh dohrao"],
+  subjects:["Trust","Follow-up","Discipline","Confidence","Sahi timing","Honesty","Energy","Consistency","Patience","Taiyaari","Body language","Pehla impression","Sunna","Sawaal poochna","Punctuality","Smile"],
+  actions:["hi deal banata hai","client ko rok leta hai","commission la deta hai","sabse bada hathiyar hai","booking pakka karta hai","site visit ko successful banata hai","customer ka bharosa jeetta hai","negotiation jeetwa deta hai","achhe broker ki pehchaan hai","team ko aage le jaata hai"],
+  tags:["Sales truth","Field wisdom","Closing mindset","PropBillion principle","Discipline","Growth","Trust","Conversion"]
+};
+function pickR(a){return a[Math.floor(Math.random()*a.length)];}
+function generateQuote(){
+  return {q:pickR(QG.openers)+" - "+pickR(QG.subjects)+" "+pickR(QG.actions)+".", a:"- "+pickR(QG.tags)};
+}
+const PG={
+  openers:["Site visit se pehle","Customer se milte hi","Objection aaye to","Closing ke waqt","Har call ke baad","Din shuru karte hi","Follow-up karte waqt","Price discuss karte waqt"],
+  subjects:["3 nearby projects ke rate","budget pehle","location pin aur photos","24 ghante ka follow-up","decision-maker","amenities ka walk","value","1 line ka note"],
+  actions:["yaad rakho, confidence badhega","pucho, warna time waste hoga","bhejo, show-up rate badhega","karo, lead thanda nahi hoga","pehchano, deal jaldi banegi","karwao, experience bikta hai","build karo, sasta nahi dhoondhega","likho, agli baar tez dikhoge"]
+};
+function generateProTip(){return pickR(PG.openers)+" "+pickR(PG.subjects)+" "+pickR(PG.actions)+"."; }
+const GG={
+  openers:["Shirt","Shoes","Nakhun","Hair","Belt","Collar","Daadhi","Socks","Watch","Glasses"],
+  subjects:["formal aur press ki hui","polished aur saaf","trimmed aur neat","set aur professional","shoes se match","clean rakho","trim ya clean rakho","trouser se match","simple aur clean","saaf rakho"],
+  actions:["ho - pehli impression 7 second mein banti hai.","chahiye - close-up mein sabse pehle dikhta hai.","chahiye - haath milate waqt notice hota hai.","rakho - thaka look customer ko bhi thakata hai.","karo, shoes se nahi - chhota detail bada farak.","chahiye - confidence khud dikhta hai.","- bikhra look professional nahi lagta.","karo - chhoti detail, badi impression."]
+};
+function generateGroomTip(){return pickR(GG.openers)+" "+pickR(GG.subjects)+" "+pickR(GG.actions); }
+
+function refreshQuote(){
+  const g=generateQuote();
+  const qt=$("motivQuote"),qa=$("motivBy");
+  if(!qt)return;
+  qt.style.opacity=0;qa.style.opacity=0;
+  setTimeout(()=>{qt.textContent='"'+g.q+'"';qa.textContent=g.a;qt.style.opacity=1;qa.style.opacity=1;},140);
+}
+function refreshProTip(event){
+  if(event)event.stopPropagation();
+  const el=$("proTip");if(!el)return;
+  el.style.opacity=0;setTimeout(()=>{el.textContent=generateProTip();el.style.opacity=1;},140);
+}
+function refreshGroomTip(event){
+  if(event)event.stopPropagation();
+  const el=$("groomTip");if(!el)return;
+  el.style.opacity=0;setTimeout(()=>{el.textContent=generateGroomTip();el.style.opacity=1;},140);
+}
 function fillMotivation(){
-  const q=pickDaily(QUOTES,0);
-  document.getElementById("motivQuote").textContent='"'+q[0]+'"';
-  document.getElementById("motivBy").textContent="- "+q[1];
-  document.getElementById("proTip").textContent=pickDaily(PROTIPS,3);
-  document.getElementById("groomTip").textContent=pickDaily(GROOMTIPS,7);
+  refreshQuote();refreshProTip();refreshGroomTip();
 }
 
 /* ============================================================
@@ -1188,7 +1433,7 @@ function setLoginTab(t){
 async function buildLoginRoster(){
   const emps=await getEmployees();
   const sel=$("loginName");
-  sel.innerHTML='<option value="">Select your name</option>'
+  sel.innerHTML='<option value="">'+T("selectName")+'</option>'
     +emps.filter(e=>!e.disabled).map(e=>`<option value="${e.id}">${escapeHtml(e.name)}</option>`).join("");
 }
 async function empLoginGo(){
@@ -1263,7 +1508,7 @@ function logout(){
   show("loginScreen");setLoginTab("emp");
   $("loginPass").value="";
   buildLoginRoster();window.scrollTo(0,0);
-  if(wasEmp){const q=pickDaily(QUOTES,2);toast(name+", \""+q[0]+"\"");}
+  if(wasEmp){const g=generateQuote();toast(name+", \""+g.q+"\"");}
 }
 
 /* ============================================================
@@ -1276,14 +1521,18 @@ async function enterEmpApp(){
   $("drawerName").textContent=me.name;
   $("drawerRole").textContent="Employee \u00b7 "+me.id;
   $("drawer").classList.remove("admin-dh");
-  show("drawerEmpItems");hideEl("ditemHelp"); // emp uses simpler help via about
-  show("ditemHelp"); // keep help available
+  show("drawerEmpItems");hideEl("ditemHelp");
+  show("ditemHelp");
   fillMotivation();startClock();
   today=await getRecord(me.id);
+  if(today&&today.inTs&&!today.outTs&&today.inOffline){
+    toast(T("offlineRestored")+" "+fmtTime(today.inTs));
+  }
   await autoPunchoutCheck();
   await renderEmp();
   startLivePing();
-  startUsageSession();installGuards();renderThemeChooser();applyDailyAccent();trackScreen("employee_home");
+  startUsageSession();installGuards();applyLanguage(LS.lang());renderThemeChooser();applyDailyAccent();trackScreen("employee_home");
+  flushSyncQueue();
   window.scrollTo(0,0);
 }
 async function enterAdminApp(){
@@ -1360,47 +1609,52 @@ function getRingColor(){
 }
 
 /* ============================================================
-   RENDER EMPLOYEE
+   RENDER EMPLOYEE  (v6 - dynamic labels run through T())
    ============================================================ */
+const STATUS_KEY={ontime:"statusOnTime",late:"statusLate",half:"statusHalf",off:"statusAbsent"};
 async function renderEmp(){
-  const r=today,v=dayVerdict(r),ps=$("punchState");
-  if(r&&r.outTs){ps.className="pill t-off statuschip";ps.innerHTML='<span class="led"></span> Done for today';}
-  else if(r&&r.inTs){ps.className="pill t-on statuschip";ps.innerHTML='<span class="led"></span> On shift';}
-  else{ps.className="pill t-off statuschip";ps.innerHTML='<span class="led"></span> Not punched in';}
+  const r=today,v=dayVerdict(r),ps=$("punchState"),pst=$("punchStateTxt");
+  if(r&&r.outTs){ps.className="pill t-off statuschip";if(pst)pst.textContent=T("statusDoneToday");}
+  else if(r&&r.inTs){ps.className="pill t-on statuschip";if(pst)pst.textContent=T("statusOnShift");}
+  else{ps.className="pill t-off statuschip";if(pst)pst.textContent=T("notPunchedIn");}
 
   $("rIn").textContent=r&&r.inTs?fmtTime(r.inTs):"-";
   $("rOut").textContent=r&&r.outTs?fmtTime(r.outTs):"-";
   const bm=r?breakMinutes(r):0;
   $("rBreak").textContent=r&&r.breakStart?(r.breakEnd?bm+" min":"on break"):"-";
-  const st=$("rStatus");st.textContent=v.label;
+  const pm=r?ptoMinutes(r):0,ptoAct=r?ptoActive(r):null;
+  const rpto=$("rPTO");if(rpto)rpto.textContent=r&&(pm||ptoAct)?(ptoAct?"active now":pm+" min"):"-";
+  const st=$("rStatus");
+  const tKey=STATUS_KEY[v.tag];
+  st.textContent=tKey&&T(tKey)!==tKey?T(tKey):v.label;
   st.className="v "+(v.tag==="ontime"?"ontime":v.tag==="late"?"late":v.tag==="half"?"half":"");
 
-  const btn=$("punchBtn"),bbtn=$("breakBtn");
-  if(r&&r.outTs){btn.textContent="Punched out for today";btn.disabled=true;btn.className="bigbtn ghost";hideEl("breakBtn");}
+  const btn=$("punchBtn"),bbtn=$("breakBtn"),pbtn=$("ptoBtn");
+  if(r&&r.outTs){btn.textContent=T("btnPunchOutDone");btn.disabled=true;btn.className="bigbtn ghost";hideEl("breakBtn");hideEl("ptoBtn");}
   else if(r&&r.inTs){
-    btn.textContent="Punch out";btn.disabled=false;btn.className="bigbtn danger";show("breakBtn");
-    if(r.breakStart&&!r.breakEnd){bbtn.textContent="End break";bbtn.className="bigbtn gold";}
-    else{bbtn.textContent="Start break";bbtn.className="bigbtn ghost";}
+    btn.textContent=T("btnPunchOut");btn.disabled=false;btn.className="bigbtn danger";show("breakBtn");show("ptoBtn");
+    if(r.breakStart&&!r.breakEnd){bbtn.textContent=T("btnEndBreak");bbtn.className="bigbtn gold";}
+    else{bbtn.textContent=T("startBreak");bbtn.className="bigbtn ghost";}
+    if(pbtn){ if(ptoActive(r)){pbtn.textContent=T("btnEndPersonal");} else {pbtn.textContent=T("personalTimeOut");} }
   }
-  else{btn.textContent="Punch in";btn.disabled=false;btn.className="bigbtn";hideEl("breakBtn");}
+  else{btn.textContent=T("punchIn");btn.disabled=false;btn.className="bigbtn";hideEl("breakBtn");hideEl("ptoBtn");}
 
   const c=await computeMonth(me);
   drawDonut("attDonut",c.score.attendance);
   drawDonut("discDonut",c.score.discipline);
   setRing(undefined,getRingColor());
-  // v5 widgets
   const onShift=!!(today&&today.inTs&&!today.outTs);
   const mon=$("monBox"),ml=$("monLabel"),yc=$("youControl"),mf=$("monFoot");
   if(mon){
     mon.classList.toggle("idle",!onShift);
     if(onShift){
-      ml.textContent="LIVE MONITORING ACTIVE";
-      yc.textContent=(me?me.name.split(" ")[0]+", ":"")+"you are in control";
-      mf.textContent="Your location is being recorded during your shift.";
+      ml.textContent=T("liveMonActive");
+      yc.textContent=(me?me.name.split(" ")[0]+", ":"")+T("youControlSuffix");
+      mf.textContent=T("monFootActive");
     }else{
-      ml.textContent="LIVE MONITORING NOT ACTIVE";
-      yc.textContent=today&&today.outTs?"Shift done - monitoring off":"Punch in to go live";
-      mf.textContent="Monitoring starts when you punch in and stops when you punch out.";
+      ml.textContent=T("liveMonNotActive");
+      yc.textContent=today&&today.outTs?T("monFootDone"):T("punchToGoLive");
+      mf.textContent=T("monFootIdle");
     }
   }
   renderVisitRow();renderVacationWidgets();renderGroomWidget();applyDailyAccent();
@@ -1415,7 +1669,6 @@ function getGeo(quiet){
     let done=false;
     const ok=p=>{if(done)return;done=true;res({lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy,simulated:!!(p.coords.simulated),at:Date.now()});};
     const fail=()=>{ if(done)return;
-      // fallback: low accuracy
       navigator.geolocation.getCurrentPosition(ok,()=>{if(!done){done=true;res(null);}},{enableHighAccuracy:false,timeout:8000,maximumAge:30000});
     };
     navigator.geolocation.getCurrentPosition(ok,fail,{enableHighAccuracy:true,timeout:9000,maximumAge:0});
@@ -1438,24 +1691,89 @@ function siteCheck(emp,lat,lng){
 }
 
 /* ============================================================
-   CAMERA + SELFIE
+   CAMERA + SELFIE  (front-only, guide-fit gated)
    ============================================================ */
 let camStream=null,camMode=null,selfieCb=null;
+let fitModel=null,fitModelState="idle";
+let fitLoopHandle=null,fitOK=false;
+
 function onPunch(){
   if(today&&today.inTs&&!today.outTs)startCam("out");
   else if(!today||!today.inTs)startCam("in");
 }
+
+async function loadFitModel(){
+  if(fitModelState==="ready"||fitModelState==="loading")return;
+  fitModelState="loading";
+  try{
+    await loadScript("https://cdn.jsdelivr.net/npm/@tensorflow/tfjs-core@4.11.0/dist/tf-core.min.js");
+    await loadScript("https://cdn.jsdelivr.net/npm/@tensorflow/tfjs-converter@4.11.0/dist/tf-converter.min.js");
+    await loadScript("https://cdn.jsdelivr.net/npm/@tensorflow/tfjs-backend-webgl@4.11.0/dist/tf-backend-webgl.min.js");
+    await loadScript("https://cdn.jsdelivr.net/npm/@tensorflow-models/blazeface@0.1.0/dist/blazeface.min.js");
+    fitModel=await blazeface.load();
+    fitModelState="ready";
+  }catch(e){ fitModelState="failed"; }
+}
+
+function setShutterEnabled(on){
+  const b=$("shutterBtn");if(!b)return;
+  if(on)b.removeAttribute("disabled");else b.setAttribute("disabled","disabled");
+}
+function setFitUI(fit,msg){
+  const g=$("camGuide"),s=$("fitStatus");
+  if(g)g.classList.toggle("fit",fit);
+  if(s){s.classList.toggle("fit",fit);s.textContent=msg;}
+  setShutterEnabled(fit);
+  fitOK=fit;
+}
+
+async function fitLoop(){
+  const v=$("camVideo");
+  if(!v||!v.videoWidth||!fitModel){ fitLoopHandle=requestAnimationFrame(fitLoop); return; }
+  try{
+    const preds=await fitModel.estimateFaces(v,false);
+    if(preds&&preds.length){
+      const p=preds[0];
+      const vw=v.videoWidth,vh=v.videoHeight;
+      const [x1,y1]=p.topLeft,[x2,y2]=p.bottomRight;
+      const cx=(x1+x2)/2/vw, cy=(y1+y2)/2/vh, faceH=(y2-y1)/vh;
+      const centered = cx>0.28 && cx<0.72;
+      const verticallyOk = cy>0.20 && cy<0.62;
+      const sizedOk = faceH>0.10 && faceH<0.42;
+      setFitUI(centered&&verticallyOk&&sizedOk, (centered&&verticallyOk&&sizedOk)?"Perfect - tap to capture":"Center your face in the frame");
+    } else {
+      setFitUI(false,"Face not detected - look at the camera");
+    }
+  }catch(e){}
+  fitLoopHandle=requestAnimationFrame(fitLoop);
+}
+
 async function startCam(mode){
   camMode=mode;
   $("camTitle").textContent=mode==="in"?"Punch-in selfie":"Punch-out selfie";
   $("camHint").textContent="Hold the phone away - head to belt and the background must show";
   $("cam").classList.add("show");
+  setFitUI(false,"Loading position check...");
   try{
     camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:false});
     $("camVideo").srcObject=camStream;
-}catch(e){cancelCam();alert("Camera nahi khula: "+e.name+". WhatsApp/Instagram ke andar mat kholo - Chrome ya Safari use karo, aur camera Allow karo.");}
+  }catch(e){cancelCam();alert("Camera nahi khula: "+e.name+". WhatsApp/Instagram ke andar mat kholo - Chrome ya Safari use karo, aur camera Allow karo.");return;}
+
+  const failOpenTimer=setTimeout(()=>{
+    if(fitModelState!=="ready"){ setFitUI(true,"Tap to capture"); }
+  },6000);
+  loadFitModel().then(()=>{
+    clearTimeout(failOpenTimer);
+    if(fitModelState==="ready"){ cancelAnimationFrame(fitLoopHandle); fitLoop(); }
+    else { setFitUI(true,"Tap to capture"); }
+  });
 }
-function cancelCam(){if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null;}$("cam").classList.remove("show");selfieCb=null;}
+function cancelCam(){
+  if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null;}
+  if(fitLoopHandle)cancelAnimationFrame(fitLoopHandle);fitLoopHandle=null;
+  $("cam").classList.remove("show");selfieCb=null;
+  setShutterEnabled(false);
+}
 async function snap(){
   const v=$("camVideo"),c=$("snapCanvas");
   if(!v.videoWidth){toast("Camera is getting ready, one moment");return;}
@@ -1467,17 +1785,81 @@ async function snap(){
   cancelCam();
   await doPunch(camMode,selfie);
 }
-/* generic FRONT-camera-only selfie capture (no gallery, no back cam) */
 async function startSelfie(title,hint,cb){
   selfieCb=cb;camMode=null;
   $("camTitle").textContent=title;$("camHint").textContent=hint||"Hold the phone away - head to waist and background must show";
   $("cam").classList.add("show");
+  setFitUI(true,"Tap to capture");
   try{ camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:false}); $("camVideo").srcObject=camStream; }
   catch(e){cancelCam();toast("Camera access is required. Allow the camera and try again.");}
 }
 
 /* ============================================================
-   DO PUNCH  (robust, fixed)
+   OFFLINE-FIRST SYNC QUEUE + NETWORK / MOTION SIGNALS
+   ============================================================ */
+function syncQueue(){try{return JSON.parse(localStorage.getItem("pb_sync_queue_v1")||"[]");}catch(e){return[];}}
+function saveSyncQueue(q){localStorage.setItem("pb_sync_queue_v1",JSON.stringify(q));}
+function enqueueSync(kind,docId,payload){
+  const q=syncQueue();const i=q.findIndex(x=>x.kind===kind&&x.docId===docId);
+  const item={kind,docId,payload,queuedAt:Date.now()};
+  if(i>=0)q[i]=item;else q.push(item);
+  saveSyncQueue(q);
+}
+async function flushSyncQueue(){
+  if(!FB_ON||!db||!navigator.onLine)return;
+  const q=syncQueue();if(!q.length)return;
+  const remain=[];
+  for(const item of q){
+    try{
+      if(item.kind==="attendance"){await db.collection("attendance").doc(item.docId).set({...item.payload,offlineSync:true,syncedAt:Date.now()},{merge:true});}
+      else if(item.kind==="request"){await db.collection("requests").doc(item.docId).set(item.payload,{merge:true});}
+      else if(item.kind==="live"){await db.collection("live").doc(item.docId).set(item.payload,{merge:true});}
+    }catch(e){remain.push(item);}
+  }
+  saveSyncQueue(remain);
+  if(remain.length<q.length)try{toast("Offline data synced");}catch(e){}
+}
+window.addEventListener("online",()=>{flushSyncQueue();});
+setInterval(flushSyncQueue,20000);
+
+function netInfo(){
+  const c=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
+  return {
+    online:navigator.onLine,
+    type:c&&c.type||null,
+    effectiveType:c&&c.effectiveType||null,
+    downlinkMbps:c&&c.downlink!=null?c.downlink:null,
+    rttMs:c&&c.rtt!=null?c.rtt:null,
+    saveData:c&&!!c.saveData
+  };
+}
+function deviceInfo(){
+  return { ua:navigator.userAgent, platform:navigator.platform||null, lang:navigator.language||null, screenW:screen.width, screenH:screen.height };
+}
+function sampleMotion(durationMs){
+  durationMs=durationMs||500;
+  return new Promise(resolve=>{
+    let maxMag=0,got=false;
+    function handler(e){
+      got=true;const a=e.accelerationIncludingGravity||e.acceleration;
+      if(a){const mag=Math.sqrt((a.x||0)**2+(a.y||0)**2+(a.z||0)**2);if(mag>maxMag)maxMag=mag;}
+    }
+    function finish(){try{window.removeEventListener("devicemotion",handler);}catch(e){}resolve(got?Math.round(maxMag*100)/100:null);}
+    try{
+      if(typeof DeviceMotionEvent!=="undefined"&&typeof DeviceMotionEvent.requestPermission==="function"){
+        DeviceMotionEvent.requestPermission().then(state=>{
+          if(state==="granted"){window.addEventListener("devicemotion",handler);setTimeout(finish,durationMs);}
+          else resolve(null);
+        }).catch(()=>resolve(null));
+      }else if(typeof DeviceMotionEvent!=="undefined"){
+        window.addEventListener("devicemotion",handler);setTimeout(finish,durationMs);
+      }else resolve(null);
+    }catch(e){resolve(null);}
+  });
+}
+
+/* ============================================================
+   DO PUNCH
    ============================================================ */
 async function doPunch(mode,selfie){
   toast("Checking your location");
@@ -1502,7 +1884,9 @@ async function doPunch(mode,selfie){
 
   pingLive(me.id,me.name,geo);
   const batt=await getBattery();
+  const net=netInfo(),dev=deviceInfo(),motion=await sampleMotion(450);
   logUsage(mode==="in"?"punch_in":"punch_out",batt?("batt:"+batt.pct+"%"):"");
+  const wasOffline=!net.online;
 
   if(mode==="in"){
     await runScan("in");
@@ -1519,18 +1903,20 @@ async function doPunch(mode,selfie){
       outTs:null,outSelfie:null,outGeo:null,
       breakStart:null,breakEnd:null,
       inBattery:batt?batt.pct:null,inCharging:batt?batt.charging:null,
+      inNet:net,inDevice:dev,inMotion:motion,inOffline:wasOffline,
       weekOff:false,cameForHalf:(halfFromLate||halfFromLatePunch)
     };
     await putRecord(today);await renderEmp();
     const msg=halfFromLatePunch?"Punched in - after "+RULES.halfdayAfter+", HALF DAY"
             :status==="late"?(halfFromLate?"Punched in - 3rd late, HALF DAY":"Punched in - LATE")
             :"Punched in - on time";
-    toast(msg);
+    toast(wasOffline?msg+" (offline - will sync automatically when internet returns)":msg);
   } else {
     await runScan("out");
     const ts=Date.now();
     today.outTs=ts;today.outSelfie=selfie;today.outGeo=geo;today.outSite=chk.site;
     today.outBattery=batt?batt.pct:null;today.outCharging=batt?batt.charging:null;
+    today.outNet=net;today.outDevice=dev;today.outMotion=motion;today.outOffline=wasOffline;
     if(today.breakStart&&!today.breakEnd)today.breakEnd=ts;
     await putRecord(today);await renderEmp();
     const early=isEarlyOut(ts),bm=breakMinutes(today),overBreak=bm>RULES.breakLimit;
@@ -1538,9 +1924,10 @@ async function doPunch(mode,selfie){
     let m=early?"You punched out before "+RULES.punchoutBenchmark+" - this is logged as a half day."
               :"Thank you. Location tracking has stopped. See you tomorrow.";
     if(overBreak&&early)m="Break exceeded "+RULES.breakLimit+" min and you left early - half day logged.";
+    if(wasOffline)m+=" (Recorded offline - will sync automatically once internet returns.)";
     $("byeMsg").textContent=m;
-    const q=pickDaily(QUOTES,5);
-    $("byeQuote").innerHTML='<b>Today\'s lesson:</b> "'+q[0]+'"';
+    const g=generateQuote();
+    $("byeQuote").innerHTML='<b>Today\'s lesson:</b> "'+g.q+'"';
     $("bye").classList.add("show");
     const live=LS.live();delete live[me.id];LS.saveLive(live);
   }
@@ -1563,7 +1950,7 @@ function runScan(mode){
 async function onBreak(){
   if(!today||!today.inTs||today.outTs){toast("Punch in first");return;}
   const now=new Date();const mins=now.getHours()*60+now.getMinutes();
-  const winStart=RULES.breakFrom||660, winEnd=RULES.breakTo||1020; // 11:00 - 17:00
+  const winStart=RULES.breakFrom||660, winEnd=RULES.breakTo||1020;
   if(!today.breakStart && (mins<winStart||mins>winEnd)){
     toast("Breaks are allowed only between "+hm2str(winStart)+" and "+hm2str(winEnd));return;
   }
@@ -1579,6 +1966,41 @@ async function onBreak(){
   }else{toast("Break already taken today");}
 }
 function hm2str(m){const h=Math.floor(m/60),mm=m%60;return String(h).padStart(2,"0")+":"+String(mm).padStart(2,"0");}
+
+/* ---------- Personal Time Out (PTO) ---------- */
+function openPTO(){
+  if(!today||!today.inTs||today.outTs){toast("Punch in first");return;}
+  const active=ptoActive(today);
+  if(active){ endPTO(); return; }
+  openModal(`<div class="grab"></div><h3>Personal Time Out</h3>
+    <p class="msub">Same system for every employee, every reason - namaz, doctor visit, family necessity, anything unavoidable. Your location is tracked during this time, and the time is accounted for - not deducted automatically. You get a chance to make it up the same day; if not, it is reconciled at month end like any other shortfall.</p>
+    <label class="flabel">Reason</label>
+    <select id="ptoReason" class="field">
+      ${Object.entries(PTO_REASONS).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}
+    </select>
+    <button class="bigbtn gold" onclick="startPTO()">Start Personal Time</button>
+    <button class="bigbtn ghost" style="margin-top:10px;" onclick="closeModal()">Cancel</button>`);
+}
+async function startPTO(){
+  const reason=($("ptoReason")||{}).value||"other";
+  closeModal();
+  toast("Getting your location");
+  const geo=await getGeo(true);
+  if(!today.ptoLog)today.ptoLog=[];
+  today.ptoLog.push({start:Date.now(),end:null,reason,startGeo:geo||null,endGeo:null});
+  await putRecord(today);await renderEmp();logUsage("pto_start",PTO_REASONS[reason]||reason);
+  toast("Personal Time started ("+(PTO_REASONS[reason]||reason)+"). Tap 'End Personal Time' when you're back.");
+}
+async function endPTO(){
+  const active=ptoActive(today);
+  if(!active){toast("No Personal Time in progress");return;}
+  toast("Getting your location");
+  const geo=await getGeo(true);
+  active.end=Date.now();active.endGeo=geo||null;
+  await putRecord(today);await renderEmp();logUsage("pto_end");
+  const mins=Math.max(0,Math.round((active.end-active.start)/60000));
+  toast("Personal Time ended - "+mins+" min. Make it up today if you can; otherwise it's reconciled at month end.");
+}
 
 /* ============================================================
    PROOF IMAGE PICKER
@@ -1617,6 +2039,36 @@ const KIND_LABEL={
   booking:"Booking",grooming:"Grooming reimbursement",slip_request:"Salary slip request",
   data_request:"Data export request",family_dinner:"Family dinner reward",other:"Other"
 };
+function openWhistleblower(){
+  closeDrawer();
+  openModal(`<div class="grab"></div><h3>&#128226; PropBillion Whistleblower</h3>
+    <p class="msub">Naam le sakte hain, kisi ke baare mein bhi. Ye submission aapke login se kabhi link nahi hota - na Owner, na koi aur identify kar sakta hai. Sach likhiye; gaali-galauch ya bina wajah kisi ko badnaam karna genuine report nahi mana jayega.</p>
+    <label class="flabel">Kya koi business-harm wali baat hai? (client/lead leak, competitor contact, moonlighting, sabotage) - naam le sakte hain</label>
+    <textarea id="wbQ1" class="field" rows="3" placeholder="Detail me likhiye..."></textarea>
+    <label class="flabel">Koi financial ya resource misuse jo aapne dekha/suna ho?</label>
+    <textarea id="wbQ2" class="field" rows="3" placeholder="Detail me likhiye..."></textarea>
+    <label class="flabel">Kuch aur jo Owner ko pata hona chahiye?</label>
+    <textarea id="wbQ3" class="field" rows="3" placeholder="Detail me likhiye..."></textarea>
+    <button class="bigbtn gold" onclick="submitWhistleblowerPulse()">Submit anonymously</button>
+    <p class="msub" style="margin-top:10px;">Poora, detailed Whistleblower form chahiye to PropBillion Voice website bhi use kar sakte hain - yahi database share hota hai.</p>`);
+}
+async function submitWhistleblowerPulse(){
+  const q1=($("wbQ1")||{}).value?.trim()||"",q2=($("wbQ2")||{}).value?.trim()||"",q3=($("wbQ3")||{}).value?.trim()||"";
+  if(!q1&&!q2&&!q3){toast("Kuch to likhiye");return;}
+  if(!sb){toast("Not available right now");return;}
+  const answers={
+    submitted_via:"PropBillion Pulse (in-app)",
+    business_harm_or_misconduct:q1||"(khaali chhoda gaya)",
+    financial_or_resource_misuse:q2||"(khaali chhoda gaya)",
+    anything_else_owner_should_know:q3||"(khaali chhoda gaya)"
+  };
+  try{
+    const {error}=await sb.from("whistleblower_feedback").insert([{answers}]);
+    if(error)throw error;
+    closeModal();toast("Submitted anonymously. Shukriya.");
+  }catch(e){toast("Submission failed - internet check karke dobara try karein.");}
+}
+
 function openRequest(){
   closeDrawer();pendingProof=null;
   openModal(`<div class="grab"></div><h3>Raise a request</h3>
@@ -1844,16 +2296,33 @@ async function submitDinner(bookingId){
    ============================================================ */
 function cap(s){return s.charAt(0).toUpperCase()+s.slice(1);}
 function adminTab(t){
-  ["today","appr","book","salary","people","setup"].forEach(x=>{
+  ["wb","today","appr","book","salary","people","setup"].forEach(x=>{
     $("aTab"+cap(x)).classList.toggle("on",x===t);
     $("pane"+cap(x)).classList.toggle("hide",x!==t);
   });
+  if(t==="wb")renderWb();
   if(t==="today")renderToday();
   if(t==="appr")renderApprovals();
   if(t==="book")renderBookings();
   if(t==="salary")renderSalary();
   if(t==="people")renderPeople();
   if(t==="setup")renderSetup();
+}
+async function renderWb(){
+  const list=$("wbList");
+  list.innerHTML='<p class="sub" style="padding:14px 0;">Loading...</p>';
+  const ready=await ensureSbAdmin();
+  if(!ready||!sb){list.innerHTML='<p class="sub" style="padding:14px 0;">Could not connect. Check internet and try again.</p>';return;}
+  try{
+    const {data,error}=await sb.from("whistleblower_feedback").select("*").order("submitted_at",{ascending:false}).limit(200);
+    if(error)throw error;
+    if(!data||!data.length){list.innerHTML='<p class="sub" style="padding:14px 0;">No reports yet.</p>';return;}
+    list.innerHTML=data.map(r=>{
+      const when=new Date(r.submitted_at).toLocaleString("en-IN",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"});
+      const qas=Object.entries(r.answers||{}).map(([k,v])=>`<div class="qa" style="margin-bottom:8px;"><b style="display:block;font-size:11px;color:var(--sub);text-transform:uppercase;">${escapeHtml(k.replace(/_/g," "))}</b>${escapeHtml(String(v))}</div>`).join("");
+      return `<div class="areq">${qas}<div class="when" style="margin-top:6px;color:var(--sub);font-size:11px;">${when}</div></div>`;
+    }).join("");
+  }catch(e){list.innerHTML='<p class="sub" style="padding:14px 0;">Could not load reports right now.</p>';}
 }
 async function refreshApprDot(){
   const reqs=await getRequests();const n=reqs.filter(r=>r.status==="pending").length;
@@ -1895,18 +2364,31 @@ async function empDayDetail(empId){
   const site=r&&r.inSite?(r.inSite.inside?"At "+r.inSite.name:r.inSite.dist+"m from "+r.inSite.name):"-";
   const liveLine=live?`${live.geo.lat.toFixed(5)}, ${live.geo.lng.toFixed(5)} \u00b7 ${Math.round((Date.now()-live.at)/60000)} min ago`:"no live data";
   const maps=live?`https://maps.google.com/?q=${live.geo.lat},${live.geo.lng}`:(r&&r.inGeo?`https://maps.google.com/?q=${r.inGeo.lat},${r.inGeo.lng}`:"#");
+  const netLine=(n)=>n?`${n.online?"Online":"Offline"}${n.effectiveType?" \u00b7 "+n.effectiveType.toUpperCase():""}${n.type?" \u00b7 "+n.type:""}${n.downlinkMbps!=null?" \u00b7 "+n.downlinkMbps+"Mbps":""}`:"-";
+  const devLine=(d)=>d?`${escapeHtml((d.ua||"").split(") ")[0]+")" || "-")} \u00b7 ${d.screenW}x${d.screenH}`:"-";
+  const offlineTag=(o)=>o?' <span class="tag t-half">offline-synced</span>':"";
   openModal(`<div class="grab"></div><h3>${escapeHtml(e?e.name:empId)}</h3>
     <p class="msub">${new Date().toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long"})}</p>
     <div class="card tbl" style="box-shadow:none;">
-      <div class="row"><span class="k">Punch in</span><span class="v">${r&&r.inTs?fmtTime(r.inTs):"-"}</span></div>
+      <div class="row"><span class="k">Punch in</span><span class="v">${r&&r.inTs?fmtTime(r.inTs):"-"}${offlineTag(r&&r.inOffline)}</span></div>
       <div class="row"><span class="k">Break</span><span class="v">${r&&r.breakStart?breakMinutes(r)+" min":"-"}</span></div>
-      <div class="row"><span class="k">Punch out</span><span class="v">${r&&r.outTs?fmtTime(r.outTs):"-"}</span></div>
+      <div class="row"><span class="k">Punch out</span><span class="v">${r&&r.outTs?fmtTime(r.outTs):"-"}${offlineTag(r&&r.outOffline)}</span></div>
       <div class="row"><span class="k">Battery in / out</span><span class="v">${r&&r.inBattery!=null?r.inBattery+"%":"-"} / ${r&&r.outBattery!=null?r.outBattery+"%":"-"}</span></div>
+      <div class="row"><span class="k">Network in / out</span><span class="v" style="font-size:11.5px;">${netLine(r&&r.inNet)} / ${netLine(r&&r.outNet)}</span></div>
+      <div class="row"><span class="k">Device</span><span class="v" style="font-size:11px;">${devLine(r&&r.inDevice||r&&r.outDevice)}</span></div>
+      <div class="row"><span class="k">Motion at punch</span><span class="v" style="font-size:11.5px;">${r&&r.inMotion!=null?r.inMotion:"-"} / ${r&&r.outMotion!=null?r.outMotion:"-"}</span></div>
       <div class="row"><span class="k">Status</span><span class="v">${v.label}</span></div>
       <div class="row"><span class="k">Punch site</span><span class="v" style="font-size:12px;">${escapeHtml(site)}</span></div>
       <div class="row"><span class="k">Live location</span><span class="v" style="font-size:12px;">${escapeHtml(liveLine)}</span></div>
     </div>
     <a href="${maps}" target="_blank" class="bigbtn ghost" style="display:block;text-align:center;text-decoration:none;margin-top:12px;">Open location in Maps</a>
+    ${(r&&r.ptoLog&&r.ptoLog.length)?`<div class="sectit" style="margin:16px 4px 8px;">Personal Time Out (${ptoMinutes(r)} min total)</div>
+    <div class="card" style="padding:6px 16px;">${r.ptoLog.map(p=>{
+      const dur=p.end?Math.round((p.end-p.start)/60000)+" min":"in progress";
+      const sMap=p.startGeo?`https://maps.google.com/?q=${p.startGeo.lat},${p.startGeo.lng}`:null;
+      const eMap=p.endGeo?`https://maps.google.com/?q=${p.endGeo.lat},${p.endGeo.lng}`:null;
+      return `<div class="bkrow"><span>${escapeHtml(PTO_REASONS[p.reason]||p.reason)} \u00b7 ${fmtTime(p.start)}${p.end?" - "+fmtTime(p.end):""}</span><b>${dur}${sMap?` <a href="${sMap}" target="_blank" style="color:var(--brand);font-size:11px;">start-loc</a>`:""}${eMap?` <a href="${eMap}" target="_blank" style="color:var(--brand);font-size:11px;">end-loc</a>`:""}</b></div>`;
+    }).join("")}</div>`:""}
     ${inSelfie}${outSelfie}
     <div style="display:flex;gap:8px;margin-top:6px;">
       <button class="bigbtn ghost" onclick="adminEditDay('${empId}')">Edit day</button>
@@ -1967,7 +2449,6 @@ function apprCard(r,hist){
   const dateStr=r.date?new Date(r.date).toLocaleDateString("en-IN",{day:"numeric",month:"short"}):"";
   const proof=r.proofImg?`<img class="proofimg" src="${r.proofImg}" alt="proof">`:"";
   const head=`<div class="top"><div class="av" style="width:30px;height:30px;font-size:12px;">${initials(r.empName)}</div><b>${escapeHtml(r.empName)}</b><span class="when">${when}</span></div>`;
-  // ---- v5 special cards ----
   if(r.kind==="grooming"){
     const imgs=`<div style="display:flex;gap:8px;margin:8px 0;"><div style="flex:1;"><div class="sub" style="font-size:11px;margin-bottom:3px;">Before</div><img class="proofimg" style="margin:0;" src="${r.beforeImg||""}"></div><div style="flex:1;"><div class="sub" style="font-size:11px;margin-bottom:3px;">After</div><img class="proofimg" style="margin:0;" src="${r.afterImg||""}"></div></div>`;
     if(hist||r.status!=="pending"){const badge=r.status==="approved"?'<span class="statusbadge sb-ok">Approved \u00b7 +\u20B9100</span>':'<span class="statusbadge sb-no">Declined</span>';
@@ -2079,7 +2560,6 @@ async function approveDinner(reqId){
 /* ---- BOOKINGS ---- */
 async function renderBookings(){
   const all=(await getRequests()).filter(r=>r.kind==="booking");
-  // totals across all approved
   let tGot=0,tDue=0;
   for(const r of all)if(r.status==="approved"&&r.incentiveAmt){if(r.credited)tGot+=+r.incentiveAmt;else tDue+=+r.incentiveAmt;}
   const totalsHtml=`<div class="incsum"><div class="got"><div class="in num">${inr(tGot)}</div><div class="il">Incentive credited</div></div>
@@ -2143,7 +2623,7 @@ async function openActivity(){
   const ev=await getUsage();
   const ACT={app_open:"Opened app",app_close:"Closed app",app_background:"Left app",app_foreground:"Back in app",
     screen_view:"Viewed",screen_time:"Spent",punch_in:"Punched in",punch_out:"Punched out",
-    break_start:"Started break",break_end:"Ended break",copy_blocked:"Copy blocked",printscreen_key:"Screenshot key",theme:"Theme"};
+    break_start:"Started break",break_end:"Ended break",copy_blocked:"Copy blocked",printscreen_key:"Screenshot key",theme:"Theme",lang:"Language"};
   const rows=ev.slice(0,120).map(e=>{
     const t=new Date(e.at).toLocaleString("en-IN",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"});
     const warn=(e.action==="copy_blocked"||e.action==="printscreen_key");
@@ -2158,7 +2638,7 @@ async function openActivity(){
 /* ============================================================
    OVERLAY OPEN / CLOSE
    ============================================================ */
-function openDrawer(){$("drawer").classList.add("show");$("scrim").classList.add("show");}
+function openDrawer(){$("drawer").classList.add("show");$("scrim").classList.add("show");renderThemeChooser();}
 function closeDrawer(){$("drawer").classList.remove("show");$("scrim").classList.remove("show");}
 function openModal(html){$("modalContent").innerHTML=html;$("modal").classList.add("show");}
 function closeModal(){$("modal").classList.remove("show");}
@@ -2211,6 +2691,7 @@ async function salaryDetail(empId){
       ${c.dinnerReimb?`<div class="bkrow"><span>Family dinner reward</span><b style="color:var(--green2);">+${inr(c.dinnerReimb)}</b></div>`:""}
       ${c.adj?`<div class="bkrow"><span>Salary adjustment</span><b style="color:${c.adj<0?'var(--red)':'var(--green2)'};">${c.adj>0?'+':''}${inr(c.adj)}</b></div>`:""}
       ${c.bonus?`<div class="bkrow"><span>Perfect-score bonus</span><b style="color:var(--gold);">+${inr(c.bonus)}</b></div>`:""}
+      ${c.balanceMin?`<div class="bkrow"><span>Time balance (PTO/work-hours, ${c.balanceMin>0?"+":""}${c.balanceMin} min)</span><b style="color:${c.balanceAdj<0?'var(--red)':'var(--green2)'};">${c.balanceAdj>0?'+':''}${inr(c.balanceAdj)}</b></div>`:""}
       <div class="bkrow amt"><span>Payable now</span><b>${inr(c.earned)}</b></div>
     </div>
     <div class="sectit">Day by day - ${mlabel}</div>
@@ -2226,15 +2707,16 @@ async function downloadSlip(empId){
   let t=`PROPBILLION PULSE - SALARY SLIP\n${mlabel}\n--------------------------------\nEmployee : ${e.name}\nID       : ${e.id}\n\nMonthly salary : ${inr(c.salary)}\nPer-day rate   : ${inr(c.dailyRate)}\n\nFull days      : ${c.full}\nHalf days      : ${c.half}\nPaid week-offs : ${c.paidOffs}\nDeducted days  : ${c.absents+c.unpaidLeave}\nLates counted  : ${c.lateCount}\n`;
   if(c.adj)t+=`Adjustment     : ${c.adj>0?'+':''}${inr(c.adj)}\n`;
   if(c.bonus)t+=`Perfect bonus  : +${inr(c.bonus)}\n`;
+  if(c.balanceMin)t+=`Time balance   : ${c.balanceMin>0?'+':''}${c.balanceMin} min (${c.balanceAdj>0?'+':''}${inr(c.balanceAdj)})\n`;
   t+=`\nAttendance score : ${c.score.attendance}/100\nDiscipline score : ${c.score.discipline}/100\n--------------------------------\nPAYABLE NOW    : ${inr(c.earned)}\n--------------------------------\nGenerated ${new Date().toLocaleString("en-IN")}\nPropBillion - Pune`;
   dl(`${e.name.replace(/\s+/g,"_")}_${monthKey()}_slip.txt`,t,"text/plain");
   toast("Slip downloaded");
 }
 async function exportCSV(){
   const emps=await getEmployees();
-  let csv="Name,ID,Monthly Salary,Full Days,Half Days,Paid Week-offs,Deducted,Lates,Adjustment,Bonus,Attendance Score,Discipline Score,Payable Now\n";
+  let csv="Name,ID,Monthly Salary,Full Days,Half Days,Paid Week-offs,Deducted,Lates,Adjustment,Bonus,Time Balance (min),Time Balance (Rs),Attendance Score,Discipline Score,Payable Now\n";
   for(const e of emps){const c=await computeMonth(e);
-    csv+=[`"${e.name}"`,e.id,Math.round(c.salary),c.full,c.half,c.paidOffs,c.absents+c.unpaidLeave,c.lateCount,Math.round(c.adj),Math.round(c.bonus),c.score.attendance,c.score.discipline,Math.round(c.earned)].join(",")+"\n";
+    csv+=[`"${e.name}"`,e.id,Math.round(c.salary),c.full,c.half,c.paidOffs,c.absents+c.unpaidLeave,c.lateCount,Math.round(c.adj),Math.round(c.bonus),c.balanceMin,Math.round(c.balanceAdj),c.score.attendance,c.score.discipline,Math.round(c.earned)].join(",")+"\n";
   }
   dl(`propbillion_salary_${monthKey()}.csv`,csv,"text/csv");
   toast("CSV exported");
@@ -2409,7 +2891,7 @@ async function saveManualDay(id){
   if(type==="full"){rec.inTs=mkTs($("md_in").value,"10:00");rec.outTs=mkTs($("md_out").value,"19:30");rec.inStatus="ontime";rec.forceFull=true;}
   else if(type==="late"){rec.inTs=mkTs($("md_in").value,"10:30");rec.outTs=mkTs($("md_out").value,"19:30");rec.inStatus="late";}
   else if(type==="half"){rec.inTs=mkTs($("md_in").value,"10:00");rec.outTs=mkTs($("md_out").value,"14:00");rec.inStatus="ontime";rec.adminForceHalf=true;}
-  else if(type==="absent"){/* leave blank = absent */}
+  else if(type==="absent"){}
   else if(type==="weekoff"){rec.weekOff=true;rec.adminPaidOff=true;}
   await putRecord(rec);closeModal();toast("Day saved");renderToday();renderSalary();
 }
@@ -2507,6 +2989,7 @@ function renderSetup(){
   $("rkApprWin").value=RULES.approvalWindow;
   $("rkBonus").value=RULES.perfectBonus;
   $("rkAutoOut").value=RULES.autoOutHour;
+  $("rkShiftHrs").value=(RULES.shiftMinutes/60).toFixed(1);
   renderSites();
 }
 function renderSites(){
@@ -2529,6 +3012,8 @@ async function saveSetup(){
   RULES.approvalWindow=+$("rkApprWin").value||RULES.approvalWindow;
   RULES.perfectBonus=+$("rkBonus").value||0;
   RULES.autoOutHour=Math.max(0,Math.min(23,+$("rkAutoOut").value||23));
+  const shiftHrs=parseFloat($("rkShiftHrs").value);
+  RULES.shiftMinutes=(shiftHrs>0)?Math.round(shiftHrs*60):RULES.shiftMinutes;
   await saveConfig();toast("Settings saved");
 }
 
@@ -2608,8 +3093,8 @@ const SHEETS={
         <div class="scorec"><div class="donut" id="spAtt"></div><div class="sl">Attendance</div><div class="sv">this month</div></div>
         <div class="scorec"><div class="donut" id="spDisc"></div><div class="sl">Discipline</div><div class="sv">this month</div></div>
       </div>
-      ${c.bonus?`<div class="card" style="padding:14px 16px;margin-bottom:14px;background:linear-gradient(135deg,#FFF6E0,#FFEFC7);border:.5px solid #F0D080;">
-        <b style="color:#9A6A00;">Perfect-score bonus earned: +${inr(c.bonus)}</b><br><span style="font-size:13px;color:#9A6A00;">100/100 this month - no approval needed.</span></div>`:""}
+      ${c.bonus?`<div class="card" style="padding:14px 16px;margin-bottom:14px;background:linear-gradient(135deg,color-mix(in srgb,var(--gold) 16%,var(--card)),var(--card));border:.5px solid color-mix(in srgb,var(--gold) 45%,var(--line));">
+        <b style="color:var(--gold);">Perfect-score bonus earned: +${inr(c.bonus)}</b><br><span style="font-size:13px;color:var(--gold);">100/100 this month - no approval needed.</span></div>`:""}
       <div class="card" style="padding:16px;margin-bottom:14px;">
         <div class="bkrow"><span>Monthly salary</span><b>${inr(c.salary)}</b></div>
         <div class="bkrow"><span>Full days</span><b>${c.full}</b></div>
@@ -2617,6 +3102,7 @@ const SHEETS={
         <div class="bkrow"><span>Paid week-offs</span><b>${c.paidOffs}</b></div>
         ${c.reimbItems&&c.reimbItems.length?c.reimbItems.map(it=>`<div class="bkrow"><span>${escapeHtml(it.label)}</span><b style="color:var(--green2);">+${inr(it.amt)}</b></div>`).join(""):""}
         <div class="bkrow"><span>Deducted days</span><b style="color:var(--red);">${c.absents+c.unpaidLeave}</b></div>
+        ${c.balanceMin?`<div class="bkrow"><span>Time balance (Personal Time / work-hours)</span><b style="color:${c.balanceAdj<0?'var(--red)':'var(--green2)'};">${c.balanceMin>0?"+":""}${c.balanceMin} min</b></div>`:""}
         <div class="bkrow amt"><span>Earned so far</span><b>${inr(c.earned)}</b></div>
       </div>
       <p class="sub" style="font-size:12px;padding:0 2px 8px;">Tap any day below to see exactly why pay was added or cut.</p>
@@ -2669,6 +3155,7 @@ const SHEETS={
     <p>Punch in and out only from an admin-approved work site, with a clear selfie. Your live location is shared with management while you are punched in.</p>
     <div class="rule"><div class="ic">\u23F0</div><div><b>On time</b> until the set benchmark. After that the day is marked late. Too many lates in a month becomes a half day.</div></div>
     <div class="rule"><div class="ic">\u2615</div><div><b>Breaks</b> - up to one hour a day (15 + 15 + 30 min), allowed only between 11:00 and 17:00. Tap the break button to start the timer and tap again to stop. One hour is always counted whether taken or not; exceed it and you must punch out that much later, else the day becomes a half day.</div></div>
+    <div class="rule"><div class="ic">\uD83D\uDD52</div><div><b>Personal Time Out</b> - use this for any unavoidable personal or religious requirement (namaz, a medical appointment, a family necessity, essential personal work). Same rule for every employee and every reason - your location is tracked during this time, and it does not deduct pay automatically. Make it up the same day if you can; any shortfall across the month is accounted against your required work-hours per day, shown in your salary preview.</div></div>
     <div class="rule"><div class="ic">\uD83C\uDF34</div><div><b>Week-off</b> must be declared at least one day in advance in the app. Surprise or same-day leave is deducted and also cancels that week's week-off. No week-off on Friday, Saturday or Sunday.</div></div>
     <div class="rule"><div class="ic">\uD83C\uDFC6</div><div><b>Perfect month</b> - a full 100/100 score (with 20+ days) earns an instant bonus and a free off, with zero approvals.</div></div>
     <div class="rule"><div class="ic">\u2702\uFE0F</div><div><b>Grooming reimbursement</b> - male employees get \u20B9100 per approved haircut (max \u20B9200/month) on the 14th-16th or from the 29th until the 1st, with before and after selfies.</div></div>
@@ -2724,8 +3211,8 @@ const SHEETS={
   </div>`},
   about:{title:"About PropBillion",html:`<div class="prose">
     <p><b>PropBillion Pulse</b> is the internal attendance, payroll and sales-tracking app for the PropBillion team in Pune.</p>
-    <p>Punch in with a selfie at an approved site, track your salary live, submit bookings and raise approvals - all in one place. Built for speed and discipline.</p>
-    <p style="color:var(--sub);font-size:13px;">Version 5 \u00b7 PropBillion, Pune \u00b7 propbillion.support@gmail.com</p>
+    <p>Punch in with a selfie at an approved site, track your salary live, submit bookings and raise approvals - all in one place. Built for speed and discipline. Choose your favourite theme and language from the menu - it applies instantly across the whole app.</p>
+    <p style="color:var(--sub);font-size:13px;">Version 6 \u00b7 PropBillion, Pune \u00b7 propbillion.support@gmail.com</p>
   </div>`}
 };
 
@@ -2778,34 +3265,12 @@ function installGuards(){
   css.textContent='body{-webkit-user-select:none;user-select:none;}input,textarea,select{-webkit-user-select:text;user-select:text;}';
   document.head.appendChild(css);
 }
-function setWatermark(on){ /* watermark overlay removed - was cluttering the screen */ }
 
 /* ============================================================
-   v5 - THEME MODES
+   v6 - DAILY LUXURY ACCENT (rotates every day, never jarring)
    ============================================================ */
-const THEMES=[
-  {id:"light",label:"Light",sw:"#F5F5F7"},
-  {id:"dark",label:"Dark",sw:"#000000"},
-  {id:"grey",label:"Grey",sw:"#C9CBD2"},
-  {id:"graphite",label:"Graphite",sw:"#23262E"}
-];
-function setTheme(id){LS.saveTheme(id);applyTheme(id);renderThemeChooser();logUsage("theme",id);}
-function renderThemeChooser(){
-  const box=$("themeChooser");if(!box)return;const cur=LS.theme();
-  box.innerHTML=THEMES.map(t=>`<div class="thchip ${t.id===cur?"on":""}" onclick="setTheme('${t.id}')"><div class="sw" style="background:${t.sw};"></div>${t.label}</div>`).join("");
-}
-
-/* ============================================================
-   v5 - DAILY LUXURY ACCENT (rotates every day, never jarring)
-   ============================================================ */
-const ACCENTS=["#0071E3","#5E5CE6","#AF52DE","#FF375F","#FF9F0A","#30B0C7","#34C759","#C8911B","#BF5AF2","#64D2FF","#FF6482","#0A84FF"];
-function dailyAccent(){return ACCENTS[dayIndex()%ACCENTS.length];}
-function applyDailyAccent(){
-  const c=dailyAccent();
-  const p=$("salesAccentPill");
-  if(p){p.style.background=c+"1f";p.style.color=c;}
-  const m=$("motivQuote");if(m)m.style.borderLeft="";
-}
+function dayIndex(){const d=todayKey();let h=0;for(let i=0;i<d.length;i++)h=(h*31+d.charCodeAt(i))>>>0;return h;}
+function applyDailyAccent(){ /* reserved hook - theme now carries the daily premium feel */ }
 
 /* ============================================================
    v5 - VACATION REWARD ENGINE
@@ -2818,14 +3283,11 @@ const VAC_MILESTONES=[
   {months:15,name:"Extended India Vacation (6D / 5N)", intl:false},
   {months:18,name:"International Premium Vacation (7D / 6N)", intl:true}
 ];
-/* streak = consecutive clean attendance days up to today (no absent/unpaid/surprise) using attendance records + baseline join date */
 async function computeVacationStreak(emp){
-  // gather all attendance for emp across recent months (current + prior 12)
   let recs=[];
   if(FB_ON&&db){try{const s=await db.collection("attendance").where("empId","==",emp.id).get();recs=s.docs.map(d=>d.data());}catch(e){}}
   if(!recs.length)recs=LS.att().filter(r=>r.empId===emp.id);
   const map={};recs.forEach(r=>map[r.date]=r);
-  // walk backward from today, count clean days; break on a hard absent
   let streak=0;const start=new Date();const join=emp.createdAt?new Date(emp.createdAt):null;
   const baseDays=(emp.baseline&&emp.baseline.streakDays)?emp.baseline.streakDays:0;
   for(let i=0;i<400;i++){
@@ -2835,8 +3297,8 @@ async function computeVacationStreak(emp){
     if(r&&(r.surpriseLeave||r.weekOffUnpaid)){break;}
     if(r&&r.inTs){streak++;continue;}
     if(r&&r.weekOff&&(r.adminPaidOff||r.weekOffDeclaredAt)){streak++;continue;}
-    if(dow===0){continue;} // Sunday neutral
-    if(!r){ if(i===0)continue; break; } // today not yet punched = neutral, older missing = break
+    if(dow===0){continue;}
+    if(!r){ if(i===0)continue; break; }
     break;
   }
   return streak+baseDays;
@@ -3029,7 +3491,6 @@ async function submitDataRequest(){
     status:"pending",createdAt:Date.now()};
   await putRequest(req);closeModal();toast("Data export request sent");
 }
-/* premium PDF salary slip (jsPDF) */
 async function ensureJsPDF(){
   if(window.jspdf&&window.jspdf.jsPDF)return true;
   try{await loadScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");return !!(window.jspdf&&window.jspdf.jsPDF);}catch(e){return false;}
@@ -3040,7 +3501,7 @@ async function downloadSlipPDF(empId,mk){
   const emps=await getEmployees();const e=emps.find(x=>x.id===empId);if(!e)return;
   const c=await computeMonth(e,mk);
   const mlabel=new Date(mk+"-01").toLocaleDateString("en-IN",{month:"long",year:"numeric"});
-  if(!ok){ // fallback to text
+  if(!ok){
     let t=`PROPBILLION PULSE - SALARY SLIP\n${mlabel}\nEmployee: ${e.name}\nPayable: ${inr(c.earned)}\n`;
     dl(`${e.name.replace(/\s+/g,"_")}_${mk}_slip.txt`,t,"text/plain");return;
   }
@@ -3063,6 +3524,7 @@ async function downloadSlipPDF(empId,mk){
   row("Deducted days",c.absents+c.unpaidLeave,false,[199,42,32]);row("Lates counted",c.lateCount);
   if(c.adj)row("Adjustment",(c.adj>0?"+":"")+inr(c.adj));
   if(c.bonus)row("Perfect-score bonus","+"+inr(c.bonus),false,[36,138,61]);
+  if(c.balanceMin)row("Time balance ("+(c.balanceMin>0?"+":"")+c.balanceMin+" min)",(c.balanceAdj>0?"+":"")+inr(c.balanceAdj),false,c.balanceAdj<0?[199,42,32]:[36,138,61]);
   y+=6;doc.setFillColor(245,245,247);doc.roundedRect(40,y-6,W-80,40,8,8,"F");
   row("PAYABLE NOW",inr(c.earned),true,[29,29,31]);y+=10;
   doc.setFontSize(9);doc.setTextColor(160,160,167);
@@ -3086,7 +3548,6 @@ async function seedRosterIfEmpty(){
   }
 }
 async function migrateV3(){
-  // pull old v3 roster if present and v4 empty
   try{
     const v4=LS.emps();if(v4.length)return;
     const old=JSON.parse(localStorage.getItem("pb_emps")||localStorage.getItem("pb_employees_v3")||"[]");
@@ -3097,6 +3558,7 @@ async function migrateV3(){
 }
 async function boot(){
   applyTheme(LS.theme());
+  applyLanguage(LS.lang());
   await initFirebase();
   await loadConfig();
   await migrateV3();
