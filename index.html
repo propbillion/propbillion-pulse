@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="titanium">
+<html lang="en" data-theme="mellow" data-mode="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#29B6F6" id="metaTheme">
+<meta name="theme-color" content="#F0C24E" id="metaTheme">
 <title>PropBillion Pulse</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -15,6 +15,64 @@
    light/dark/grey/graphite mode toggle entirely)
    ============================================================ */
 :root{
+  --bg:#FFFEFB; --bg2:#FFFFFF; --card:#FFFFFF; --ink:#2E2712; --ink2:#4A3F22; --sub:#8C7F5C;
+  --line:#F3ECD8; --line2:#E8DCC0; --field:#FFFBF0; --field2:#FFFEFA;
+  --brand:#F0C24E; --brand2:#C99A2E; --brand-bg:#FCF2D9;
+  --green:#34C759; --green2:#248A3D; --green-bg:#E5F8EA;
+  --amber:#FF9F0A; --amber2:#B26B00; --amber-bg:#FFF4E0;
+  --red:#FF3B30; --red2:#C72A20; --red-bg:#FFEBEA;
+  --violet:#AF52DE; --violet-bg:#F4E9FB;
+  --gold:#C99A2E; --gold-bg:#FCF2D9;
+  --onBrand:#2E2712; --onAccent:#2E2712;
+  --shadow:0 1px 2px rgba(120,90,20,.06),0 8px 28px rgba(120,90,20,.10);
+  --shadow2:0 12px 40px rgba(120,90,20,.18);
+  --r:22px; --r2:16px;
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-bot:env(safe-area-inset-bottom,0px);
+  --t:.22s cubic-bezier(.4,0,.2,1);
+}
+/* ---- MELLOW YELLOW (buttercream, whiter-leaning) ---- */
+html[data-theme="mellow"][data-mode="light"]{
+  --bg:#FFFEFB; --bg2:#FFFFFF; --card:#FFFFFF; --ink:#2E2712; --ink2:#4A3F22; --sub:#8C7F5C;
+  --line:#F3ECD8; --line2:#E8DCC0; --field:#FFFBF0; --field2:#FFFEFA;
+  --brand:#F0C24E; --brand2:#C99A2E; --brand-bg:#FCF2D9;
+  --green:#34C759; --green2:#248A3D; --green-bg:#E5F8EA;
+  --amber:#FF9F0A; --amber2:#B26B00; --amber-bg:#FFF4E0;
+  --red:#FF3B30; --red2:#C72A20; --red-bg:#FFEBEA;
+  --violet:#AF52DE; --violet-bg:#F4E9FB;
+  --gold:#C99A2E; --gold-bg:#FCF2D9;
+  --onBrand:#2E2712; --onAccent:#2E2712;
+  --shadow:0 1px 2px rgba(120,90,20,.06),0 8px 28px rgba(120,90,20,.10);
+  --shadow2:0 12px 40px rgba(120,90,20,.18);
+}
+html[data-theme="mellow"][data-mode="dark"]{
+  --bg:#17140C; --bg2:#1E1A10; --card:#241F13; --ink:#F5EFDD; --ink2:#D8CFB4; --sub:#9C9078;
+  --line:#332C1A; --line2:#453A22; --field:#241F13; --field2:#1E1A10;
+  --brand:#F0C24E; --brand2:#C99A2E; --brand-bg:#3A2F14;
+  --green:#30D158; --green2:#30D158; --green-bg:#10301A;
+  --amber:#FFD60A; --amber2:#FFD60A; --amber-bg:#2E2A0B;
+  --red:#FF6961; --red2:#FF6961; --red-bg:#321411;
+  --violet:#C99A2E; --violet-bg:#3A2F14;
+  --gold:#F0C24E; --gold-bg:#3A2F14;
+  --onBrand:#221B0A; --onAccent:#221B0A;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px rgba(0,0,0,.5);
+  --shadow2:0 14px 44px rgba(0,0,0,.6);
+}
+/* ---- TITANIUM ELECTRIC ---- */
+html[data-theme="titanium"][data-mode="light"]{
+  --bg:#F5F7FA; --bg2:#FFFFFF; --card:#FFFFFF; --ink:#12181C; --ink2:#3C444C; --sub:#7C848C;
+  --line:#E3E7EB; --line2:#D2D8DE; --field:#F0F3F6; --field2:#FAFBFC;
+  --brand:#1CA0E0; --brand2:#0E4C6B; --brand-bg:#E2F2FB;
+  --green:#34C759; --green2:#248A3D; --green-bg:#E5F8EA;
+  --amber:#FF9F0A; --amber2:#B26B00; --amber-bg:#FFF4E0;
+  --red:#FF3B30; --red2:#C72A20; --red-bg:#FFEBEA;
+  --violet:#5A8FD6; --violet-bg:#E4EDFB;
+  --gold:#0E4C6B; --gold-bg:#E2F2FB;
+  --onBrand:#FFFFFF; --onAccent:#FFFFFF;
+  --shadow:0 1px 2px rgba(20,40,60,.06),0 8px 28px rgba(20,40,60,.10);
+  --shadow2:0 12px 40px rgba(20,40,60,.16);
+}
+html[data-theme="titanium"][data-mode="dark"]{
   --bg:#121316; --bg2:#191B1F; --card:#1E2126; --ink:#F2F3F5; --ink2:#C9CCD3; --sub:#8A8F99;
   --line:#2C2F36; --line2:#3A3E47; --field:#1E2126; --field2:#191B1F;
   --brand:#29B6F6; --brand2:#0E4C6B; --brand-bg:#123246;
@@ -26,38 +84,22 @@
   --onBrand:#08141C; --onAccent:#08141C;
   --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px rgba(0,0,0,.5);
   --shadow2:0 14px 44px rgba(0,0,0,.6);
-  --r:22px; --r2:16px;
-  --safe-top:env(safe-area-inset-top,0px);
-  --safe-bot:env(safe-area-inset-bottom,0px);
-  --t:.22s cubic-bezier(.4,0,.2,1);
 }
-html[data-theme="sunlit"]{
-  --bg:#FFFBEF; --bg2:#FFFFFF; --card:#FFFFFF; --ink:#2B2415; --ink2:#4A3F26; --sub:#8C7F5C;
-  --line:#F0E6C8; --line2:#E3D6AC; --field:#FBF3DC; --field2:#FDF8EB;
-  --brand:#E0AC3E; --brand2:#B98B25; --brand-bg:#FBEFD2;
+/* ---- CRIMSON AURUM ---- */
+html[data-theme="crimson"][data-mode="light"]{
+  --bg:#FBF3F0; --bg2:#FFFFFF; --card:#FFFFFF; --ink:#241012; --ink2:#4A2A2C; --sub:#8C7370;
+  --line:#F0DCD8; --line2:#E3C7C0; --field:#FBEDE8; --field2:#FDF6F3;
+  --brand:#C8102E; --brand2:#8A0C1F; --brand-bg:#F7DCE0;
   --green:#34C759; --green2:#248A3D; --green-bg:#E5F8EA;
   --amber:#FF9F0A; --amber2:#B26B00; --amber-bg:#FFF4E0;
-  --red:#FF3B30; --red2:#C72A20; --red-bg:#FFEBEA;
+  --red:#C8102E; --red2:#8A0C1F; --red-bg:#F7DCE0;
   --violet:#AF52DE; --violet-bg:#F4E9FB;
-  --gold:#C8911B; --gold-bg:#FBF3E0;
-  --onBrand:#2B2211; --onAccent:#2B2211;
-  --shadow:0 1px 2px rgba(120,90,20,.06),0 8px 28px rgba(120,90,20,.10);
-  --shadow2:0 12px 40px rgba(120,90,20,.18);
+  --gold:#B9860F; --gold-bg:#F7ECD2;
+  --onBrand:#FFFFFF; --onAccent:#3A2E00;
+  --shadow:0 1px 2px rgba(120,20,30,.06),0 8px 28px rgba(120,20,30,.10);
+  --shadow2:0 12px 40px rgba(120,20,30,.16);
 }
-html[data-theme="golden"]{
-  --bg:#FFF7DE; --bg2:#FFFFFF; --card:#FFFFFF; --ink:#3A2E12; --ink2:#5A481F; --sub:#8C7A4A;
-  --line:#F0DFA8; --line2:#E2CD84; --field:#FBEFC7; --field2:#FDF6DF;
-  --brand:#D9A441; --brand2:#A97C2A; --brand-bg:#F7E6BE;
-  --green:#34C759; --green2:#248A3D; --green-bg:#E5F8EA;
-  --amber:#FF9F0A; --amber2:#B26B00; --amber-bg:#FFF4E0;
-  --red:#FF3B30; --red2:#C72A20; --red-bg:#FFEBEA;
-  --violet:#AF52DE; --violet-bg:#F4E9FB;
-  --gold:#B98B25; --gold-bg:#F7E6BE;
-  --onBrand:#3A2E12; --onAccent:#3A2E12;
-  --shadow:0 1px 2px rgba(120,90,10,.07),0 8px 28px rgba(120,90,10,.12);
-  --shadow2:0 12px 40px rgba(120,90,10,.2);
-}
-html[data-theme="crimson"]{
+html[data-theme="crimson"][data-mode="dark"]{
   --bg:#0B0B0C; --bg2:#131314; --card:#1A1A1B; --ink:#F2EFE9; --ink2:#CFC9BE; --sub:#8F887C;
   --line:#2A2725; --line2:#3A3632; --field:#1A1A1B; --field2:#131314;
   --brand:#C8102E; --brand2:#7A0C1C; --brand-bg:#2E0E14;
@@ -179,8 +221,20 @@ textarea.field{resize:vertical;min-height:84px;line-height:1.5;}
 .scorec .sv{font-size:11px;color:var(--sub);margin-top:2px;}
 
 /* ---------- clock ---------- */
-.clockcard{padding:30px 20px 24px;text-align:center;position:relative;overflow:hidden;}
+.clockcard{padding:40px 20px 24px;text-align:center;position:relative;overflow:hidden;}
 .clockcard::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% -10%,color-mix(in srgb,var(--brand) 10%,transparent),transparent 60%);pointer-events:none;}
+.clockcard .mon{position:absolute;top:10px;right:10px;left:auto;margin:0;padding:6px 11px;border-radius:20px;width:auto;max-width:calc(100% - 20px);
+  box-shadow:0 6px 16px rgba(0,0,0,.28);display:flex;align-items:center;gap:5px;overflow:visible;z-index:2;}
+.clockcard .mon h3{display:flex;align-items:center;gap:5px;margin:0;font-size:8.5px;white-space:nowrap;letter-spacing:.02em;}
+.clockcard .mon .rec{display:none;}
+.clockcard .mon .youcontrol{margin:0;font-size:8.5px;white-space:nowrap;color:inherit;font-weight:600;}
+.clockcard .mon .youcontrol::before{content:"\00b7";margin:0 3px;opacity:.7;}
+.clockcard .mon .foot{display:none;}
+.actrow{display:flex;align-items:center;gap:10px;margin-top:14px;}
+.actrow .bigbtn{margin:0;}
+.actrow #breakBtn{flex:1;}
+.ptolink{background:none;border:none;color:var(--sub);font-size:12.5px;font-weight:600;text-decoration:underline;text-underline-offset:3px;padding:8px 4px;white-space:nowrap;flex:none;}
+.actrow:has(#breakBtn.hide) #ptoBtn{flex:1;text-decoration:none;background:var(--field);border-radius:14px;padding:14px;color:var(--ink);}
 .ring{width:200px;height:200px;margin:4px auto 18px;position:relative;}
 .ring svg{transform:rotate(-90deg);}
 .ring .time{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
@@ -199,7 +253,7 @@ textarea.field{resize:vertical;min-height:84px;line-height:1.5;}
 /* ---------- live monitor (prominent) ---------- */
 .mon{border-radius:var(--r);padding:18px;margin-top:14px;position:relative;overflow:hidden;
   background:linear-gradient(160deg,#0B1437 0%,#16235C 100%);color:#fff;box-shadow:0 12px 34px rgba(11,20,55,.32);}
-html[data-theme="crimson"] .mon,html[data-theme="titanium"] .mon{background:linear-gradient(160deg,#10182E 0%,#1B2A55 100%);}
+html[data-theme="crimson"][data-mode="dark"] .mon,html[data-theme="titanium"][data-mode="dark"] .mon{background:linear-gradient(160deg,#10182E 0%,#1B2A55 100%);}
 .mon h3{margin:0;font-size:13.5px;font-weight:680;letter-spacing:.01em;display:flex;align-items:center;gap:11px;color:#fff;}
 .mon .liveled{position:relative;width:9px;height:9px;flex:none;}
 .mon .liveled .core{position:absolute;inset:0;border-radius:99px;background:#30F58A;box-shadow:0 0 10px #30F58A,0 0 3px #fff;animation:livecore .9s ease-in-out infinite;}
@@ -443,6 +497,12 @@ html[data-theme="crimson"] .mon,html[data-theme="titanium"] .mon{background:line
 .langchip{flex:1;text-align:center;padding:11px 6px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);font-size:13px;font-weight:700;letter-spacing:-.01em;transition:var(--t);}
 .langchip.on{border-color:var(--brand);color:var(--brand);background:var(--brand-bg);}
 .appear-hint{font-size:11px;color:var(--sub);padding:0 24px 10px;line-height:1.5;}
+.mode-row{display:flex;gap:9px;padding:0 20px 14px;}
+.modechip{position:relative;flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:11px 6px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);font-size:12.5px;font-weight:700;letter-spacing:-.01em;transition:var(--t);}
+.modechip .micon{font-size:14px;}
+.modechip .ck{display:none;font-size:10px;margin-left:2px;color:var(--brand);}
+.modechip.on{border-color:var(--brand);color:var(--brand);background:var(--brand-bg);}
+.modechip.on .ck{display:inline;}
 
 /* ---------- goodbye ---------- */
 .bye{position:fixed;inset:0;z-index:130;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;padding:34px;text-align:center;}
@@ -530,8 +590,24 @@ html[data-theme="crimson"] .mon,html[data-theme="titanium"] .mon{background:line
   </div>
 
   <div class="wrap">
-    <!-- TOP OF PAGE: punch circle, then break / personal-time-out right below it -->
+    <!-- Mindset first -->
+    <div class="motiv" id="motivBox" onclick="refreshQuote()">
+      <div class="ql"><span data-i18n="todaysMindset">Today's mindset</span><span class="refreshhint" data-i18n="tapForNew">tap for new</span></div>
+      <div class="qt" id="motivQuote">-</div>
+      <div class="qa" id="motivBy"></div>
+    </div>
+
+    <!-- Punch card: corner monitoring badge + ring + status + punch button, all together -->
     <div class="card clockcard">
+      <div class="mon idle" id="monBox">
+        <h3>
+          <span class="liveled"><span class="ring1"></span><span class="ring2"></span><span class="core"></span></span>
+          <span class="lt" id="monLabel" data-i18n="liveMonNotActive">LIVE MONITORING NOT ACTIVE</span>
+          <span class="rec"><span class="rd"></span>REC</span>
+        </h3>
+        <div class="youcontrol" id="youControl" data-i18n="punchToGoLive">Punch in to go live</div>
+        <div class="foot" id="monFoot" data-i18n="monFootIdle">Monitoring starts when you punch in and stops when you punch out.</div>
+      </div>
       <div class="ring">
         <svg width="200" height="200" viewBox="0 0 200 200">
           <circle cx="100" cy="100" r="90" stroke="var(--line)" stroke-width="9" fill="none"/>
@@ -544,19 +620,16 @@ html[data-theme="crimson"] .mon,html[data-theme="titanium"] .mon{background:line
         </div>
       </div>
       <div class="pill t-off statuschip" id="punchState"><span class="led"></span> <span id="punchStateTxt" data-i18n="notPunchedIn">Not punched in</span></div>
+      <button id="punchBtn" class="bigbtn" style="margin-top:14px;" onclick="onPunch()" data-i18n="punchIn">Punch in</button>
     </div>
 
-    <div style="height:14px;"></div>
-    <button id="punchBtn" class="bigbtn" onclick="onPunch()" data-i18n="punchIn">Punch in</button>
-    <button id="breakBtn" class="bigbtn ghost hide" style="margin-top:10px;" onclick="onBreak()" data-i18n="startBreak">Start break</button>
-    <button id="ptoBtn" class="bigbtn gold hide" style="margin-top:10px;" onclick="openPTO()" data-i18n="personalTimeOut">Personal Time Out</button>
+    <!-- Break (primary) + Personal Time Out (low-emphasis link, not a competing button) -->
+    <div class="actrow">
+      <button id="breakBtn" class="bigbtn ghost hide" onclick="onBreak()" data-i18n="startBreak">Start break</button>
+      <button id="ptoBtn" class="ptolink hide" onclick="openPTO()" data-i18n="personalTimeOut">Personal Time Out</button>
+    </div>
 
     <!-- everything else below -->
-    <div class="motiv" id="motivBox" onclick="refreshQuote()">
-      <div class="ql"><span data-i18n="todaysMindset">Today's mindset</span><span class="refreshhint" data-i18n="tapForNew">tap for new</span></div>
-      <div class="qt" id="motivQuote">-</div>
-      <div class="qa" id="motivBy"></div>
-    </div>
     <div class="tipgrid">
       <div class="tipc pro" onclick="refreshProTip()"><div class="th"><span data-i18n="proTipLbl">&#9889; PRO TIP</span><span class="tiprefresh">&#8635;</span></div><div class="tt" id="proTip">-</div></div>
       <div class="tipc groom" onclick="refreshGroomTip()"><div class="th"><span data-i18n="groomingLbl">&#10024; GROOMING</span><span class="tiprefresh">&#8635;</span></div><div class="tt" id="groomTip">-</div></div>
@@ -577,16 +650,6 @@ html[data-theme="crimson"] .mon,html[data-theme="titanium"] .mon{background:line
       <div class="row"><span class="k" data-i18n="breakLbl">Break</span><span class="v num" id="rBreak">-</span></div>
       <div class="row"><span class="k" data-i18n="personalTimeLbl">Personal Time</span><span class="v num" id="rPTO">-</span></div>
       <div class="row"><span class="k" data-i18n="punchOutLbl">Punch out</span><span class="v num" id="rOut">-</span></div>
-    </div>
-
-    <div class="mon idle" id="monBox">
-      <h3>
-        <span class="liveled"><span class="ring1"></span><span class="ring2"></span><span class="core"></span></span>
-        <span class="lt" id="monLabel" data-i18n="liveMonNotActive">LIVE MONITORING NOT ACTIVE</span>
-        <span class="rec"><span class="rd"></span>REC</span>
-      </h3>
-      <div class="youcontrol" id="youControl" data-i18n="punchToGoLive">Punch in to go live</div>
-      <div class="foot" id="monFoot" data-i18n="monFootIdle">Monitoring starts when you punch in and stops when you punch out.</div>
     </div>
   </div>
 </div>
@@ -773,6 +836,7 @@ html[data-theme="crimson"] .mon,html[data-theme="titanium"] .mon{background:line
     <div class="dsec" data-i18n="secAppearance">Appearance</div>
     <div class="appear-row" id="themeChooser"></div>
     <div class="appear-hint" data-i18n="appearHint">Tap a theme to instantly re-skin the whole app.</div>
+    <div class="mode-row" id="modeChooser"></div>
 
     <div class="dsec" data-i18n="secLanguage">Language</div>
     <div class="langrow" id="langChooser"></div>
@@ -886,8 +950,14 @@ const LS={
   saveSession(s){s?localStorage.setItem("pb_sess_v4",JSON.stringify(s)):localStorage.removeItem("pb_sess_v4");},
   live(){try{return JSON.parse(localStorage.getItem("pb_live_v4")||"{}");}catch{return{};}},
   saveLive(l){localStorage.setItem("pb_live_v4",JSON.stringify(l));},
-  theme(){return localStorage.getItem("pb_theme_v6")||"titanium";},
+  theme(){
+    let t=localStorage.getItem("pb_theme_v6")||"mellow";
+    if(t==="sunlit"||t==="golden")t="mellow"; // legacy themes merged into Mellow Yellow
+    return t;
+  },
   saveTheme(t){localStorage.setItem("pb_theme_v6",t);},
+  mode(){return localStorage.getItem("pb_mode_v1")||"light";},
+  saveMode(m){localStorage.setItem("pb_mode_v1",m);},
   lang(){return localStorage.getItem("pb_lang_v1")||"en";},
   saveLang(l){localStorage.setItem("pb_lang_v1",l);}
 };
@@ -1170,32 +1240,53 @@ function scoreColor(p){return p>=85?"#34C759":p>=60?"#FF9F0A":"#FF3B30";}
    light/dark/grey/graphite mode toggle entirely)
    ============================================================ */
 const THEMES=[
-  {id:"sunlit",  swatches:["#FFFBEF","#E0AC3E","#B98B25","#2B2415"]},
-  {id:"titanium",swatches:["#121316","#29B6F6","#5FE0C8","#F2F3F5"]},
-  {id:"golden",  swatches:["#FFF7DE","#D9A441","#A97C2A","#3A2E12"]},
-  {id:"crimson", swatches:["#0B0B0C","#C8102E","#FFC300","#F2EFE9"]}
+  {id:"mellow",  light:["#FFFEFB","#F0C24E","#C99A2E","#2E2712"], dark:["#17140C","#F0C24E","#C99A2E","#F5EFDD"]},
+  {id:"titanium",light:["#F5F7FA","#1CA0E0","#0E4C6B","#12181C"], dark:["#121316","#29B6F6","#5FE0C8","#F2F3F5"]},
+  {id:"crimson", light:["#FBF3F0","#C8102E","#B9860F","#241012"], dark:["#0B0B0C","#C8102E","#FFC300","#F2EFE9"]}
 ];
-const THEME_META_COLOR={sunlit:"#E0AC3E",titanium:"#0B1418",golden:"#D9A441",crimson:"#0B0B0C"};
-function applyTheme(id){
-  if(!THEMES.find(t=>t.id===id))id="titanium";
+const MODES=[{id:"light",labelKey:"modeLight"},{id:"dark",labelKey:"modeDark"}];
+const THEME_META_COLOR={
+  mellow_light:"#F0C24E", mellow_dark:"#17140C",
+  titanium_light:"#1CA0E0", titanium_dark:"#0B1418",
+  crimson_light:"#C8102E", crimson_dark:"#0B0B0C"
+};
+function applyTheme(id,mode){
+  if(!THEMES.find(t=>t.id===id))id="mellow";
+  if(mode!=="light"&&mode!=="dark")mode=LS.mode();
   document.documentElement.setAttribute("data-theme",id);
-  const mt=document.getElementById("metaTheme");if(mt)mt.setAttribute("content",THEME_META_COLOR[id]||"#29B6F6");
+  document.documentElement.setAttribute("data-mode",mode);
+  const mt=document.getElementById("metaTheme");if(mt)mt.setAttribute("content",THEME_META_COLOR[id+"_"+mode]||"#F0C24E");
   renderThemeChooser();
 }
 function setTheme(id){
-  LS.saveTheme(id);applyTheme(id);
+  LS.saveTheme(id);applyTheme(id,LS.mode());
   const name=T("themeName_"+id);
   toast(T("themeApplied").replace("{name}",name));
   logUsage("theme",id);
 }
+function setMode(mode){
+  LS.saveMode(mode);applyTheme(LS.theme(),mode);
+  toast(T("modeApplied").replace("{mode}",T(mode==="dark"?"modeDark":"modeLight")));
+  logUsage("mode",mode);
+}
 function renderThemeChooser(){
-  const box=$("themeChooser");if(!box)return;const cur=LS.theme();
-  box.innerHTML=THEMES.map(t=>`<div class="thchip2 ${t.id===cur?"on":""}" onclick="setTheme('${t.id}')">
-      <div class="swatches">${t.swatches.map(c=>`<i style="background:${c};"></i>`).join("")}</div>
+  const box=$("themeChooser");if(!box)return;const cur=LS.theme();const curMode=LS.mode();
+  box.innerHTML=THEMES.map(t=>{
+    const sw=curMode==="dark"?t.dark:t.light;
+    return `<div class="thchip2 ${t.id===cur?"on":""}" onclick="setTheme('${t.id}')">
+      <div class="swatches">${sw.map(c=>`<i style="background:${c};"></i>`).join("")}</div>
       <span class="tname">${T("themeName_"+t.id)}</span>
       <span class="tmood">${T("themeMood_"+t.id)}</span>
       <span class="ck">&#10003;</span>
+    </div>`;
+  }).join("");
+  const mbox=$("modeChooser");if(mbox){
+    mbox.innerHTML=MODES.map(m=>`<div class="modechip ${m.id===curMode?"on":""}" onclick="setMode('${m.id}')">
+      <span class="micon">${m.id==="light"?"&#9728;&#65039;":"&#127769;"}</span>
+      <span class="mname">${T(m.labelKey)}</span>
+      <span class="ck">&#10003;</span>
     </div>`).join("");
+  }
   const lbox=$("langChooser");if(lbox){
     const curL=LS.lang();
     lbox.innerHTML=LANGS.map(l=>`<div class="langchip ${l.id===curL?"on":""}" onclick="setLanguage('${l.id}')">${l.label}</div>`).join("");
@@ -1239,11 +1330,33 @@ const LANG={
     statusOnTime:"On time", statusLate:"Late", statusHalf:"Half day",
     liveMonActive:"LIVE MONITORING ACTIVE", monFootActive:"Your location is being recorded during your shift.",
     monFootDone:"Shift done - monitoring off", youControlSuffix:"you are in control",
+    locIntro:"You can punch in and out only from these admin-approved work sites. Your GPS must be inside the fence.",
+    punchAllowedWithinTpl:"Punch allowed within {n}m", openInMaps:"Open in Maps",
+    noSitesAssigned:"No sites assigned yet. Ask the admin to add your work site.",
+    perfectBonusEarnedTpl:"Perfect-score bonus earned: +{amt}", perfectBonusSub:"100/100 this month - no approval needed.",
+    monthlySalary:"Monthly salary", fullDaysLbl:"Full days", halfDaysLbl:"Half days", paidWeekOffsLbl:"Paid week-offs",
+    deductedDaysLbl:"Deducted days", timeBalanceLbl:"Time balance (Personal Time / work-hours)", earnedSoFarLbl:"Earned so far",
+    tapDayWhy:"Tap any day below to see exactly why pay was added or cut.", recentDaysTpl:"Recent days - {m}",
+    noRecordsYet:"No records yet.", requestMySlipBtn:"Request my salary slip (owner approval)",
+    nextRewardLbl:"Next reward", remainingLbl:"Remaining", unlockingSoonLbl:"Unlocking soon", keepGoingLbl:"Keep going",
+    rewardTimelineH:"Reward timeline", monthsUnit:"months", unlockedLbl:"unlocked",
+    howItWorksH:"How it works", howItWorksBody:"Keep a clean attendance streak - punch every working day, declare week-offs in time. A surprise leave or unpaid absence breaks the streak and the counter restarts. The longer you stay consistent, the bigger the vacation you unlock, up to a fully sponsored international trip at 18 months.",
+    intlVacH:"What the 18-month international vacation includes", intlVacBody:"Round-trip flights, visa charges, travel insurance, premium hotel stay and airport-hotel transfers, both ways - fully sponsored by the company.",
+    eligClaimH:"Eligibility & claiming", eligClaimBody:"Rewards are confirmed and scheduled by management once a milestone is reached. Dates are mutually planned so work is not disrupted. Reach out to the owner to claim an unlocked reward.",
+    thisMonthApprovedLbl:"This month approved", doneLbl:"Done", pendingLbl:"Pending",
+    submitGroomingBtn:"Submit grooming (before + after)", policyH:"Policy",
+    groomPolicyBody:"Male employees can claim \u20B9100 per approved haircut, up to \u20B9200 a month (one per cycle). Grooming must be done on the 14th-16th, or from the 29th until the 1st.",
+    groomRule1:"Proper haircut, neat hairstyle, trimmed beard, professional look.",
+    groomRule2:"Upload a clear BEFORE and AFTER selfie - both are mandatory.",
+    groomRule3:"Once the owner approves, \u20B9100 is added automatically to that month's salary.",
+    groomRule4:"A weekly off is not required - you can groom after office hours within the approved dates.",
     themeApplied:"{name} theme applied", offlineRestored:"Offline punch-in safely restored -",
-    themeName_sunlit:"Sunlit Ivory", themeMood_sunlit:"Warm & elegant",
+    themeName_mellow:"Mellow Yellow", themeMood_mellow:"Soft buttercream & white",
     themeName_titanium:"Titanium Electric", themeMood_titanium:"Technical & modern",
-    themeName_golden:"Golden Hour", themeMood_golden:"Rich honey-gold",
-    themeName_crimson:"Crimson Aurum", themeMood_crimson:"Bold carbon & red"
+    themeName_crimson:"Crimson Aurum", themeMood_crimson:"Bold carbon & red",
+    modeLight:"Morning", modeDark:"Evening", modeApplied:"{mode} mode on",
+    sheetRulesTitle:"Rules & Regulations", sheetSelfieTitle:"Selfie rules",
+    sheetHelpTitle:"Data & help desk", sheetAboutTitle:"About PropBillion"
   },
   hi:{
     loginTitle:"PropBillion Pulse", loginSub:"Punch karne ke liye sign in karein. Aapka account private hai.",
@@ -1277,11 +1390,33 @@ const LANG={
     statusOnTime:"Samay par", statusLate:"Late", statusHalf:"Half day",
     liveMonActive:"LIVE MONITORING ACTIVE HAI", monFootActive:"Aapki location shift ke dauran record ho rahi hai.",
     monFootDone:"Shift khatam - monitoring band", youControlSuffix:"aap control mein hain",
+    locIntro:"Aap sirf in admin-approved work sites se hi punch in aur out kar sakte hain. Aapka GPS fence ke andar hona zaroori hai.",
+    punchAllowedWithinTpl:"{n}m ke andar punch allowed hai", openInMaps:"Maps mein kholein",
+    noSitesAssigned:"Abhi tak koi site assign nahi hui. Admin se apna work site add karne ko kahein.",
+    perfectBonusEarnedTpl:"Perfect-score bonus mila: +{amt}", perfectBonusSub:"Is mahine 100/100 - koi approval nahi chahiye.",
+    monthlySalary:"Mahine ki salary", fullDaysLbl:"Full din", halfDaysLbl:"Half din", paidWeekOffsLbl:"Paid week-offs",
+    deductedDaysLbl:"Kaate gaye din", timeBalanceLbl:"Time balance (Personal Time / work-hours)", earnedSoFarLbl:"Ab tak kamaya",
+    tapDayWhy:"Neeche kisi bhi din par tap karein, exactly dekhne ke liye ki pay kyun add ya cut hui.", recentDaysTpl:"Recent din - {m}",
+    noRecordsYet:"Abhi tak koi record nahi.", requestMySlipBtn:"Meri salary slip mangwayein (owner approval)",
+    nextRewardLbl:"Agla reward", remainingLbl:"Baaki", unlockingSoonLbl:"Jald unlock hoga", keepGoingLbl:"Aage badhte rahein",
+    rewardTimelineH:"Reward timeline", monthsUnit:"mahine", unlockedLbl:"unlock ho gaya",
+    howItWorksH:"Ye kaise kaam karta hai", howItWorksBody:"Clean attendance streak rakhein - har working din punch karein, week-offs time par declare karein. Surprise leave ya unpaid absence streak todti hai aur counter phir se shuru hota hai. Jitna consistent rahenge, utna bada vacation unlock hoga, 18 mahine par fully sponsored international trip tak.",
+    intlVacH:"18-mahine ke international vacation mein kya milta hai", intlVacBody:"Round-trip flights, visa charges, travel insurance, premium hotel stay aur airport-hotel transfers, dono taraf - poori tarah company sponsored.",
+    eligClaimH:"Eligibility aur claim karna", eligClaimBody:"Milestone reach hote hi management reward confirm aur schedule karti hai. Dates mutually plan hote hain taaki kaam disturb na ho. Unlocked reward claim karne ke liye owner se milein.",
+    thisMonthApprovedLbl:"Is mahine approved", doneLbl:"Ho gaya", pendingLbl:"Baaki",
+    submitGroomingBtn:"Grooming submit karein (before + after)", policyH:"Policy",
+    groomPolicyBody:"Male employees har approved haircut par \u20B9100 claim kar sakte hain, mahine mein max \u20B9200 (ek cycle mein ek). Grooming 14-16 tareekh ya 29 se 1 tareekh ke beech honi chahiye.",
+    groomRule1:"Sahi haircut, neat hairstyle, trimmed beard, professional look.",
+    groomRule2:"Ek clear BEFORE aur AFTER selfie upload karein - dono mandatory hain.",
+    groomRule3:"Owner approve karte hi, \u20B9100 automatically us mahine ki salary mein add ho jaata hai.",
+    groomRule4:"Weekly off zaroori nahi hai - aap approved dates ke andar office hours ke baad bhi groom kar sakte hain.",
     themeApplied:"{name} theme apply ho gaya", offlineRestored:"Offline punch-in surakshit restore ho gaya -",
-    themeName_sunlit:"Sunlit Ivory", themeMood_sunlit:"Garam aur elegant",
+    themeName_mellow:"Mellow Yellow", themeMood_mellow:"Halka buttercream aur white",
     themeName_titanium:"Titanium Electric", themeMood_titanium:"Technical aur modern",
-    themeName_golden:"Golden Hour", themeMood_golden:"Gehra honey-gold",
-    themeName_crimson:"Crimson Aurum", themeMood_crimson:"Bold carbon aur red"
+    themeName_crimson:"Crimson Aurum", themeMood_crimson:"Bold carbon aur red",
+    modeLight:"Morning", modeDark:"Evening", modeApplied:"{mode} mode on ho gaya",
+    sheetRulesTitle:"Rules & Regulations", sheetSelfieTitle:"Selfie ke niyam",
+    sheetHelpTitle:"Data & help desk", sheetAboutTitle:"PropBillion ke baare mein"
   },
   mr:{
     loginTitle:"PropBillion Pulse", loginSub:"Punch karnyasathi sign in kara. Tumcha account khaji aahe.",
@@ -1315,11 +1450,33 @@ const LANG={
     statusOnTime:"Vel var", statusLate:"Late", statusHalf:"Half day",
     liveMonActive:"LIVE MONITORING ACTIVE AAHE", monFootActive:"Tumchi location shift dhrmyan record hot aahe.",
     monFootDone:"Shift sampli - monitoring band", youControlSuffix:"tumhi control madhe aahat",
+    locIntro:"Tumhi phakt ya admin-approved work sites varunach punch in ani out karu shakta. Tumcha GPS fence chya aat asne garajeche aahe.",
+    punchAllowedWithinTpl:"{n}m chya aat punch allowed aahe", openInMaps:"Maps madhe ughda",
+    noSitesAssigned:"Ajun kunatihi site assign zaleli nahi. Admin la tumcha work site add karayla sanga.",
+    perfectBonusEarnedTpl:"Perfect-score bonus milala: +{amt}", perfectBonusSub:"Ya mahinyat 100/100 - kunatihi approval lagat nahi.",
+    monthlySalary:"Mahinyachi salary", fullDaysLbl:"Full divas", halfDaysLbl:"Half divas", paidWeekOffsLbl:"Paid week-offs",
+    deductedDaysLbl:"Katlele divas", timeBalanceLbl:"Time balance (Personal Time / work-hours)", earnedSoFarLbl:"Ataparyant kamavlele",
+    tapDayWhy:"Khali konatyahi divsavar tap kara, pay ka add kiva cut zali te baghnyasathi.", recentDaysTpl:"Recent divas - {m}",
+    noRecordsYet:"Ajun kunatihi record nahi.", requestMySlipBtn:"Majhi salary slip magva (owner approval)",
+    nextRewardLbl:"Pudhcha reward", remainingLbl:"Baaki", unlockingSoonLbl:"Lavkarach unlock hoil", keepGoingLbl:"Pudhe chalat raha",
+    rewardTimelineH:"Reward timeline", monthsUnit:"mahine", unlockedLbl:"unlock zala",
+    howItWorksH:"He kase kaam karte", howItWorksBody:"Clean attendance streak theva - pratyek working divas punch kara, week-offs velet declare kara. Surprise leave kiva unpaid absence streak todte ani counter punha suru hoto. Jitke consistent rahal titka motha vacation unlock hoil, 18 mahinyat fully sponsored international trip paryant.",
+    intlVacH:"18-mahinyachya international vacation madhe kay milte", intlVacBody:"Round-trip flights, visa charges, travel insurance, premium hotel stay ani airport-hotel transfers, donhi baju - purnapane company sponsored.",
+    eligClaimH:"Eligibility ani claim karne", eligClaimBody:"Milestone gathlyavar management reward confirm ani schedule karte. Dates mutually plan kele jatat jenekarun kaam disturb honar nahi. Unlocked reward claim karnyasathi owner la bhetta.",
+    thisMonthApprovedLbl:"Ya mahinyat approved", doneLbl:"Zale", pendingLbl:"Baaki",
+    submitGroomingBtn:"Grooming submit kara (before + after)", policyH:"Policy",
+    groomPolicyBody:"Male employees pratyek approved haircut sathi \u20B9100 claim karu shaktat, mahinyat max \u20B9200 (ek cycle madhe ek). Grooming 14-16 tareekh kiva 29 te 1 tareekh chya darmyan vhayla have.",
+    groomRule1:"Barobar haircut, neat hairstyle, trim keleli dadhi, professional look.",
+    groomRule2:"Ek clear BEFORE ani AFTER selfie upload kara - donhi mandatory aahet.",
+    groomRule3:"Owner approve kartach, \u20B9100 aapoaap tya mahinyachya salary madhe add hote.",
+    groomRule4:"Weekly off garajeche nahi - tumhi approved dates chya aat office hours nantar pan groom karu shakta.",
     themeApplied:"{name} theme apply zhali", offlineRestored:"Offline punch-in surakshit restore zhale -",
-    themeName_sunlit:"Sunlit Ivory", themeMood_sunlit:"Ushnya aani elegant",
+    themeName_mellow:"Mellow Yellow", themeMood_mellow:"Halka buttercream aani white",
     themeName_titanium:"Titanium Electric", themeMood_titanium:"Technical aani modern",
-    themeName_golden:"Golden Hour", themeMood_golden:"Ghatta honey-gold",
-    themeName_crimson:"Crimson Aurum", themeMood_crimson:"Bold carbon aani red"
+    themeName_crimson:"Crimson Aurum", themeMood_crimson:"Bold carbon aani red",
+    modeLight:"Morning", modeDark:"Evening", modeApplied:"{mode} mode chalu zhala",
+    sheetRulesTitle:"Rules & Regulations", sheetSelfieTitle:"Selfie che niyam",
+    sheetHelpTitle:"Data & help desk", sheetAboutTitle:"PropBillion baddal"
   }
 };
 function T(key){const l=LS.lang();return (LANG[l]&&LANG[l][key])!=null?LANG[l][key]:(LANG.en[key]!=null?LANG.en[key]:key);}
@@ -1351,28 +1508,52 @@ function applyLanguage(id){
    this generator gives effectively unlimited unique lines
    without exposing any secret.
    ============================================================ */
-const QG={
-  openers:["Yaad rakho","Field mein seekha yeh hai","Aaj ka mantra","PropBillion ka usool","Ek baat pakki","Har broker ko pata hona chahiye","Subah sabse pehle yeh sochna","Client ke saamne yeh mat bhoolna","Deal band karte waqt yeh yaad rakhna","Site visit se pehle yeh dohrao"],
-  subjects:["Trust","Follow-up","Discipline","Confidence","Sahi timing","Honesty","Energy","Consistency","Patience","Taiyaari","Body language","Pehla impression","Sunna","Sawaal poochna","Punctuality","Smile"],
-  actions:["hi deal banata hai","client ko rok leta hai","commission la deta hai","sabse bada hathiyar hai","booking pakka karta hai","site visit ko successful banata hai","customer ka bharosa jeetta hai","negotiation jeetwa deta hai","achhe broker ki pehchaan hai","team ko aage le jaata hai"],
-  tags:["Sales truth","Field wisdom","Closing mindset","PropBillion principle","Discipline","Growth","Trust","Conversion"]
+/* Language-aware word banks - EN / HI(Hinglish) / MR(Roman) so the
+   generated line always matches the app's currently selected language. */
+const QG_BANKS={
+  en:{openers:["Remember this","Learned this in the field","Today's mantra","PropBillion's rule","One thing is certain","Every broker should know this","Think this first thing in the morning","Never forget this in front of a client","Remember this while closing a deal","Repeat this before every site visit"],
+      subjects:["Trust","Follow-up","Discipline","Confidence","Right timing","Honesty","Energy","Consistency","Patience","Preparation","Body language","First impression","Listening","Asking questions","Punctuality","A smile"],
+      actions:["closes the deal","stops the client from walking away","brings the commission","is the biggest weapon","locks the booking","makes the site visit successful","wins the customer's trust","wins the negotiation","is the mark of a good broker","takes the team forward"],
+      tags:["Sales truth","Field wisdom","Closing mindset","PropBillion principle","Discipline","Growth","Trust","Conversion"]},
+  hi:{openers:["Yaad rakho","Field mein seekha yeh hai","Aaj ka mantra","PropBillion ka usool","Ek baat pakki","Har broker ko pata hona chahiye","Subah sabse pehle yeh sochna","Client ke saamne yeh mat bhoolna","Deal band karte waqt yeh yaad rakhna","Site visit se pehle yeh dohrao"],
+      subjects:["Trust","Follow-up","Discipline","Confidence","Sahi timing","Honesty","Energy","Consistency","Patience","Taiyaari","Body language","Pehla impression","Sunna","Sawaal poochna","Punctuality","Smile"],
+      actions:["hi deal banata hai","client ko rok leta hai","commission la deta hai","sabse bada hathiyar hai","booking pakka karta hai","site visit ko successful banata hai","customer ka bharosa jeetta hai","negotiation jeetwa deta hai","achhe broker ki pehchaan hai","team ko aage le jaata hai"],
+      tags:["Sales truth","Field wisdom","Closing mindset","PropBillion principle","Discipline","Growth","Trust","Conversion"]},
+  mr:{openers:["Lakshat theva","Field madhe he shikloy","Aajcha mantra","PropBillion cha niyam","Ek goshta nakki","Pratyek broker la he mahit asayla have","Sakali sarvat aadhi he vichara","Client samor he visru naka","Deal band karatana he lakshat theva","Site visit adhi he mhana"],
+      subjects:["Vishwas","Follow-up","Shista","Aatmavishwas","Barobar vel","Pramanikpana","Urja","Sushtata","Sabur","Taiyari","Body language","Pahila thasa","Aikane","Prashna vicharne","Vel palane","Hasu"],
+      actions:["deal karto","client la thambavto","commission milvun deto","sarvat mothe hatyar aahe","booking pakka karto","site visit yashaswi karto","customer cha vishwas jinkto","negotiation jinkto","changlya broker chi olakh aahe","team la pudhe neto"],
+      tags:["Sales satya","Field shahanpan","Closing mansikta","PropBillion tatva","Shista","Vaadh","Vishwas","Conversion"]}
 };
+function curLangBank(obj){return obj[LS.lang()]||obj.en;}
 function pickR(a){return a[Math.floor(Math.random()*a.length)];}
 function generateQuote(){
-  return {q:pickR(QG.openers)+" - "+pickR(QG.subjects)+" "+pickR(QG.actions)+".", a:"- "+pickR(QG.tags)};
+  const B=curLangBank(QG_BANKS);
+  return {q:pickR(B.openers)+" - "+pickR(B.subjects)+" "+pickR(B.actions)+".", a:"- "+pickR(B.tags)};
 }
-const PG={
-  openers:["Site visit se pehle","Customer se milte hi","Objection aaye to","Closing ke waqt","Har call ke baad","Din shuru karte hi","Follow-up karte waqt","Price discuss karte waqt"],
-  subjects:["3 nearby projects ke rate","budget pehle","location pin aur photos","24 ghante ka follow-up","decision-maker","amenities ka walk","value","1 line ka note"],
-  actions:["yaad rakho, confidence badhega","pucho, warna time waste hoga","bhejo, show-up rate badhega","karo, lead thanda nahi hoga","pehchano, deal jaldi banegi","karwao, experience bikta hai","build karo, sasta nahi dhoondhega","likho, agli baar tez dikhoge"]
+const PG_BANKS={
+  en:{openers:["Before a site visit","As soon as you meet the customer","If an objection comes up","At the time of closing","After every call","As soon as the day starts","While following up","While discussing price"],
+      subjects:["rates of 3 nearby projects","budget first","location pin and photos","a 24-hour follow-up","the decision-maker","a walk through the amenities","value","a one-line note"],
+      actions:["remember it, confidence will rise","ask it, or time gets wasted","send it, show-up rate improves","do it, the lead won't go cold","identify them, the deal closes faster","arrange it, experience sells","build it, they won't look for cheaper","write it, you'll look sharper next time"]},
+  hi:{openers:["Site visit se pehle","Customer se milte hi","Objection aaye to","Closing ke waqt","Har call ke baad","Din shuru karte hi","Follow-up karte waqt","Price discuss karte waqt"],
+      subjects:["3 nearby projects ke rate","budget pehle","location pin aur photos","24 ghante ka follow-up","decision-maker","amenities ka walk","value","1 line ka note"],
+      actions:["yaad rakho, confidence badhega","pucho, warna time waste hoga","bhejo, show-up rate badhega","karo, lead thanda nahi hoga","pehchano, deal jaldi banegi","karwao, experience bikta hai","build karo, sasta nahi dhoondhega","likho, agli baar tez dikhoge"]},
+  mr:{openers:["Site visit adhi","Customer la bhetlyavar lagech","Objection aala tar","Closing chya velela","Pratyek call nantar","Divas suru houn tach","Follow-up karatana he","Price discuss karatana"],
+      subjects:["javalchya 3 project chi rate","adhi budget","location pin ani photos","24 taasacha follow-up","decision-maker","amenities cha walk","value","1 line chi note"],
+      actions:["lakshat theva, aatmavishwas vadhel","vichara, nahitar vel vaya jail","pathva, show-up rate vadhel","kara, lead thanda honar nahi","olakha, deal lavkar honar","karwa, experience vikte","build kara, swasta shodhnar nahi","liha, punha pudhchya velela tez disal"]}
 };
-function generateProTip(){return pickR(PG.openers)+" "+pickR(PG.subjects)+" "+pickR(PG.actions)+"."; }
-const GG={
-  openers:["Shirt","Shoes","Nakhun","Hair","Belt","Collar","Daadhi","Socks","Watch","Glasses"],
-  subjects:["formal aur press ki hui","polished aur saaf","trimmed aur neat","set aur professional","shoes se match","clean rakho","trim ya clean rakho","trouser se match","simple aur clean","saaf rakho"],
-  actions:["ho - pehli impression 7 second mein banti hai.","chahiye - close-up mein sabse pehle dikhta hai.","chahiye - haath milate waqt notice hota hai.","rakho - thaka look customer ko bhi thakata hai.","karo, shoes se nahi - chhota detail bada farak.","chahiye - confidence khud dikhta hai.","- bikhra look professional nahi lagta.","karo - chhoti detail, badi impression."]
+function generateProTip(){const B=curLangBank(PG_BANKS);return pickR(B.openers)+" "+pickR(B.subjects)+" "+pickR(B.actions)+"."; }
+const GG_BANKS={
+  en:{openers:["Shirt","Shoes","Nails","Hair","Belt","Collar","Beard","Socks","Watch","Glasses"],
+      subjects:["formal and pressed","polished and clean","trimmed and neat","set and professional","matching the shoes","kept clean","trimmed or kept clean","matching the trousers","simple and clean","kept clean"],
+      actions:["should be - the first impression forms in 7 seconds.","is needed - it's the first thing noticed up close.","is needed - it's noticed during a handshake.","should be kept - a tired look tires the customer too.","matters, not the shoes - small details make a big difference.","is needed - confidence shows on its own.","- a messy look isn't professional.","matters - small detail, big impression."]},
+  hi:{openers:["Shirt","Shoes","Nakhun","Hair","Belt","Collar","Daadhi","Socks","Watch","Glasses"],
+      subjects:["formal aur press ki hui","polished aur saaf","trimmed aur neat","set aur professional","shoes se match","clean rakho","trim ya clean rakho","trouser se match","simple aur clean","saaf rakho"],
+      actions:["ho - pehli impression 7 second mein banti hai.","chahiye - close-up mein sabse pehle dikhta hai.","chahiye - haath milate waqt notice hota hai.","rakho - thaka look customer ko bhi thakata hai.","karo, shoes se nahi - chhota detail bada farak.","chahiye - confidence khud dikhta hai.","- bikhra look professional nahi lagta.","karo - chhoti detail, badi impression."]},
+  mr:{openers:["Shirt","Shoes","Nakhe","Kes","Belt","Collar","Dadhi","Socks","Watch","Chashma"],
+      subjects:["formal ani press keleli","polished ani swachh","trim ani neat","set ani professional","shoes shi match","swachh theva","trim kiva swachh theva","trouser shi match","simple ani swachh","swachh theva"],
+      actions:["asayla have - pahila thasa 7 second madhe banto.","have - close-up madhe sarvat aadhi diste.","have - haat milatana lakshat yete.","theva - damlela look customer lahi damvato.","kara, shoes cha nahi - lahan detail motha farak karto.","have - aatmavishwas swatah disto.","- vikharlela look professional disat nahi.","kara - chhoti detail, mothi impression."]}
 };
-function generateGroomTip(){return pickR(GG.openers)+" "+pickR(GG.subjects)+" "+pickR(GG.actions); }
+function generateGroomTip(){const B=curLangBank(GG_BANKS);return pickR(B.openers)+" "+pickR(B.subjects)+" "+pickR(B.actions); }
 
 function refreshQuote(){
   const g=generateQuote();
@@ -2680,11 +2861,11 @@ async function salaryDetail(empId){
   }).join("");
   const html=`
     <div class="card" style="padding:16px;margin-bottom:14px;">
-      <div class="bkrow"><span>Monthly salary</span><b>${inr(c.salary)}</b></div>
+      <div class="bkrow"><span>${T("monthlySalary")}</span><b>${inr(c.salary)}</b></div>
       <div class="bkrow"><span>Per-day rate</span><b>${inr(c.dailyRate)}</b></div>
-      <div class="bkrow"><span>Full days</span><b>${c.full}</b></div>
-      <div class="bkrow"><span>Half days</span><b>${c.half}</b></div>
-      <div class="bkrow"><span>Paid week-offs</span><b>${c.paidOffs}</b></div>
+      <div class="bkrow"><span>${T("fullDaysLbl")}</span><b>${c.full}</b></div>
+      <div class="bkrow"><span>${T("halfDaysLbl")}</span><b>${c.half}</b></div>
+      <div class="bkrow"><span>${T("paidWeekOffsLbl")}</span><b>${c.paidOffs}</b></div>
       <div class="bkrow"><span>Deducted (absent/unpaid)</span><b style="color:var(--red);">${c.absents+c.unpaidLeave}</b></div>
       <div class="bkrow"><span>Lates counted</span><b>${c.lateCount}</b></div>
       ${c.groomReimb?`<div class="bkrow"><span>Grooming reimbursement</span><b style="color:var(--green2);">+${inr(c.groomReimb)}</b></div>`:""}
@@ -3066,102 +3247,19 @@ async function doResetAll(){await resetAllData();closeModal();toast("All data re
 /* ============================================================
    SHEETS (drawer content)
    ============================================================ */
-const SHEETS={
-  locations: async()=>{
-    const sites=allowedSitesFor(me);
-    const list=(sites.length?sites:SITES).map(s=>`
-      <div class="rule"><div class="ic">\uD83D\uDCCD</div><div>
-        <b>${escapeHtml(s.name)}</b><br>
-        <span style="color:var(--sub);font-size:13px;">Punch allowed within ${s.radius||CONFIG.SITE_RADIUS_DEFAULT}m</span><br>
-        <a href="https://maps.google.com/?q=${s.lat},${s.lng}" target="_blank" style="color:var(--brand);font-size:13px;">Open in Maps</a>
-      </div></div>`).join("");
-    return {title:"Approved punch locations",html:`<div class="prose">
-      <p>You can punch in and out only from these admin-approved work sites. Your GPS must be inside the fence.</p>
-      ${list||'<p>No sites assigned yet. Ask the admin to add your work site.</p>'}
-    </div>`};
-  },
-  salaryPreview: async()=>{
-    const c=await computeMonth(me);
-    const mlabel=new Date().toLocaleDateString("en-IN",{month:"long",year:"numeric"});
-    const days=c.perDay.slice(-12).reverse().map(d=>{
-      const dd=new Date(d.date).toLocaleDateString("en-IN",{day:"numeric",month:"short"});
-      const col=d.pay>=1?"var(--green2)":d.pay>0?"var(--gold)":"var(--red)";
-      return `<div class="bkrow"><span>${dd}</span><b style="color:${col};font-weight:540;max-width:64%;">${escapeHtml(d.label)}</b></div>`;
-    }).join("");
-    const html=`<div class="prose">
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:11px;margin:4px 0 18px;">
-        <div class="scorec"><div class="donut" id="spAtt"></div><div class="sl">Attendance</div><div class="sv">this month</div></div>
-        <div class="scorec"><div class="donut" id="spDisc"></div><div class="sl">Discipline</div><div class="sv">this month</div></div>
-      </div>
-      ${c.bonus?`<div class="card" style="padding:14px 16px;margin-bottom:14px;background:linear-gradient(135deg,color-mix(in srgb,var(--gold) 16%,var(--card)),var(--card));border:.5px solid color-mix(in srgb,var(--gold) 45%,var(--line));">
-        <b style="color:var(--gold);">Perfect-score bonus earned: +${inr(c.bonus)}</b><br><span style="font-size:13px;color:var(--gold);">100/100 this month - no approval needed.</span></div>`:""}
-      <div class="card" style="padding:16px;margin-bottom:14px;">
-        <div class="bkrow"><span>Monthly salary</span><b>${inr(c.salary)}</b></div>
-        <div class="bkrow"><span>Full days</span><b>${c.full}</b></div>
-        <div class="bkrow"><span>Half days</span><b>${c.half}</b></div>
-        <div class="bkrow"><span>Paid week-offs</span><b>${c.paidOffs}</b></div>
-        ${c.reimbItems&&c.reimbItems.length?c.reimbItems.map(it=>`<div class="bkrow"><span>${escapeHtml(it.label)}</span><b style="color:var(--green2);">+${inr(it.amt)}</b></div>`).join(""):""}
-        <div class="bkrow"><span>Deducted days</span><b style="color:var(--red);">${c.absents+c.unpaidLeave}</b></div>
-        ${c.balanceMin?`<div class="bkrow"><span>Time balance (Personal Time / work-hours)</span><b style="color:${c.balanceAdj<0?'var(--red)':'var(--green2)'};">${c.balanceMin>0?"+":""}${c.balanceMin} min</b></div>`:""}
-        <div class="bkrow amt"><span>Earned so far</span><b>${inr(c.earned)}</b></div>
-      </div>
-      <p class="sub" style="font-size:12px;padding:0 2px 8px;">Tap any day below to see exactly why pay was added or cut.</p>
-      <div class="sectit" style="margin-left:0;">Recent days - ${mlabel}</div>
-      <div class="card" style="padding:6px 16px;">${days||'<p class="sub" style="padding:12px 0;">No records yet.</p>'}</div>
-      <button class="bigbtn ghost" style="margin-top:16px;" onclick="openSlipRequest()">Request my salary slip (owner approval)</button>
-    </div>`;
-    return {title:"My salary preview",html,after:()=>{drawDonut("spAtt",c.score.attendance);drawDonut("spDisc",c.score.discipline);}};
-  },
-  myreqs: async()=>({title:"My request status",html:`<div class="prose">${await renderMyReqsSheet()}</div>`}),
-  mybookings: async()=>({title:"My Bookings / Incentives",html:`<div class="prose">${await renderMyBookingsSheet()}</div>`}),
-  vacation: async()=>{
-    const days=await computeVacationStreak(me);const v=vacFromDays(days);
-    const road=VAC_MILESTONES.map(m=>{const done=v.months>=m.months;
-      return `<div class="rule"><div class="ic">${done?"\u2705":"\uD83D\uDD12"}</div><div><b>${m.months} months</b> - ${escapeHtml(m.name)}${done?' <span style="color:var(--green2);font-weight:600;">unlocked</span>':""}</div></div>`;}).join("");
-    return {title:"Vacation rewards",html:`<div class="prose">
-      <div class="vacw"><div class="vh">\uD83C\uDFC6 Next reward</div><div class="vname">${escapeHtml(v.next.name)}</div>
-        <div class="vbar"><i style="width:${v.nextPct}%;"></i></div>
-        <div class="vmeta"><b>Streak ${dm(v.days)}</b><span class="vpct">${v.nextPct}%</span></div>
-        <div class="vstrip"><span>Remaining ${dm(v.remDays)}</span><span>${v.nextPct>=90?"Unlocking soon":"Keep going"}</span></div></div>
-      <h3>Reward timeline</h3>${road}
-      <h3>How it works</h3>
-      <p>Keep a clean attendance streak - punch every working day, declare week-offs in time. A surprise leave or unpaid absence breaks the streak and the counter restarts. The longer you stay consistent, the bigger the vacation you unlock, up to a fully sponsored international trip at 18 months.</p>
-      <h3>What the 18-month international vacation includes</h3>
-      <p>Round-trip flights, visa charges, travel insurance, premium hotel stay and airport-hotel transfers, both ways - fully sponsored by the company.</p>
-      <h3>Eligibility & claiming</h3>
-      <p>Rewards are confirmed and scheduled by management once a milestone is reached. Dates are mutually planned so work is not disrupted. Reach out to the owner to claim an unlocked reward.</p>
-    </div>`};
-  },
-  grooming: async()=>{
-    const st=await groomStatusFor(me.id);const cy=groomCycleNow();
-    return {title:"Grooming reimbursement",html:`<div class="prose">
-      <div class="card" style="padding:14px 16px;margin-bottom:14px;">
-        <div class="bkrow"><span>This month approved</span><b style="color:var(--green2);">${inr(st.amount)}</b></div>
-        <div class="bkrow"><span>Cycle 1 (14-16)</span><b>${st.c1?"\u2705 Done":"\u23F3 Pending"}</b></div>
-        <div class="bkrow"><span>Cycle 2 (29th-1st)</span><b>${st.c2?"\u2705 Done":"\u23F3 Pending"}</b></div>
-        <div class="bkrow"><span>Status</span><b>${escapeHtml(cy.label)}</b></div>
-      </div>
-      <button class="bigbtn" onclick="openGrooming()">Submit grooming (before + after)</button>
-      <h3>Policy</h3>
-      <p>Male employees can claim \u20B9100 per approved haircut, up to \u20B9200 a month (one per cycle). Grooming must be done on the 14th-16th, or from the 29th until the 1st.</p>
-      <div class="rule"><div class="ic">\u2702\uFE0F</div><div>Proper haircut, neat hairstyle, trimmed beard, professional look.</div></div>
-      <div class="rule"><div class="ic">\uD83D\uDCF8</div><div>Upload a clear BEFORE and AFTER selfie - both are mandatory.</div></div>
-      <div class="rule"><div class="ic">\uD83D\uDCB0</div><div>Once the owner approves, \u20B9100 is added automatically to that month's salary.</div></div>
-      <div class="rule"><div class="ic">\uD83D\uDD53</div><div>A weekly off is not required - you can groom after office hours within the approved dates.</div></div>
-    </div>`};
-  },
-  rules:{title:"Rules & Regulations",html:`<div class="prose">
+const SHEET_HTML={
+  rules:{en:`<div class="prose">
     <h3>Punching in and out</h3>
     <p>Punch in and out only from an admin-approved work site, with a clear selfie. Your live location is shared with management while you are punched in.</p>
-    <div class="rule"><div class="ic">\u23F0</div><div><b>On time</b> until the set benchmark. After that the day is marked late. Too many lates in a month becomes a half day.</div></div>
-    <div class="rule"><div class="ic">\u2615</div><div><b>Breaks</b> - up to one hour a day (15 + 15 + 30 min), allowed only between 11:00 and 17:00. Tap the break button to start the timer and tap again to stop. One hour is always counted whether taken or not; exceed it and you must punch out that much later, else the day becomes a half day.</div></div>
-    <div class="rule"><div class="ic">\uD83D\uDD52</div><div><b>Personal Time Out</b> - use this for any unavoidable personal or religious requirement (namaz, a medical appointment, a family necessity, essential personal work). Same rule for every employee and every reason - your location is tracked during this time, and it does not deduct pay automatically. Make it up the same day if you can; any shortfall across the month is accounted against your required work-hours per day, shown in your salary preview.</div></div>
-    <div class="rule"><div class="ic">\uD83C\uDF34</div><div><b>Week-off</b> must be declared at least one day in advance in the app. Surprise or same-day leave is deducted and also cancels that week's week-off. No week-off on Friday, Saturday or Sunday.</div></div>
-    <div class="rule"><div class="ic">\uD83C\uDFC6</div><div><b>Perfect month</b> - a full 100/100 score (with 20+ days) earns an instant bonus and a free off, with zero approvals.</div></div>
-    <div class="rule"><div class="ic">\u2702\uFE0F</div><div><b>Grooming reimbursement</b> - male employees get \u20B9100 per approved haircut (max \u20B9200/month) on the 14th-16th or from the 29th until the 1st, with before and after selfies.</div></div>
-    <div class="rule"><div class="ic">\uD83C\uDF7D\uFE0F</div><div><b>Booking reward</b> - after every approved booking the company reimburses a \u20B9500-\u20B91000 family dinner. Upload a proper dated food bill and the owner approves the exact amount, added to your salary.</div></div>
-    <div class="rule"><div class="ic">\uD83D\uDCB8</div><div><b>Incentives</b> - on an approved booking the owner records a tentative incentive. The exact amount is confirmed when the company raises the bill; you can track credited vs pending in My Bookings / Incentives.</div></div>
-    <div class="rule"><div class="ic">\u2708\uFE0F</div><div><b>Vacation rewards</b> - a clean attendance streak unlocks sponsored vacations, up to a fully sponsored international trip at 18 months.</div></div>
+    <div class="rule"><div class="ic">&#9200;</div><div><b>On time</b> until the set benchmark. After that the day is marked late. Too many lates in a month becomes a half day.</div></div>
+    <div class="rule"><div class="ic">&#9749;</div><div><b>Breaks</b> - up to one hour a day (15 + 15 + 30 min), allowed only between 11:00 and 17:00. Tap the break button to start the timer and tap again to stop. One hour is always counted whether taken or not; exceed it and you must punch out that much later, else the day becomes a half day.</div></div>
+    <div class="rule"><div class="ic">&#128338;</div><div><b>Personal Time Out</b> - use this for any unavoidable personal or religious requirement (namaz, a medical appointment, a family necessity, essential personal work). Same rule for every employee and every reason - your location is tracked during this time, and it does not deduct pay automatically. Make it up the same day if you can; any shortfall across the month is accounted against your required work-hours per day, shown in your salary preview.</div></div>
+    <div class="rule"><div class="ic">&#127796;</div><div><b>Week-off</b> must be declared at least one day in advance in the app. Surprise or same-day leave is deducted and also cancels that week's week-off. No week-off on Friday, Saturday or Sunday.</div></div>
+    <div class="rule"><div class="ic">&#127942;</div><div><b>Perfect month</b> - a full 100/100 score (with 20+ days) earns an instant bonus and a free off, with zero approvals.</div></div>
+    <div class="rule"><div class="ic">&#9986;&#65039;</div><div><b>Grooming reimbursement</b> - male employees get &#8377;100 per approved haircut (max &#8377;200/month) on the 14th-16th or from the 29th until the 1st, with before and after selfies.</div></div>
+    <div class="rule"><div class="ic">&#127869;&#65039;</div><div><b>Booking reward</b> - after every approved booking the company reimburses a &#8377;500-&#8377;1000 family dinner. Upload a proper dated food bill and the owner approves the exact amount, added to your salary.</div></div>
+    <div class="rule"><div class="ic">&#128184;</div><div><b>Incentives</b> - on an approved booking the owner records a tentative incentive. The exact amount is confirmed when the company raises the bill; you can track credited vs pending in My Bookings / Incentives.</div></div>
+    <div class="rule"><div class="ic">&#9992;&#65039;</div><div><b>Vacation rewards</b> - a clean attendance streak unlocks sponsored vacations, up to a fully sponsored international trip at 18 months.</div></div>
     <h3>Approvals</h3>
     <p>Made a genuine mistake? Raise a request from the menu within the approval window, with photo proof. No proof, no request. The admin's decision and note appear in My request status.</p>
     <h3>Auto punch-out</h3>
@@ -3170,8 +3268,50 @@ const SHEETS={
     <p>While you are signed in and on shift, the app shares your live location, last-seen time and punch selfies with management for verification. At each punch your phone's battery level is also recorded - keep your company phone charged so customers can always reach you. Your in-app activity (screens opened, time spent) is logged for the company phone provided to you. This monitoring runs only on this device while the app is open and you are logged in. Signing out, force-closing the app, turning the phone off or enabling airplane mode stops location sharing - so leaving your shift early or hiding your location is treated as being off-duty and the day can be marked accordingly.</p>
     <h3>Confidential data</h3>
     <p>Screenshots and copy-paste are discouraged inside the app and copy is blocked. Company data is confidential; misuse is treated as a serious breach.</p>
+  </div>`,
+    hi:`<div class="prose">
+    <h3>Punch in aur out karna</h3>
+    <p>Sirf admin-approved work site se hi punch in aur out karein, saath mein clear selfie ke. Jab tak aap punched in hain, aapki live location management ke saath share hoti hai.</p>
+    <div class="rule"><div class="ic">&#9200;</div><div><b>On time</b> - set benchmark tak on time maana jaata hai. Uske baad din late mark hota hai. Ek mahine mein zyada lates hone par din half day ban jaata hai.</div></div>
+    <div class="rule"><div class="ic">&#9749;</div><div><b>Break</b> - ek din mein max ek ghanta (15+15+30 min), sirf 11:00 se 17:00 ke beech allowed. Break button tap karke timer shuru karein, dobara tap karke band karein. Ek ghanta hamesha count hota hai, liya ho ya nahi; zyada liya to utni der se punch out karna hoga, warna din half day ban jaayega.</div></div>
+    <div class="rule"><div class="ic">&#128338;</div><div><b>Personal Time Out</b> - kisi bhi zaroori personal ya religious kaam ke liye use karein (namaz, doctor appointment, family zarurat, zaroori kaam). Har employee aur har wajah ke liye same rule hai - is dauran location track hoti hai, aur ye automatically salary nahi katta. Usi din pura karne ki koshish karein; mahine bhar ki kami aapke required work-hours ke against salary preview mein dikhti hai.</div></div>
+    <div class="rule"><div class="ic">&#127796;</div><div><b>Week-off</b> - kam se kam ek din pehle app mein declare karna zaroori hai. Surprise ya same-day leave katti jaati hai aur us hafte ka week-off bhi cancel ho jaata hai. Friday, Saturday ya Sunday ko week-off nahi le sakte.</div></div>
+    <div class="rule"><div class="ic">&#127942;</div><div><b>Perfect month</b> - poore 100/100 score (20+ din ke saath) par turant bonus aur ek free off milta hai, koi approval nahi chahiye.</div></div>
+    <div class="rule"><div class="ic">&#9986;&#65039;</div><div><b>Grooming reimbursement</b> - male employees ko har approved haircut par &#8377;100 milte hain (max &#8377;200/mahina) 14-16 tareekh ya 29 se 1 tareekh tak, before-after selfies ke saath.</div></div>
+    <div class="rule"><div class="ic">&#127869;&#65039;</div><div><b>Booking reward</b> - har approved booking ke baad company &#8377;500-&#8377;1000 tak family dinner reimburse karti hai. Sahi dated food bill upload karein, owner exact amount approve karega, jo salary mein add hoga.</div></div>
+    <div class="rule"><div class="ic">&#128184;</div><div><b>Incentives</b> - approved booking par owner ek tentative incentive record karta hai. Exact amount tab confirm hota hai jab company bill raise karti hai; My Bookings / Incentives mein credited vs pending track kar sakte hain.</div></div>
+    <div class="rule"><div class="ic">&#9992;&#65039;</div><div><b>Vacation rewards</b> - clean attendance streak sponsored vacations unlock karti hai, 18 mahine par fully sponsored international trip tak.</div></div>
+    <h3>Approvals</h3>
+    <p>Genuine galti ho gayi? Menu se approval window ke andar photo proof ke saath request raise karein. Bina proof ke request nahi banegi. Admin ka decision aur note My request status mein dikhega.</p>
+    <h3>Auto punch-out</h3>
+    <p>Agar punch out karna bhool jaayein, to system raat ko der se automatically punch out kar deta hai aur din half day mark hota hai. Hamesha khud punch out karein.</p>
+    <h3>Live monitoring</h3>
+    <p>Jab tak aap sign in aur on-shift hain, app aapki live location, last-seen time aur punch selfies verification ke liye management ke saath share karta hai. Har punch par phone ki battery level bhi record hoti hai - company phone charged rakhein taaki customers hamesha contact kar sakein. Aapki in-app activity (kaunse screens khole, kitna time bitaya) company phone ke liye log hoti hai. Ye monitoring sirf tab tak chalta hai jab app open hai aur aap logged in hain. Sign out karna, app force-close karna, phone band karna ya airplane mode on karna location sharing band kar deta hai - isliye shift jaldi chhodna ya location chhupana off-duty maana jaata hai aur din accordingly mark ho sakta hai.</p>
+    <h3>Confidential data</h3>
+    <p>App ke andar screenshots aur copy-paste allowed nahi hai aur copy block hai. Company data confidential hai; misuse ko serious breach maana jaata hai.</p>
+  </div>`,
+    mr:`<div class="prose">
+    <h3>Punch in ani out</h3>
+    <p>Phakt admin-approved work site varun punch in ani out kara, sobat clear selfie. Jitka vel tumhi punched in aahat titka vel tumchi live location management la share hote.</p>
+    <div class="rule"><div class="ic">&#9200;</div><div><b>On time</b> - set benchmark paryant vel on time samjala jato. Tyanantar divas late mark hoto. Mahinyat jasta lates zhalyavar divas half day banto.</div></div>
+    <div class="rule"><div class="ic">&#9749;</div><div><b>Break</b> - divasatun jastit jast ek taas (15+15+30 min), phakt 11:00 te 17:00 chya dhrmyan. Break button tap karun timer suru kara, punha tap karun band kara. Ek taas nehami count hoto, ghetla asel kiva nasel; jasta ghetlyas titkya ushira punch out karava lagel, nahitar divas half day banel.</div></div>
+    <div class="rule"><div class="ic">&#128338;</div><div><b>Personal Time Out</b> - konatyahi avashyak personal kiva religious karanasathi vapra (namaz, doctor appointment, family garaj, mahatvache kaam). Pratyek employee ani pratyek karanasathi hach niyam aahe - ya vel location track hote, ani salary automatic kapli jat nahi. Tyach divshi bharun kadhnyachi koshish kara. Mahinyacha tota tumchya roj chya required work-hours virudhh salary preview madhe disto.</div></div>
+    <div class="rule"><div class="ic">&#127796;</div><div><b>Week-off</b> - kimaan ek divas adhi app madhe declare karne garajeche aahe. Surprise kiva same-day leave katli jate ani tya aathwadyacha week-off pan cancel hoto. Friday, Saturday kiva Sunday la week-off gheta yet nahi.</div></div>
+    <div class="rule"><div class="ic">&#127942;</div><div><b>Perfect month</b> - purna 100/100 score (20+ divas sobat) var tatkal bonus ani ek free off milto, kunatihi approval lagat nahi.</div></div>
+    <div class="rule"><div class="ic">&#9986;&#65039;</div><div><b>Grooming reimbursement</b> - male employees na pratyek approved haircut sathi &#8377;100 miltat (max &#8377;200/mahina) 14-16 tareekh kiva 29 te 1 tareekh, before-after selfies sobat.</div></div>
+    <div class="rule"><div class="ic">&#127869;&#65039;</div><div><b>Booking reward</b> - pratyek approved booking nantar company &#8377;500-&#8377;1000 paryant family dinner reimburse karte. Sahi dated food bill upload kara, owner exact amount approve karel, jo salary madhe add hoil.</div></div>
+    <div class="rule"><div class="ic">&#128184;</div><div><b>Incentives</b> - approved booking var owner ek tentative incentive record karto. Exact amount company bill raise kartana confirm hote; My Bookings / Incentives madhe credited vs pending track karta yete.</div></div>
+    <div class="rule"><div class="ic">&#9992;&#65039;</div><div><b>Vacation rewards</b> - clean attendance streak sponsored vacations unlock karte, 18 mahinyat fully sponsored international trip paryant.</div></div>
+    <h3>Approvals</h3>
+    <p>Khari chuk zhali? Menu madhun approval window chya aat photo proof sobat request pathva. Proof shivay request banat nahi. Admin cha decision ani note My request status madhe disto.</p>
+    <h3>Auto punch-out</h3>
+    <p>Punch out karayla visarlat tar, system raatri ushira aapoaap punch out karte ani divas half day mark hoto. Nehami swatah punch out kara.</p>
+    <h3>Live monitoring</h3>
+    <p>Jovar tumhi sign in ani on-shift aahat, tovar app tumchi live location, last-seen time ani punch selfies verification sathi management la share karte. Pratyek punch var phone chi battery level pan record hote - company phone charged theva jenekarun customers nehami contact karu shaktil. Tumchi in-app activity (kuthle screens ughadle, kiti vel ghalvla) company phone sathi log hote. Hi monitoring phakt tovarch chalte jovar app open aahe ani tumhi logged in aahat. Sign out karne, app force-close karne, phone band karne kiva airplane mode chalu karne location sharing band karte - mhanun shift lavkar sodne kiva location lapavne off-duty samjale jate ani divas tyanusar mark hou shakto.</p>
+    <h3>Confidential data</h3>
+    <p>App madhe screenshots ani copy-paste yala protsahan nahi ani copy block aahe. Company data confidential aahe; misuse la serious breach samjale jate.</p>
   </div>`},
-  selfie:{title:"Selfie rules",html:`<div class="prose">
+  selfie:{en:`<div class="prose">
     <p>A clear selfie is required for every punch. It is your proof of presence.</p>
     <div style="display:flex;gap:10px;margin:6px 0 14px;">
       <div style="flex:1;text-align:center;">
@@ -3191,29 +3331,206 @@ const SHEETS={
         <div style="font-size:11px;color:var(--red2);font-weight:600;margin-top:4px;">Wrong - too close, no background</div>
       </div>
     </div>
-    <div class="rule"><div class="ic">\uD83D\uDCF1</div><div><b>Hold the phone far</b> - your waist up to your head must be visible, with empty space above your head and on both sides of your shoulders.</div></div>
-    <div class="rule"><div class="ic">\uD83C\uDFE2</div><div><b>Background must show</b> - the work site behind you must be clearly visible.</div></div>
-    <div class="rule"><div class="ic">\u2600\uFE0F</div><div><b>Good light, real face</b> - no caps over the eyes, no other person, no photo-of-a-photo.</div></div>
-    <div class="rule"><div class="ic">\uD83D\uDC54</div><div><b>Be presentable</b> - formal attire, groomed. The admin can view all punch selfies.</div></div>
+    <div class="rule"><div class="ic">&#128241;</div><div><b>Hold the phone far</b> - your waist up to your head must be visible, with empty space above your head and on both sides of your shoulders.</div></div>
+    <div class="rule"><div class="ic">&#127970;</div><div><b>Background must show</b> - the work site behind you must be clearly visible.</div></div>
+    <div class="rule"><div class="ic">&#9728;&#65039;</div><div><b>Good light, real face</b> - no caps over the eyes, no other person, no photo-of-a-photo.</div></div>
+    <div class="rule"><div class="ic">&#128084;</div><div><b>Be presentable</b> - formal attire, groomed. The admin can view all punch selfies.</div></div>
+  </div>`,
+    hi:`<div class="prose">
+    <p>Har punch ke liye ek clear selfie zaroori hai. Ye aapki presence ka proof hai.</p>
+    <div style="display:flex;gap:10px;margin:6px 0 14px;">
+      <div style="flex:1;text-align:center;">
+        <svg viewBox="0 0 120 150" style="width:100%;border-radius:14px;background:var(--green-bg);">
+          <rect x="8" y="8" width="104" height="134" rx="11" fill="none" stroke="var(--green2)" stroke-width="2" stroke-dasharray="6 5"/>
+          <line x1="26" y1="20" x2="26" y2="130" stroke="var(--green2)" stroke-width="1" opacity=".25"/>
+          <line x1="94" y1="20" x2="94" y2="130" stroke="var(--green2)" stroke-width="1" opacity=".25"/>
+          <circle cx="60" cy="48" r="12" fill="var(--green2)" opacity=".9"/>
+          <path d="M44 112c0-18 5-30 16-30s16 12 16 30z" fill="var(--green2)" opacity=".9"/>
+          <line x1="20" y1="14" x2="100" y2="14" stroke="var(--green2)" stroke-width="3" stroke-linecap="round" opacity=".5"/>
+          <text x="60" y="136" text-anchor="middle" font-size="9" fill="var(--green2)">background dikhna chahiye</text>
+        </svg>
+        <div style="font-size:11px;color:var(--green2);font-weight:600;margin-top:4px;">Sahi - kamar se sar tak, chaaron taraf jagah</div>
+      </div>
+      <div style="flex:1;text-align:center;">
+        <svg viewBox="0 0 120 150" style="width:100%;border-radius:14px;background:var(--red-bg);"><rect width="120" height="150" rx="12" fill="none"/><circle cx="60" cy="70" r="46" fill="var(--red2)" opacity=".8"/><path d="M60 124c-2 0-4 0-6-1" stroke="var(--red2)" stroke-width="2"/></svg>
+        <div style="font-size:11px;color:var(--red2);font-weight:600;margin-top:4px;">Galat - bahut paas, background nahi</div>
+      </div>
+    </div>
+    <div class="rule"><div class="ic">&#128241;</div><div><b>Phone door rakhein</b> - kamar se lekar sar tak dikhna chahiye, sar ke upar aur dono kandhon ke aas-paas khaali jagah ke saath.</div></div>
+    <div class="rule"><div class="ic">&#127970;</div><div><b>Background dikhna chahiye</b> - aapke peeche ka work site clearly dikhna chahiye.</div></div>
+    <div class="rule"><div class="ic">&#9728;&#65039;</div><div><b>Achhi roshni, asli chehra</b> - aankhon par cap nahi, koi aur insaan nahi, photo-ki-photo nahi.</div></div>
+    <div class="rule"><div class="ic">&#128084;</div><div><b>Presentable rahein</b> - formal kapde, groomed. Admin saari punch selfies dekh sakta hai.</div></div>
+  </div>`,
+    mr:`<div class="prose">
+    <p>Pratyek punch sathi ek clear selfie garajechi aahe. Hi tumchya haziri chi proof aahe.</p>
+    <div style="display:flex;gap:10px;margin:6px 0 14px;">
+      <div style="flex:1;text-align:center;">
+        <svg viewBox="0 0 120 150" style="width:100%;border-radius:14px;background:var(--green-bg);">
+          <rect x="8" y="8" width="104" height="134" rx="11" fill="none" stroke="var(--green2)" stroke-width="2" stroke-dasharray="6 5"/>
+          <line x1="26" y1="20" x2="26" y2="130" stroke="var(--green2)" stroke-width="1" opacity=".25"/>
+          <line x1="94" y1="20" x2="94" y2="130" stroke="var(--green2)" stroke-width="1" opacity=".25"/>
+          <circle cx="60" cy="48" r="12" fill="var(--green2)" opacity=".9"/>
+          <path d="M44 112c0-18 5-30 16-30s16 12 16 30z" fill="var(--green2)" opacity=".9"/>
+          <line x1="20" y1="14" x2="100" y2="14" stroke="var(--green2)" stroke-width="3" stroke-linecap="round" opacity=".5"/>
+          <text x="60" y="136" text-anchor="middle" font-size="9" fill="var(--green2)">background disayla have</text>
+        </svg>
+        <div style="font-size:11px;color:var(--green2);font-weight:600;margin-top:4px;">Barobar - kamrepasun doky paryant, sagalikade jaga</div>
+      </div>
+      <div style="flex:1;text-align:center;">
+        <svg viewBox="0 0 120 150" style="width:100%;border-radius:14px;background:var(--red-bg);"><rect width="120" height="150" rx="12" fill="none"/><circle cx="60" cy="70" r="46" fill="var(--red2)" opacity=".8"/><path d="M60 124c-2 0-4 0-6-1" stroke="var(--red2)" stroke-width="2"/></svg>
+        <div style="font-size:11px;color:var(--red2);font-weight:600;margin-top:4px;">Chuk - khup javal, background nahi</div>
+      </div>
+    </div>
+    <div class="rule"><div class="ic">&#128241;</div><div><b>Phone lambavar dhara</b> - kambarpasun doky paryant disayla have, doky varti ani donhi khandyanchya bajula rikami jaga sobat.</div></div>
+    <div class="rule"><div class="ic">&#127970;</div><div><b>Background disayla have</b> - tumchya maghcha work site spasht disayla have.</div></div>
+    <div class="rule"><div class="ic">&#9728;&#65039;</div><div><b>Changla ujed, khara chehra</b> - dolyavar cap nako, dusra koni nako, photo-chi-photo nako.</div></div>
+    <div class="rule"><div class="ic">&#128084;</div><div><b>Presentable raha</b> - formal kapade, nit-netke. Admin sarva punch selfies pahu shakto.</div></div>
   </div>`},
-  helpdesk:{title:"Data & help desk",html:`<div class="prose">
+  helpdesk:{en:`<div class="prose">
     <h3>Where your data is saved</h3>
     <p>Everything is stored in the company's secure Firebase cloud database, with a local backup on your device. Nothing is ever deleted automatically - records stay available for years.</p>
-    <div class="rule"><div class="ic">\uD83D\uDC65</div><div><b>employees</b> - names, salary, password hashes, assigned sites.</div></div>
-    <div class="rule"><div class="ic">\uD83D\uDCC5</div><div><b>attendance</b> - every day's punch, selfie, GPS and verdict.</div></div>
-    <div class="rule"><div class="ic">\uD83D\uDCDD</div><div><b>requests</b> - approvals and password resets with proof.</div></div>
-    <div class="rule"><div class="ic">\uD83C\uDFE0</div><div><b>bookings</b> - every booked deal, VDNB visit, incentive and reward.</div></div>
-    <div class="rule"><div class="ic">\uD83D\uDCCA</div><div><b>usage</b> - in-app activity log for company phones.</div></div>
+    <div class="rule"><div class="ic">&#128101;</div><div><b>employees</b> - names, salary, password hashes, assigned sites.</div></div>
+    <div class="rule"><div class="ic">&#128197;</div><div><b>attendance</b> - every day's punch, selfie, GPS and verdict.</div></div>
+    <div class="rule"><div class="ic">&#128221;</div><div><b>requests</b> - approvals and password resets with proof.</div></div>
+    <div class="rule"><div class="ic">&#127968;</div><div><b>bookings</b> - every booked deal, VDNB visit, incentive and reward.</div></div>
+    <div class="rule"><div class="ic">&#128202;</div><div><b>usage</b> - in-app activity log for company phones.</div></div>
     <h3>Reading old data months later</h3>
     <p>Admin can open the salary tab and tap any employee for a full day-by-day history of any month. Export a month as CSV anytime for your records. The raw data also lives in the Firebase console under the project, organised by the collections above.</p>
     <h3>Need help?</h3>
     <p>For all help and support, email <b>propbillion.support@gmail.com</b>.</p>
+  </div>`,
+    hi:`<div class="prose">
+    <h3>Aapka data kahan save hota hai</h3>
+    <p>Sab kuch company ke secure Firebase cloud database mein store hota hai, saath mein aapke device par ek local backup bhi. Kabhi automatically delete nahi hota - records saalon tak available rehte hain.</p>
+    <div class="rule"><div class="ic">&#128101;</div><div><b>employees</b> - naam, salary, password hashes, assigned sites.</div></div>
+    <div class="rule"><div class="ic">&#128197;</div><div><b>attendance</b> - har din ka punch, selfie, GPS aur verdict.</div></div>
+    <div class="rule"><div class="ic">&#128221;</div><div><b>requests</b> - approvals aur password resets, proof ke saath.</div></div>
+    <div class="rule"><div class="ic">&#127968;</div><div><b>bookings</b> - har booked deal, VDNB visit, incentive aur reward.</div></div>
+    <div class="rule"><div class="ic">&#128202;</div><div><b>usage</b> - company phones ke liye in-app activity log.</div></div>
+    <h3>Purana data mahino baad dekhna</h3>
+    <p>Admin salary tab khol kar kisi bhi employee ke kisi bhi mahine ki poori day-by-day history dekh sakta hai. Kabhi bhi ek mahina CSV ke roop mein export kar sakte hain. Raw data Firebase console mein bhi project ke andar, upar diye collections ke hisaab se organised milta hai.</p>
+    <h3>Help chahiye?</h3>
+    <p>Kisi bhi help aur support ke liye, email karein <b>propbillion.support@gmail.com</b>.</p>
+  </div>`,
+    mr:`<div class="prose">
+    <h3>Tumcha data kuthe save hoto</h3>
+    <p>Sarva kahi company chya secure Firebase cloud database madhe store hote, sobat tumchya device var ek local backup pan. Kadhihi aapoaap delete hot nahi - records varshanuvarshe available rahtat.</p>
+    <div class="rule"><div class="ic">&#128101;</div><div><b>employees</b> - naav, salary, password hashes, assigned sites.</div></div>
+    <div class="rule"><div class="ic">&#128197;</div><div><b>attendance</b> - pratyek divsacha punch, selfie, GPS ani verdict.</div></div>
+    <div class="rule"><div class="ic">&#128221;</div><div><b>requests</b> - approvals ani password resets, proof sobat.</div></div>
+    <div class="rule"><div class="ic">&#127968;</div><div><b>bookings</b> - pratyek booked deal, VDNB visit, incentive ani reward.</div></div>
+    <div class="rule"><div class="ic">&#128202;</div><div><b>usage</b> - company phones sathi in-app activity log.</div></div>
+    <h3>Junaa data mahinyanantar baghne</h3>
+    <p>Admin salary tab ughdun kunatyahi employee cha kunatyahi mahinyacha purna day-by-day history pahu shakto. Kadhihi ek mahina CSV mhanun export karta yeto. Raw data Firebase console madhe pan project chya aat, varchya collections nusar organised asto.</p>
+    <h3>Madat have?</h3>
+    <p>Konatyahi madat ani support sathi, email kara <b>propbillion.support@gmail.com</b>.</p>
   </div>`},
-  about:{title:"About PropBillion",html:`<div class="prose">
+  about:{en:`<div class="prose">
     <p><b>PropBillion Pulse</b> is the internal attendance, payroll and sales-tracking app for the PropBillion team in Pune.</p>
     <p>Punch in with a selfie at an approved site, track your salary live, submit bookings and raise approvals - all in one place. Built for speed and discipline. Choose your favourite theme and language from the menu - it applies instantly across the whole app.</p>
-    <p style="color:var(--sub);font-size:13px;">Version 6 \u00b7 PropBillion, Pune \u00b7 propbillion.support@gmail.com</p>
-  </div>`}
+    <p style="color:var(--sub);font-size:13px;">Version 6 &middot; PropBillion, Pune &middot; propbillion.support@gmail.com</p>
+  </div>`,
+    hi:`<div class="prose">
+    <p><b>PropBillion Pulse</b> Pune mein PropBillion team ke liye internal attendance, payroll aur sales-tracking app hai.</p>
+    <p>Approved site par selfie ke saath punch in karein, apni salary live track karein, bookings submit karein aur approvals raise karein - sab ek hi jagah. Speed aur discipline ke liye banaya gaya hai. Menu se apna pasandida theme aur language chunein - poore app mein turant apply hoga.</p>
+    <p style="color:var(--sub);font-size:13px;">Version 6 &middot; PropBillion, Pune &middot; propbillion.support@gmail.com</p>
+  </div>`,
+    mr:`<div class="prose">
+    <p><b>PropBillion Pulse</b> he Pune madhil PropBillion team sathi internal attendance, payroll ani sales-tracking app aahe.</p>
+    <p>Approved site var selfie sobat punch in kara, tumchi salary live track kara, bookings submit kara ani approvals pathva - sarva ek thikani. Speed ani shista sathi banvle aahe. Menu madhun tumcha aavadta theme ani language nivda - pura app madhe tatkal apply hoil.</p>
+    <p style="color:var(--sub);font-size:13px;">Version 6 &middot; PropBillion, Pune &middot; propbillion.support@gmail.com</p>
+  </div>`},
+};
+function ST(key){const l=LS.lang();return (SHEET_HTML[key]&&(SHEET_HTML[key][l]||SHEET_HTML[key].en))||"";}
+
+const SHEETS={
+  locations: async()=>{
+    const sites=allowedSitesFor(me);
+    const list=(sites.length?sites:SITES).map(s=>`
+      <div class="rule"><div class="ic">\uD83D\uDCCD</div><div>
+        <b>${escapeHtml(s.name)}</b><br>
+        <span style="color:var(--sub);font-size:13px;">${T("punchAllowedWithinTpl").replace("{n}",s.radius||CONFIG.SITE_RADIUS_DEFAULT)}</span><br>
+        <a href="https://maps.google.com/?q=${s.lat},${s.lng}" target="_blank" style="color:var(--brand);font-size:13px;">${T("openInMaps")}</a>
+      </div></div>`).join("");
+    return {title:T("approvedLocations"),html:`<div class="prose">
+      <p>${T("locIntro")}</p>
+      ${list||'<p>'+T("noSitesAssigned")+'</p>'}
+    </div>`};
+  },
+  salaryPreview: async()=>{
+    const c=await computeMonth(me);
+    const mlabel=new Date().toLocaleDateString("en-IN",{month:"long",year:"numeric"});
+    const days=c.perDay.slice(-12).reverse().map(d=>{
+      const dd=new Date(d.date).toLocaleDateString("en-IN",{day:"numeric",month:"short"});
+      const col=d.pay>=1?"var(--green2)":d.pay>0?"var(--gold)":"var(--red)";
+      return `<div class="bkrow"><span>${dd}</span><b style="color:${col};font-weight:540;max-width:64%;">${escapeHtml(d.label)}</b></div>`;
+    }).join("");
+    const html=`<div class="prose">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:11px;margin:4px 0 18px;">
+        <div class="scorec"><div class="donut" id="spAtt"></div><div class="sl">${T("attendance")}</div><div class="sv">${T("thisMonth")}</div></div>
+        <div class="scorec"><div class="donut" id="spDisc"></div><div class="sl">${T("discipline")}</div><div class="sv">${T("thisMonth")}</div></div>
+      </div>
+      ${c.bonus?`<div class="card" style="padding:14px 16px;margin-bottom:14px;background:linear-gradient(135deg,color-mix(in srgb,var(--gold) 16%,var(--card)),var(--card));border:.5px solid color-mix(in srgb,var(--gold) 45%,var(--line));">
+        <b style="color:var(--gold);">Perfect-score bonus earned: +${inr(c.bonus)}</b><br><span style="font-size:13px;color:var(--gold);">100/100 this month - no approval needed.</span></div>`:""}
+      <div class="card" style="padding:16px;margin-bottom:14px;">
+        <div class="bkrow"><span>Monthly salary</span><b>${inr(c.salary)}</b></div>
+        <div class="bkrow"><span>Full days</span><b>${c.full}</b></div>
+        <div class="bkrow"><span>Half days</span><b>${c.half}</b></div>
+        <div class="bkrow"><span>Paid week-offs</span><b>${c.paidOffs}</b></div>
+        ${c.reimbItems&&c.reimbItems.length?c.reimbItems.map(it=>`<div class="bkrow"><span>${escapeHtml(it.label)}</span><b style="color:var(--green2);">+${inr(it.amt)}</b></div>`).join(""):""}
+        <div class="bkrow"><span>${T("deductedDaysLbl")}</span><b style="color:var(--red);">${c.absents+c.unpaidLeave}</b></div>
+        ${c.balanceMin?`<div class="bkrow"><span>${T("timeBalanceLbl")}</span><b style="color:${c.balanceAdj<0?'var(--red)':'var(--green2)'};">${c.balanceMin>0?"+":""}${c.balanceMin} min</b></div>`:""}
+        <div class="bkrow amt"><span>${T("earnedSoFarLbl")}</span><b>${inr(c.earned)}</b></div>
+      </div>
+      <p class="sub" style="font-size:12px;padding:0 2px 8px;">${T("tapDayWhy")}</p>
+      <div class="sectit" style="margin-left:0;">${T("recentDaysTpl").replace("{m}",mlabel)}</div>
+      <div class="card" style="padding:6px 16px;">${days||'<p class="sub" style="padding:12px 0;">'+T("noRecordsYet")+'</p>'}</div>
+      <button class="bigbtn ghost" style="margin-top:16px;" onclick="openSlipRequest()">${T("requestMySlipBtn")}</button>
+    </div>`;
+    return {title:T("mySalaryPreview"),html,after:()=>{drawDonut("spAtt",c.score.attendance);drawDonut("spDisc",c.score.discipline);}};
+  },
+  myreqs: async()=>({title:T("myRequestStatus"),html:`<div class="prose">${await renderMyReqsSheet()}</div>`}),
+  mybookings: async()=>({title:T("myBookingsInc"),html:`<div class="prose">${await renderMyBookingsSheet()}</div>`}),
+  vacation: async()=>{
+    const days=await computeVacationStreak(me);const v=vacFromDays(days);
+    const road=VAC_MILESTONES.map(m=>{const done=v.months>=m.months;
+      return `<div class="rule"><div class="ic">${done?"\u2705":"\uD83D\uDD12"}</div><div><b>${m.months} ${T("monthsUnit")}</b> - ${escapeHtml(m.name)}${done?' <span style="color:var(--green2);font-weight:600;">'+T("unlockedLbl")+'</span>':""}</div></div>`;}).join("");
+    return {title:T("vacationRewards"),html:`<div class="prose">
+      <div class="vacw"><div class="vh">\uD83C\uDFC6 ${T("nextRewardLbl")}</div><div class="vname">${escapeHtml(v.next.name)}</div>
+        <div class="vbar"><i style="width:${v.nextPct}%;"></i></div>
+        <div class="vmeta"><b>Streak ${dm(v.days)}</b><span class="vpct">${v.nextPct}%</span></div>
+        <div class="vstrip"><span>${T("remainingLbl")} ${dm(v.remDays)}</span><span>${v.nextPct>=90?T("unlockingSoonLbl"):T("keepGoingLbl")}</span></div></div>
+      <h3>${T("rewardTimelineH")}</h3>${road}
+      <h3>${T("howItWorksH")}</h3>
+      <p>${T("howItWorksBody")}</p>
+      <h3>${T("intlVacH")}</h3>
+      <p>${T("intlVacBody")}</p>
+      <h3>${T("eligClaimH")}</h3>
+      <p>${T("eligClaimBody")}</p>
+    </div>`};
+  },
+  grooming: async()=>{
+    const st=await groomStatusFor(me.id);const cy=groomCycleNow();
+    return {title:T("groomingReimb"),html:`<div class="prose">
+      <div class="card" style="padding:14px 16px;margin-bottom:14px;">
+        <div class="bkrow"><span>${T("thisMonthApprovedLbl")}</span><b style="color:var(--green2);">${inr(st.amount)}</b></div>
+        <div class="bkrow"><span>Cycle 1 (14-16)</span><b>${st.c1?"\u2705 "+T("doneLbl"):"\u23F3 "+T("pendingLbl")}</b></div>
+        <div class="bkrow"><span>Cycle 2 (29th-1st)</span><b>${st.c2?"\u2705 "+T("doneLbl"):"\u23F3 "+T("pendingLbl")}</b></div>
+        <div class="bkrow"><span>${T("statusLbl")}</span><b>${escapeHtml(cy.label)}</b></div>
+      </div>
+      <button class="bigbtn" onclick="openGrooming()">${T("submitGroomingBtn")}</button>
+      <h3>${T("policyH")}</h3>
+      <p>${T("groomPolicyBody")}</p>
+      <div class="rule"><div class="ic">\u2702\uFE0F</div><div>${T("groomRule1")}</div></div>
+      <div class="rule"><div class="ic">\uD83D\uDCF8</div><div>${T("groomRule2")}</div></div>
+      <div class="rule"><div class="ic">\uD83D\uDCB0</div><div>${T("groomRule3")}</div></div>
+      <div class="rule"><div class="ic">\uD83D\uDD53</div><div>${T("groomRule4")}</div></div>
+    </div>`};
+  },
+  rules:()=>({title:T("sheetRulesTitle"),html:ST("rules")}),
+  selfie:()=>({title:T("sheetSelfieTitle"),html:ST("selfie")}),
+  helpdesk:()=>({title:T("sheetHelpTitle"),html:ST("helpdesk")}),
+  about:()=>({title:T("sheetAboutTitle"),html:ST("about")})
 };
 
 /* ============================================================
@@ -3557,7 +3874,7 @@ async function migrateV3(){
   }catch(e){}
 }
 async function boot(){
-  applyTheme(LS.theme());
+  applyTheme(LS.theme(),LS.mode());
   applyLanguage(LS.lang());
   await initFirebase();
   await loadConfig();
