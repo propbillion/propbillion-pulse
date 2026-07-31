@@ -556,9 +556,10 @@ html[data-theme="crimson"][data-mode="dark"] .mon,html[data-theme="titanium"][da
   </div>
 
   <div id="empLogin">
-    <select id="loginName" class="field">
-      <option value="" data-i18n="selectName">Select your name</option>
-    </select>
+    <button type="button" id="loginNameBtn" class="field" style="text-align:left;display:flex;align-items:center;justify-content:space-between;cursor:pointer;" onclick="openNamePicker()">
+      <span id="loginNameLabel" data-i18n="selectName">Select your name</span>
+      <span style="opacity:.5;">&#9662;</span>
+    </button>
     <div class="pwwrap">
       <input id="loginPass" class="field" type="password" data-i18n-ph="yourPassword" placeholder="Your password" autocomplete="off">
       <button class="pweye" onclick="togglePw('loginPass',this)" aria-label="show password">
@@ -1318,7 +1319,12 @@ function dayVerdict(rec){
 async function computeMonth(emp,mk=monthKey()){
   const recs=await monthRecords(emp.id,mk);
   const byDate={};recs.forEach(r=>byDate[r.date]=r);
-  const dim=daysInMonth(mk),salary=+emp.salary||0,dailyRate=dim?salary/dim:0;
+  const dim=daysInMonth(mk);
+  // Every month is treated as 26 working days + 4 weekly offs (standard, fixed regardless
+  // of whether the calendar month has 28/29/30/31 days) - so week-offs are already
+  // "baked in" to the monthly salary and don't need to be separately paid for.
+  const WORKING_DAYS_PER_MONTH=26;
+  const salary=+emp.salary||0,dailyRate=salary/WORKING_DAYS_PER_MONTH;
   const isCurMonth=mk===monthKey();
   const lastDay=isCurMonth?Number(todayKey().slice(8,10)):dim;
   const [yy,mm]=mk.split("-");
@@ -1348,14 +1354,14 @@ async function computeMonth(emp,mk=monthKey()){
       const declaredInTime=r.adminPaidOff||(r.weekOffDeclaredAt&&r.weekOffDeclaredAt<dayStartTs(ds));
       if(isNoWeekoffDay(ds)&&!r.adminPaidOff){absents++;perDay.push({date:ds,label:"Leave on Fri/Sat/Sun - deducted",pay:0});}
       else if(cancelledWeeks[wi]&&!r.adminPaidOff){absents++;perDay.push({date:ds,label:"Week-off cancelled (surprise leave that week)",pay:0});}
-      else if(r.adminPaidOff){paidWeekoff++;perDay.push({date:ds,label:"Paid week-off (admin)",pay:1});}
-      else if(declaredInTime&&(weekUsed[wi]||0)<1){paidWeekoff++;weekUsed[wi]=1;perDay.push({date:ds,label:"Week-off (paid, declared in time)",pay:1});}
+      else if(r.adminPaidOff){paidWeekoff++;perDay.push({date:ds,label:"Paid week-off (admin) - already included in salary",pay:0});}
+      else if(declaredInTime&&(weekUsed[wi]||0)<1){paidWeekoff++;weekUsed[wi]=1;perDay.push({date:ds,label:"Week-off (declared in time) - already included in salary",pay:0});}
       else if(!declaredInTime){absents++;perDay.push({date:ds,label:"Week-off not declared a day before - deducted",pay:0});}
       else{unpaidLeave++;perDay.push({date:ds,label:"Extra leave (unpaid)",pay:0});}
     }
     else{absents++;perDay.push({date:ds,label:"No punch / not declared - deducted",pay:0});}
   }
-  const payDays=full+0.5*half+paidWeekoff;
+  const payDays=full+0.5*half;
   let earned=payDays*dailyRate;
   const sc=scoreFromCounts({full,half,lateCount,absents,unpaidLeave});
   let bonus=0;
@@ -1840,14 +1846,52 @@ function setLoginTab(t){
   $("empHero").classList.toggle("hide",t!=="emp");
   $("adminHero").classList.toggle("hide",t==="emp");
 }
+let loginSelectedId="",loginSelectedName="";
 async function buildLoginRoster(){
-  const emps=await getEmployees();
-  const sel=$("loginName");
-  sel.innerHTML='<option value="">'+T("selectName")+'</option>'
-    +emps.filter(e=>!e.disabled).map(e=>`<option value="${e.id}">${escapeHtml(e.name)}</option>`).join("");
+  loginSelectedId="";loginSelectedName="";
+  const lbl=$("loginNameLabel");if(lbl)lbl.textContent=T("selectName");
+  getEmployees().catch(()=>{}); // fire-and-forget: warms the local cache so the name picker never has to block on network
+}
+let _namePickerBusy=false;
+function renderNamePickerRows(emps){
+  const list=emps.filter(e=>!e.disabled);
+  const rows=list.map(e=>`<div class="ditem" style="cursor:pointer;" onclick='pickLoginName(${JSON.stringify(e.id)},${JSON.stringify(e.name)})'>
+      <div class="av" style="width:32px;height:32px;font-size:13px;">${initials(e.name)}</div><b>${escapeHtml(e.name)}</b>
+    </div>`).join("");
+  return rows||'<p class="sub">No employees yet.</p>';
+}
+function openNamePicker(){
+  if(_namePickerBusy)return;
+  const cached=LS.emps();
+  if(cached.length){
+    // instant, no network wait - this is the tap-path, must never block on a live fetch
+    openModal(`<div class="grab"></div><h3 data-i18n="selectName">${T("selectName")}</h3>${renderNamePickerRows(cached)}`);
+  }else{
+    _namePickerBusy=true;
+    openModal(`<div class="grab"></div><h3 data-i18n="selectName">${T("selectName")}</h3><p class="sub" style="padding:8px 4px;">Loading...</p>`);
+  }
+  // always refresh from server in the background so the list stays current;
+  // only rewrites the DOM if the modal is still open and something changed.
+  getEmployees().then(emps=>{
+    _namePickerBusy=false;
+    if(!$("modal").classList.contains("show"))return; // closed already
+    if(!$("modalContent").querySelector("h3"))return;  // a different modal is open now
+    $("modalContent").innerHTML=`<div class="grab"></div><h3 data-i18n="selectName">${T("selectName")}</h3>${renderNamePickerRows(emps)}`;
+  }).catch(()=>{
+    _namePickerBusy=false;
+    if(!cached.length&&$("modal").classList.contains("show")){
+      $("modalContent").innerHTML=`<div class="grab"></div><h3>${T("selectName")}</h3><p class="sub">Could not load - check internet and try again.</p><button class="bigbtn ghost" onclick="closeModal()">Close</button>`;
+    }
+  });
+}
+function pickLoginName(id,name){
+  loginSelectedId=id;loginSelectedName=name;
+  const lbl=$("loginNameLabel");if(lbl)lbl.textContent=name;
+  closeModal();
+  setTimeout(()=>{const p=$("loginPass");if(p)p.focus();},250);
 }
 async function empLoginGo(){
-  const id=$("loginName").value,pass=$("loginPass").value;
+  const id=loginSelectedId,pass=$("loginPass").value;
   if(!id){toast("Select your name");return;}
   const emps=await getEmployees();const e=emps.find(x=>x.id===id);
   if(!e){toast("Employee not found");return;}
@@ -1911,7 +1955,7 @@ function openForgot(){
     <button class="bigbtn ghost" style="margin-top:10px;" onclick="closeModal()">Cancel</button>`);
 }
 async function sendResetRequest(){
-  const id=$("loginName").value;
+  const id=loginSelectedId;
   if(!id){toast("Select your name first");closeModal();return;}
   const emps=await getEmployees();const e=emps.find(x=>x.id===id);
   const req={id:"req_"+Date.now()+"_"+Math.random().toString(36).slice(2,6),
@@ -2290,24 +2334,58 @@ function sampleMotion(durationMs){
 /* ============================================================
    DO PUNCH
    ============================================================ */
+let excCoords=null;
+let lastAttemptSelfie=null,lastAttemptMode=null;
+function openPunchException(mode){
+  closeModal();
+  openModal(`<div class="grab"></div><h3>Raise an exception &amp; punch ${mode==="in"?"in":"out"}</h3>
+    <p class="msub">Use this only if your GPS genuinely isn't working or you can't get inside a work site fence. This goes straight to management for review - your punch is recorded only once they approve it.</p>
+    <div class="proofpick" id="excLocBtn" onclick="captureExceptionLoc()"><span>Upload your location - required</span></div>
+    <div id="excLocPrev" class="sub" style="font-size:12px;padding:2px 4px 8px;"></div>
+    <textarea id="excNote" class="field" rows="2" placeholder="What's happening? (e.g. GPS not locking, at a new site, etc.)"></textarea>
+    <button class="bigbtn" onclick="submitPunchException('${mode}')">Send for approval</button>
+    <button class="bigbtn ghost" style="margin-top:10px;" onclick="closeModal()">Cancel</button>`);
+}
+async function captureExceptionLoc(){
+  toast("Getting your location");
+  const g=await getGeo(true);
+  if(!g){toast("Still could not get any location - check GPS is turned on");return;}
+  excCoords=g;
+  const b=$("excLocBtn");if(b){b.classList.add("has");b.innerHTML="<span>\u2713 Location captured - tap to recapture</span>";}
+  const p=$("excLocPrev");if(p)p.innerHTML=`${g.lat.toFixed(5)}, ${g.lng.toFixed(5)} \u00b7 <a href="https://maps.google.com/?q=${g.lat},${g.lng}" target="_blank" style="color:var(--brand);">View on map</a>`;
+}
+async function submitPunchException(mode){
+  const note=($("excNote")||{}).value.trim();
+  if(!excCoords){toast("Upload your location first");return;}
+  const req={id:"req_"+Date.now()+"_"+Math.random().toString(36).slice(2,6),
+    empId:me.id,empName:me.name,kind:"punch_exception",date:todayKey(),
+    excMode:mode,lat:excCoords.lat,lng:excCoords.lng,
+    excSelfie:(lastAttemptMode===mode?lastAttemptSelfie:null),
+    msg:(mode==="in"?"Punch-in exception":"Punch-out exception")+(note?" - "+note:""),
+    status:"pending",createdAt:Date.now()};
+  await putRequest(req);excCoords=null;
+  closeModal();toast("Sent for approval - your punch will be recorded once management approves");
+}
 async function doPunch(mode,selfie){
+  lastAttemptSelfie=selfie;lastAttemptMode=mode;
   toast("Checking your location");
   const geo=await getGeo();
 
   if(!geo){
     openModal(`<div class="grab"></div><h3>Location needed</h3>
       <p class="msub">We could not get your GPS. Turn on Location (High accuracy) and make sure the app has location permission, then try again.</p>
-      <button class="bigbtn" onclick="closeModal()">OK, I'll enable it</button>`);
+      <button class="bigbtn" onclick="closeModal()">OK, I'll enable it</button>
+      <button class="bigbtn ghost" style="margin-top:10px;" onclick="openPunchException('${mode}')">Raise an exception and punch ${mode==="in"?"in":"out"}</button>`);
     return;
   }
-  if(geo.simulated){toast("Fake GPS detected. Punch blocked and flagged.");return;}
 
   const chk=siteCheck(me,geo.lat,geo.lng);
   if(!chk.ok){
     const d=chk.site?chk.site.dist+"m away from "+chk.site.name:"not near any approved site";
     openModal(`<div class="grab"></div><h3>Not at a work site</h3>
       <p class="msub">Punch is allowed only from an approved work site. You are ${escapeHtml(d)}. Reach the site and try again.</p>
-      <button class="bigbtn" onclick="closeModal()">OK</button>`);
+      <button class="bigbtn" onclick="closeModal()">OK</button>
+      <button class="bigbtn ghost" style="margin-top:10px;" onclick="openPunchException('${mode}')">Raise an exception and punch ${mode==="in"?"in":"out"}</button>`);
     return;
   }
 
@@ -2495,10 +2573,10 @@ const KIND_LABEL={
   late_excuse:"Late waiver",convert_full:"Half to Full",early_excuse:"Early-out waiver",
   break_excuse:"Break exceed",preapprove:"Pre-approval",pass_reset:"Password reset",
   booking:"Booking",grooming:"Grooming reimbursement",slip_request:"Salary slip request",
-  data_request:"Data export request",family_dinner:"Family dinner reward",other:"Other",site_request:"New punch location"
+  data_request:"Data export request",family_dinner:"Family dinner reward",other:"Other",site_request:"New punch location",punch_exception:"Punch exception"
 };
 function openWhistleblower(){
-  closeDrawer();
+  closeDrawer();wbFile=null;
   openModal(`<div class="grab"></div><h3>&#128226; PropBillion Whistleblower</h3>
     <div class="proofpick" onclick="openWbPolicy()" style="margin-bottom:14px;"><span>&#128274; Privacy policy - tap to read the full whistleblower policy</span></div>
     <p class="msub">Naam le sakte hain, kisi ke baare mein bhi. Ye submission aapke login se kabhi link nahi hota - na Management, na koi aur identify kar sakta hai. Sach likhiye; gaali-galauch ya bina wajah kisi ko badnaam karna genuine report nahi mana jayega.</p>
@@ -2508,6 +2586,9 @@ function openWhistleblower(){
     <textarea id="wbQ2" class="field" rows="3" placeholder="Detail me likhiye..."></textarea>
     <label class="flabel">Kuch aur jo Management ko pata hona chahiye?</label>
     <textarea id="wbQ3" class="field" rows="3" placeholder="Detail me likhiye..."></textarea>
+    <label class="flabel">Incident ka photo ya video bhejo, suspect ka photo ya video bhejo (optional, gallery se)</label>
+    <div class="proofpick" id="wbFileBtn" onclick="pickWbFile()"><span>Add photo or video from gallery</span></div>
+    <div id="wbFileName" class="sub" style="font-size:12px;padding:2px 4px 8px;"></div>
     <button class="bigbtn gold" onclick="submitWhistleblowerPulse()">Submit anonymously</button>
     <p class="msub" style="margin-top:10px;">Poora, detailed Whistleblower form chahiye to PropBillion Voice website bhi use kar sakte hain - yahi database share hota hai.</p>`);
 }
@@ -2515,20 +2596,44 @@ function openWbPolicy(){
   openModal(`<div class="grab"></div><h3>Whistleblower policy</h3>${ST("wbPolicy")}
     <button class="bigbtn ghost" style="margin-top:10px;" onclick="openWhistleblower()">Back to report</button>`);
 }
+let wbFile=null;
+function pickWbFile(){
+  const inp=document.createElement("input");
+  inp.type="file";inp.accept="image/*,video/*";
+  inp.onchange=()=>{
+    const f=inp.files&&inp.files[0];if(!f)return;
+    wbFile=f;
+    const b=$("wbFileBtn");if(b){b.classList.add("has");b.innerHTML="<span>\u2713 Attached - tap to change</span>";}
+    const n=$("wbFileName");if(n)n.textContent=f.name+" \u00b7 "+(f.size>1048576?(f.size/1048576).toFixed(1)+" MB":Math.round(f.size/1024)+" KB");
+  };
+  inp.click();
+}
 async function submitWhistleblowerPulse(){
   const q1=($("wbQ1")||{}).value?.trim()||"",q2=($("wbQ2")||{}).value?.trim()||"",q3=($("wbQ3")||{}).value?.trim()||"";
-  if(!q1&&!q2&&!q3){toast("Kuch to likhiye");return;}
+  if(!q1&&!q2&&!q3&&!wbFile){toast("Kuch to likhiye ya attach karein");return;}
   if(!sb){toast("Not available right now");return;}
+  let attachmentUrl=null;
+  if(wbFile){
+    toast("Uploading attachment...");
+    try{
+      const path="wb_"+Date.now()+"_"+Math.random().toString(36).slice(2,8)+"_"+wbFile.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+      const {error:upErr}=await sb.storage.from("whistleblower-attachments").upload(path,wbFile);
+      if(upErr)throw upErr;
+      const {data:pub}=sb.storage.from("whistleblower-attachments").getPublicUrl(path);
+      attachmentUrl=pub&&pub.publicUrl?pub.publicUrl:null;
+    }catch(e){toast("Attachment upload failed - report will still be sent without it");}
+  }
   const answers={
     submitted_via:"PropBillion Pulse (in-app)",
     business_harm_or_misconduct:q1||"(khaali chhoda gaya)",
     financial_or_resource_misuse:q2||"(khaali chhoda gaya)",
-    anything_else_owner_should_know:q3||"(khaali chhoda gaya)"
+    anything_else_owner_should_know:q3||"(khaali chhoda gaya)",
+    attachment_url:attachmentUrl||"(none)"
   };
   try{
     const {error}=await sb.from("whistleblower_feedback").insert([{answers}]);
     if(error)throw error;
-    closeModal();toast("Submitted anonymously. Shukriya.");
+    wbFile=null;closeModal();toast("Submitted anonymously. Shukriya.");
   }catch(e){toast("Submission failed - internet check karke dobara try karein.");}
 }
 
@@ -2950,6 +3055,17 @@ function apprCard(r,hist){
   const dateStr=r.date?new Date(r.date).toLocaleDateString("en-IN",{day:"numeric",month:"short"}):"";
   const proof=r.proofImg?`<img class="proofimg" src="${r.proofImg}" alt="proof">`:"";
   const head=`<div class="top"><div class="av" style="width:30px;height:30px;font-size:12px;">${initials(r.empName)}</div><b>${escapeHtml(r.empName)}</b><span class="when">${when}</span></div>`;
+  if(r.kind==="punch_exception"){
+    const mapLink=`https://maps.google.com/?q=${r.lat},${r.lng}`;
+    const selfieImg=r.excSelfie?`<img class="proofimg" src="${r.excSelfie}">`:"";
+    if(hist||r.status!=="pending"){const badge=r.status==="approved"?'<span class="statusbadge sb-ok">Approved \u00b7 punch recorded</span>':'<span class="statusbadge sb-no">Declined</span>';
+      return `<div class="areq">${head}<span class="kind">Punch ${r.excMode} exception</span><p class="msg">${escapeHtml(r.msg||"")}</p>${selfieImg}<a href="${mapLink}" target="_blank" style="color:var(--brand);font-size:13px;">View submitted location on map</a>${badge}</div>`;}
+    return `<div class="areq">${head}<span class="kind">Punch ${r.excMode} exception</span><p class="msg">${escapeHtml(r.msg||"")}</p>${selfieImg}
+      <a href="${mapLink}" target="_blank" style="color:var(--brand);font-size:13px;">View submitted location on map (${(r.lat||0).toFixed(5)}, ${(r.lng||0).toFixed(5)})</a>
+      <div class="acts" style="margin-top:8px;"><input id="note_${r.id}" type="text" placeholder="Note (optional)">
+      <div class="br"><button class="ok" onclick="approvePunchException('${r.id}')">Confirm location &amp; punch ${r.excMode}</button>
+      <button class="no" onclick="decide('${r.id}','decline',($('note_${r.id}')||{}).value)">Decline</button></div></div></div>`;
+  }
   if(r.kind==="site_request"){
     const mapLink=`https://maps.google.com/?q=${r.lat},${r.lng}`;
     if(hist||r.status!=="pending"){const badge=r.status==="approved"?'<span class="statusbadge sb-ok">Approved \u00b7 site added</span>':'<span class="statusbadge sb-no">Declined</span>';
@@ -3015,6 +3131,32 @@ async function decideFromSelect(reqId){
   const sel=$("dec_"+reqId);const choice=sel?sel.value:"approve_nodeduct";
   const noteEl=$("note_"+reqId);const extraNote=noteEl?noteEl.value.trim():"";
   await decide(reqId,choice,extraNote);
+}
+async function approvePunchException(reqId){
+  const reqs=await getRequests();const r=reqs.find(x=>x.id===reqId);if(!r)return;
+  const note=(($("note_"+reqId)||{}).value||"").trim();
+  const dk=r.date||todayKey();
+  let rec=await getRecord(r.empId,dk)||{empId:r.empId,name:r.empName,date:dk};
+  const geo={lat:r.lat,lng:r.lng};
+  const site=siteCheck({id:r.empId,siteIds:null},r.lat,r.lng);
+  if(r.excMode==="in"){
+    const ts=Date.now();
+    rec.inTs=rec.inTs||ts;rec.inStatus=rec.inStatus||(isLate(ts)?"late":"ontime");
+    rec.inSelfie=rec.inSelfie||r.excSelfie||null;rec.inGeo=rec.inGeo||geo;rec.inSite=rec.inSite||site.site||{name:"Exception-approved",dist:0,inside:true};
+    rec.exceptionApprovedIn=true;
+  }else{
+    rec.outTs=rec.outTs||Date.now();
+    rec.outSelfie=rec.outSelfie||r.excSelfie||null;rec.outGeo=rec.outGeo||geo;rec.outSite=rec.outSite||site.site||{name:"Exception-approved",dist:0,inside:true};
+    if(rec.breakStart&&!rec.breakEnd)rec.breakEnd=rec.outTs;
+    rec.exceptionApprovedOut=true;
+  }
+  rec.adminEdited=true;
+  await putRecord(rec);
+  r.status="approved";r.decisionNote=(note?note+" \u2014 ":"")+"Location confirmed - punch "+r.excMode+" recorded";
+  r.decidedAt=Date.now();r.decidedBy="admin";
+  await putRequest(r);
+  renderApprovals();renderToday();
+  toast("Punch "+r.excMode+" recorded for "+(r.empName||"employee"));
 }
 async function approveSiteRequest(reqId){
   const reqs=await getRequests();const r=reqs.find(x=>x.id===reqId);if(!r)return;
