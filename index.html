@@ -204,6 +204,7 @@ textarea.field{resize:vertical;min-height:84px;line-height:1.5;}
 .motiv .qt{font-size:17px;font-weight:580;line-height:1.45;letter-spacing:-.015em;position:relative;z-index:1;transition:opacity .18s;}
 .motiv .qa{font-size:12.5px;opacity:.82;margin-top:9px;letter-spacing:-.01em;}
 .tipgrid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:16px;}
+.tipgrid.single{grid-template-columns:1fr;}
 .tipc{border-radius:var(--r2);padding:14px 15px;border:.5px solid var(--line);background:var(--card);box-shadow:var(--shadow);cursor:pointer;transition:transform .12s var(--t);}
 .tipc:active{transform:scale(.97);}
 .tipc .th{font-size:9.5px;font-weight:680;letter-spacing:.1em;text-transform:uppercase;display:flex;align-items:center;gap:6px;margin-bottom:8px;justify-content:space-between;}
@@ -291,10 +292,19 @@ html[data-theme="crimson"][data-mode="dark"] .mon,html[data-theme="titanium"][da
 .drawer .dbody{flex:1;overflow-y:auto;padding:8px 0;-webkit-overflow-scrolling:touch;}
 .dsec{font-size:11px;font-weight:680;letter-spacing:.06em;text-transform:uppercase;color:var(--sub);padding:16px 24px 6px;}
 .ditem{display:flex;align-items:center;gap:15px;padding:13px 24px;font-size:15.5px;font-weight:480;transition:background .12s;letter-spacing:-.012em;}
-.whistleblow-item{background:linear-gradient(135deg,#F0C24B,#D9A62E);color:#1D1D1F;margin:12px 16px 18px;border-radius:14px;padding:14px 16px;font-weight:700;box-shadow:0 8px 20px rgba(201,162,75,.35);}
-.whistleblow-item svg.ic{color:#1D1D1F;}
-.whistleblow-item .chev{color:#1D1D1F;}
-.whistleblow-item:active{background:linear-gradient(135deg,#E5B53A,#C8911B);}
+.whistleblow-item{background:linear-gradient(135deg,#F0C24B,#D9A62E);color:#1D1D1F;margin:14px 16px 20px;border-radius:18px;padding:18px 18px;font-weight:700;
+  box-shadow:0 10px 28px rgba(201,162,75,.45),0 0 0 1px rgba(255,255,255,.15) inset;display:flex;align-items:center;gap:13px;position:relative;overflow:hidden;
+  animation:wbglow 2.6s ease-in-out infinite;}
+.whistleblow-item::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.35) 45%,transparent 60%);
+  transform:translateX(-100%);animation:wbshine 3.4s ease-in-out infinite;}
+@keyframes wbglow{0%,100%{box-shadow:0 10px 28px rgba(201,162,75,.45),0 0 0 1px rgba(255,255,255,.15) inset;}50%{box-shadow:0 12px 34px rgba(201,162,75,.65),0 0 0 1px rgba(255,255,255,.25) inset;}}
+@keyframes wbshine{0%{transform:translateX(-120%);}55%,100%{transform:translateX(120%);}}
+.whistleblow-item .wb-ic{font-size:28px;flex:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.2));}
+.whistleblow-item .wb-txt{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0;}
+.whistleblow-item .wb-txt b{font-size:16px;letter-spacing:-.01em;}
+.whistleblow-item .wb-txt span{font-size:11px;font-weight:600;opacity:.82;line-height:1.3;}
+.whistleblow-item .chev{color:#1D1D1F;font-size:20px;}
+.whistleblow-item:active{background:linear-gradient(135deg,#E5B53A,#C8911B);transform:scale(.98);}
 .ditem:active{background:var(--field);}
 .ditem svg.ic{width:21px;height:21px;color:var(--brand);flex:none;}
 .ditem .chev{margin-left:auto;color:var(--line2);}
@@ -630,8 +640,7 @@ html[data-theme="crimson"][data-mode="dark"] .mon,html[data-theme="titanium"][da
     </div>
 
     <!-- everything else below -->
-    <div class="tipgrid">
-      <div class="tipc pro" onclick="refreshProTip()"><div class="th"><span data-i18n="proTipLbl">&#9889; PRO TIP</span><span class="tiprefresh">&#8635;</span></div><div class="tt" id="proTip">-</div></div>
+    <div class="tipgrid single">
       <div class="tipc groom" onclick="refreshGroomTip()"><div class="th"><span data-i18n="groomingLbl">&#10024; GROOMING</span><span class="tiprefresh">&#8635;</span></div><div class="tt" id="groomTip">-</div></div>
     </div>
 
@@ -765,8 +774,9 @@ html[data-theme="crimson"][data-mode="dark"] .mon,html[data-theme="titanium"][da
   <div class="dbody">
     <div id="drawerEmpItems">
       <div class="ditem whistleblow-item" onclick="openWhistleblower()">
-        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
-        <b data-i18n="blowWhistle">Blow the Whistle</b> <span class="chev">&rsaquo;</span>
+        <div class="wb-ic">&#128226;</div>
+        <div class="wb-txt"><b data-i18n="blowWhistle">Blow the Whistle</b><span data-i18n="blowWhistleSub">Anonymous - speak up, no names traced back to you</span></div>
+        <span class="chev">&rsaquo;</span>
       </div>
       <div class="dsec" data-i18n="secSales">Sales</div>
       <div class="ditem" onclick="openBooking()">
@@ -1109,7 +1119,7 @@ function breakMinutes(rec){
 }
 
 /* ---------- Personal Time Out (PTO) ---------- */
-const PTO_REASONS={religious:"Religious Observance",medical:"Medical / Appointment",family:"Family Necessity",essential:"Essential Personal Work",other:"Other"};
+const PTO_REASONS={medical:"Medical / Appointment",family:"Family Necessity",religious:"Religious Observance",essential:"Essential Personal Work",other:"Other"};
 function ptoMinutes(rec){
   if(!rec||!rec.ptoLog||!rec.ptoLog.length)return 0;
   let m=0;
@@ -1120,6 +1130,16 @@ function ptoActive(rec){
   if(!rec||!rec.ptoLog||!rec.ptoLog.length)return null;
   const last=rec.ptoLog[rec.ptoLog.length-1];
   return (last&&!last.end)?last:null;
+}
+const PTO_WEEKLY_LIMIT=2;
+async function ptoUsesThisWeek(empId){
+  let recs=[];
+  if(FB_ON&&db){try{const s=await db.collection("attendance").where("empId","==",empId).get();recs=s.docs.map(d=>d.data());}catch(e){}}
+  if(!recs.length)recs=LS.att().filter(r=>r.empId===empId);
+  const wk=isoWeek(new Date());
+  let count=0;
+  for(const r of recs){if(r.date&&isoWeek(new Date(r.date))===wk&&r.ptoLog)count+=r.ptoLog.length;}
+  return count;
 }
 function workedMinutes(rec){
   if(!rec||!rec.inTs)return 0;
@@ -1308,12 +1328,12 @@ const LANG={
     newPassMin:"New password (min 4 characters)", confirmPass:"Confirm password", saveContinue:"Save and continue",
     notPunchedIn:"Not punched in", punchIn:"Punch in", startBreak:"Start break", personalTimeOut:"Personal Time Out",
     todaysMindset:"Today's mindset", tapForNew:"tap for new",
-    proTipLbl:"\u26A1 PRO TIP", groomingLbl:"\u2728 GROOMING",
+    groomingLbl:"\u2728 GROOMING",
     attendance:"Attendance", thisMonth:"this month", discipline:"Discipline",
     punchInLbl:"Punch in", statusLbl:"Status", breakLbl:"Break", personalTimeLbl:"Personal Time", punchOutLbl:"Punch out",
     liveMonNotActive:"LIVE MONITORING NOT ACTIVE", punchToGoLive:"Punch in to go live",
     monFootIdle:"Monitoring starts when you punch in and stops when you punch out.",
-    blowWhistle:"Blow the Whistle", secSales:"Sales", bookingVdnb:"Booking / VDNB",
+    blowWhistle:"Blow the Whistle", blowWhistleSub:"Anonymous - speak up, no names traced back to you", secSales:"Sales", bookingVdnb:"Booking / VDNB",
     myBookingsInc:"My Bookings / Incentives", approvedLocations:"Approved punch locations",
     secRewards:"Rewards", vacationRewards:"Vacation rewards", groomingReimb:"Grooming reimbursement",
     secMyAccount:"My account", mySalaryPreview:"My salary preview", requestSlip:"Request salary slip",
@@ -1368,12 +1388,12 @@ const LANG={
     newPassMin:"Naya password (kam se kam 4 characters)", confirmPass:"Password confirm karein", saveContinue:"Save karke aage badhein",
     notPunchedIn:"Punch in nahi kiya", punchIn:"Punch in", startBreak:"Break shuru karein", personalTimeOut:"Personal Time Out",
     todaysMindset:"Aaj ka mindset", tapForNew:"naya dekhne ke liye tap karein",
-    proTipLbl:"\u26A1 PRO TIP", groomingLbl:"\u2728 GROOMING",
+    groomingLbl:"\u2728 GROOMING",
     attendance:"Attendance", thisMonth:"is mahine", discipline:"Discipline",
     punchInLbl:"Punch in", statusLbl:"Status", breakLbl:"Break", personalTimeLbl:"Personal Time", punchOutLbl:"Punch out",
     liveMonNotActive:"LIVE MONITORING ACTIVE NAHI HAI", punchToGoLive:"Live jaane ke liye punch in karein",
     monFootIdle:"Punch in karte hi monitoring shuru hoti hai, punch out karte hi band ho jaati hai.",
-    blowWhistle:"Whistle Blow Karein", secSales:"Sales", bookingVdnb:"Booking / VDNB",
+    blowWhistle:"Whistle Blow Karein", blowWhistleSub:"Anonymous - koi naam kabhi trace nahi hoga", secSales:"Sales", bookingVdnb:"Booking / VDNB",
     myBookingsInc:"Meri Bookings / Incentives", approvedLocations:"Approved punch locations",
     secRewards:"Rewards", vacationRewards:"Vacation rewards", groomingReimb:"Grooming reimbursement",
     secMyAccount:"Mera account", mySalaryPreview:"Meri salary preview", requestSlip:"Salary slip mangwayein",
@@ -1428,12 +1448,12 @@ const LANG={
     newPassMin:"Naveen password (kimaan 4 characters)", confirmPass:"Password confirm kara", saveContinue:"Save karun pudhe jaa",
     notPunchedIn:"Punch in kele nahi", punchIn:"Punch in", startBreak:"Break suru kara", personalTimeOut:"Personal Time Out",
     todaysMindset:"Aajcha mindset", tapForNew:"navin sathi tap kara",
-    proTipLbl:"\u26A1 PRO TIP", groomingLbl:"\u2728 GROOMING",
+    groomingLbl:"\u2728 GROOMING",
     attendance:"Attendance", thisMonth:"ya mahinyat", discipline:"Discipline",
     punchInLbl:"Punch in", statusLbl:"Status", breakLbl:"Break", personalTimeLbl:"Personal Time", punchOutLbl:"Punch out",
     liveMonNotActive:"LIVE MONITORING ACTIVE NAHI", punchToGoLive:"Live honyasathi punch in kara",
     monFootIdle:"Punch in kelyavar monitoring suru hote, punch out kelyavar band hote.",
-    blowWhistle:"Whistle Blow Kara", secSales:"Sales", bookingVdnb:"Booking / VDNB",
+    blowWhistle:"Whistle Blow Kara", blowWhistleSub:"Anonymous - kunatahi naav kadhihi trace honar nahi", secSales:"Sales", bookingVdnb:"Booking / VDNB",
     myBookingsInc:"Majhya Bookings / Incentives", approvedLocations:"Approved punch locations",
     secRewards:"Rewards", vacationRewards:"Vacation rewards", groomingReimb:"Grooming reimbursement",
     secMyAccount:"Majha account", mySalaryPreview:"Majhi salary preview", requestSlip:"Salary slip request kara",
@@ -1530,30 +1550,99 @@ function generateQuote(){
   const B=curLangBank(QG_BANKS);
   return {q:pickR(B.openers)+" - "+pickR(B.subjects)+" "+pickR(B.actions)+".", a:"- "+pickR(B.tags)};
 }
-const PG_BANKS={
-  en:{openers:["Before a site visit","As soon as you meet the customer","If an objection comes up","At the time of closing","After every call","As soon as the day starts","While following up","While discussing price"],
-      subjects:["rates of 3 nearby projects","budget first","location pin and photos","a 24-hour follow-up","the decision-maker","a walk through the amenities","value","a one-line note"],
-      actions:["remember it, confidence will rise","ask it, or time gets wasted","send it, show-up rate improves","do it, the lead won't go cold","identify them, the deal closes faster","arrange it, experience sells","build it, they won't look for cheaper","write it, you'll look sharper next time"]},
-  hi:{openers:["Site visit se pehle","Customer se milte hi","Objection aaye to","Closing ke waqt","Har call ke baad","Din shuru karte hi","Follow-up karte waqt","Price discuss karte waqt"],
-      subjects:["3 nearby projects ke rate","budget pehle","location pin aur photos","24 ghante ka follow-up","decision-maker","amenities ka walk","value","1 line ka note"],
-      actions:["yaad rakho, confidence badhega","pucho, warna time waste hoga","bhejo, show-up rate badhega","karo, lead thanda nahi hoga","pehchano, deal jaldi banegi","karwao, experience bikta hai","build karo, sasta nahi dhoondhega","likho, agli baar tez dikhoge"]},
-  mr:{openers:["Site visit adhi","Customer la bhetlyavar lagech","Objection aala tar","Closing chya velela","Pratyek call nantar","Divas suru houn tach","Follow-up karatana he","Price discuss karatana"],
-      subjects:["javalchya 3 project chi rate","adhi budget","location pin ani photos","24 taasacha follow-up","decision-maker","amenities cha walk","value","1 line chi note"],
-      actions:["lakshat theva, aatmavishwas vadhel","vichara, nahitar vel vaya jail","pathva, show-up rate vadhel","kara, lead thanda honar nahi","olakha, deal lavkar honar","karwa, experience vikte","build kara, swasta shodhnar nahi","liha, punha pudhchya velela tez disal"]}
+const GROOM_TIPS={
+  en:[
+  "Check your shirt tuck-in before every client meeting - a loose shirt reads as careless even in a sharp outfit.",
+  "Trim your eyebrows once a week - stray hairs are the first thing a client notices up close.",
+  "Wipe your glasses before you walk in - smudged lenses make you look tired even when you're sharp.",
+  "Polish your shoes the night before a site visit - scuffed shoes undercut an otherwise clean look.",
+  "Match your socks to your trousers, not your shoes - it's a small detail senior brokers always get right.",
+  "Iron your shirt collar and cuffs properly - creases there are the first thing visible in a handshake.",
+  "Check your trousers don't ride up at the ankle when you sit - keep the break clean and full-length.",
+  "Trim and clean your nails before every client visit - hands are on display during every signature.",
+  "Carry a folder or bag that matches your formal look - a crumpled plastic bag undoes a sharp outfit.",
+  "Sit upright during client meetings - slouching undercuts confidence even in a well-ironed shirt.",
+  "Watch your posture when you bend to shake hands - a controlled bow reads more professional than a rushed one.",
+  "Keep a mint or mouth freshener before client calls - breath is noticed in close conversations, especially indoors.",
+  "Use a light deodorant, not a heavy cologne - a subtle scent is professional, an overpowering one is distracting.",
+  "Get a haircut every 2-3 weeks - well-kept hair reads as discipline, not vanity.",
+  "Keep your beard line clean even if you're not clean-shaven - a defined edge looks intentional, not unkempt.",
+  "Do a full-length mirror check before you leave - catch wrinkles, loose threads, or a crooked collar before the client does.",
+  "Match your belt to your shoes - it's a small pairing that signals attention to detail.",
+  "Check your watch strap isn't worn out - it's one of the first things noticed during a handshake.",
+  "Roll your sleeves neatly if you fold them up - an uneven roll looks careless, not casual.",
+  "Keep your shirt wrinkle-free at the back too - clients see your back when you turn to point at the site.",
+  "Wear socks long enough that no skin shows when you sit down and cross your legs.",
+  "Keep a spare button or safety pin handy in your bag - a small fix beforehand avoids a bigger distraction later.",
+  "Check your teeth in the mirror before a meeting - a quick glance avoids an awkward moment mid-conversation.",
+  "Stand tall and keep your shoulders back when greeting a client - first impressions form in the first three seconds."
+],
+  hi:[
+  "Har client meeting se pehle apna shirt tuck-in check karein - dhila shirt sabse sharp outfit ko bhi careless bana deta hai.",
+  "Hafte mein ek baar eyebrows trim karein - paas se dekhne par stray hairs sabse pehle notice hote hain.",
+  "Andar jaane se pehle chashma saaf karein - dhundhle lens aapko thaka hua dikhate hain, chahe aap fresh hi kyun na ho.",
+  "Site visit se ek raat pehle shoes polish kar lein - scuffed shoes ek clean look ko bhi kharab kar dete hain.",
+  "Socks ko trousers ke color se match karein, shoes se nahi - ye chhoti detail senior brokers hamesha sahi rakhte hain.",
+  "Shirt ka collar aur cuffs properly iron karein - handshake ke waqt sabse pehle wahi crease dikhta hai.",
+  "Baithte waqt check karein trousers ankle tak na chadh jaayein - break clean aur full-length rakhein.",
+  "Har client visit se pehle nails trim aur clean rakhein - signature ke waqt haath hamesha dikhte hain.",
+  "Formal look ke saath match karta hua folder ya bag rakhein - crumpled plastic bag sharp outfit ko bigad deta hai.",
+  "Client meeting mein seedhe baithein - slouching confidence kam kar deti hai, chahe shirt kitni bhi ironed ho.",
+  "Handshake ke liye jhukte waqt apni posture dekhein - controlled bow rushed bow se zyada professional lagta hai.",
+  "Client call se pehle mint ya mouth freshener rakhein - close conversation mein saans khaas kar indoors notice hoti hai.",
+  "Halka deodorant use karein, tez perfume nahi - subtle scent professional lagta hai, overpowering distracting.",
+  "Har 2-3 hafte mein trim karayein - well-kept hair discipline dikhata hai, vanity nahi.",
+  "Clean-shaven na bhi ho to beard ki line clean rakhein - defined edge intentional lagta hai, unkempt nahi.",
+  "Ghar se nikalne se pehle full-length mirror check karein - wrinkle, loose thread ya tedha collar client se pehle khud pakdein.",
+  "Belt ko shoes ke color se match karein - ye chhota pairing detail par attention dikhata hai.",
+  "Watch ka strap ghisa hua na ho check karein - handshake ke waqt sabse pehle yahi dikhta hai.",
+  "Sleeves fold karein to neatly rolls karein - asamaan roll careless lagta hai, casual nahi.",
+  "Shirt ki peeth bhi wrinkle-free rakhein - site point out karte waqt client aapki peeth bhi dekhta hai.",
+  "Socks itni lambi pehnein ki baithte waqt legs cross karne par skin na dikhe.",
+  "Bag mein ek spare button ya safety pin rakhein - chhoti si fix baad ki badi distraction se bacha leti hai.",
+  "Meeting se pehle mirror mein daant check kar lein - ek chhoti nazar awkward moment se bacha deti hai.",
+  "Client ko greet karte waqt seedhe khade hon aur shoulders peeche rakhein - pehla impression teen second mein banta hai."
+],
+  mr:[
+  "Pratyek client meeting adhi shirt tuck-in check kara - dhila shirt changlya outfit lahi careless dakhavto.",
+  "Aathwadyatun ekda eyebrows trim kara - javal pahilyavar stray hairs sarvat aadhi distat.",
+  "Aat janyaadhi chashma swachh kara - dhundhalele lens tumhala thaklele dakhavtat, tumhi fresh asla tari.",
+  "Site visit chya aadhlya ratri shoes polish kara - scuffed shoes changla look kharab kartat.",
+  "Socks trouser chya rangashi match kara, shoes shi nahi - hi chhoti detail senior brokers nehami barobar thevtat.",
+  "Shirt cha collar ani cuffs vyavasthit istri kara - handshake velela sarvat aadhi tich crease disate.",
+  "Baslyavar tumche trouser ankle paryant var sarkat nahi he baghun ghya - break swachh ani purna lamb theva.",
+  "Pratyek client visit adhi nakhe trim ani swachh theva - signature velela haat nehami distat.",
+  "Formal look shi match honara folder kiva bag ghya - churgaleli plastic bag changla look bigadte.",
+  "Client meeting madhe saral basa - vaklele khanda confidence kami dakhavtat, shirt kitihi istri keleli asli tari.",
+  "Handshake sathi khali vaktana tumchi body seedhi theva - control keleli halchal ghaishi peksha professional diste.",
+  "Client call adhi mint kiva mouth freshener theva - javalchya conversation madhe swas khaas indoors lakshat yete.",
+  "Halka deodorant vapra, tivra perfume nako - subtle scent professional diste, jasta perfume distracting.",
+  "Pratyek 2-3 aathwadyat trim karun ghya - changle thevlele kes shista dakhavtat, vanity nahi.",
+  "Clean-shaven nasla tari dadhichi line swachh theva - spasht edge intentional diste, vikharlela nahi.",
+  "Purna lamb mirror madhe ek shevatchi nazar taka - wrinkle, loose thread kiva vaakadlela collar client peksha tumhi aadhi pakada.",
+  "Belt shoes chya rangashi match kara - hi chhoti pairing detail var laksh dakhavte.",
+  "Watch cha strap ghislela nahi na he check kara - handshake velela sarvat aadhi hech distat.",
+  "Sleeves fold karal tar neatly roll kara - asaman roll careless distat, casual nahi.",
+  "Shirt chi maagchi baju sudhha wrinkle-free theva - site dakhavtana client tumchi maagchi baju sudhha pahto.",
+  "Socks itke lamb ghala ki baslyavar legs cross kelyavar skin disat nahi.",
+  "Bag madhe ek spare button kiva safety pin theva - chhoti fix nantar chi mothi distraction taalte.",
+  "Meeting adhi mirror madhe daat check kara - ek chhoti drushti awkward moment taalte.",
+  "Client la greet karnyachya velela saral ubhe raha ani khande maage theva - pahila thasa teen second madhe banto."
+]
 };
-function generateProTip(){const B=curLangBank(PG_BANKS);return pickR(B.openers)+" "+pickR(B.subjects)+" "+pickR(B.actions)+"."; }
-const GG_BANKS={
-  en:{openers:["Shirt","Shoes","Nails","Hair","Belt","Collar","Beard","Socks","Watch","Glasses"],
-      subjects:["formal and pressed","polished and clean","trimmed and neat","set and professional","matching the shoes","kept clean","trimmed or kept clean","matching the trousers","simple and clean","kept clean"],
-      actions:["should be - the first impression forms in 7 seconds.","is needed - it's the first thing noticed up close.","is needed - it's noticed during a handshake.","should be kept - a tired look tires the customer too.","matters, not the shoes - small details make a big difference.","is needed - confidence shows on its own.","- a messy look isn't professional.","matters - small detail, big impression."]},
-  hi:{openers:["Shirt","Shoes","Nakhun","Hair","Belt","Collar","Daadhi","Socks","Watch","Glasses"],
-      subjects:["formal aur press ki hui","polished aur saaf","trimmed aur neat","set aur professional","shoes se match","clean rakho","trim ya clean rakho","trouser se match","simple aur clean","saaf rakho"],
-      actions:["ho - pehli impression 7 second mein banti hai.","chahiye - close-up mein sabse pehle dikhta hai.","chahiye - haath milate waqt notice hota hai.","rakho - thaka look customer ko bhi thakata hai.","karo, shoes se nahi - chhota detail bada farak.","chahiye - confidence khud dikhta hai.","- bikhra look professional nahi lagta.","karo - chhoti detail, badi impression."]},
-  mr:{openers:["Shirt","Shoes","Nakhe","Kes","Belt","Collar","Dadhi","Socks","Watch","Chashma"],
-      subjects:["formal ani press keleli","polished ani swachh","trim ani neat","set ani professional","shoes shi match","swachh theva","trim kiva swachh theva","trouser shi match","simple ani swachh","swachh theva"],
-      actions:["asayla have - pahila thasa 7 second madhe banto.","have - close-up madhe sarvat aadhi diste.","have - haat milatana lakshat yete.","theva - damlela look customer lahi damvato.","kara, shoes cha nahi - lahan detail motha farak karto.","have - aatmavishwas swatah disto.","- vikharlela look professional disat nahi.","kara - chhoti detail, mothi impression."]}
-};
-function generateGroomTip(){const B=curLangBank(GG_BANKS);return pickR(B.openers)+" "+pickR(B.subjects)+" "+pickR(B.actions); }
+let _groomBag=[],_groomLast=null;
+function generateGroomTip(){
+  const lang=LS.lang();
+  const arr=GROOM_TIPS[lang]||GROOM_TIPS.en;
+  if(!_groomBag.length){
+    _groomBag=arr.map((_,i)=>i);
+    for(let i=_groomBag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[_groomBag[i],_groomBag[j]]=[_groomBag[j],_groomBag[i]];}
+    if(_groomBag[0]===_groomLast&&_groomBag.length>1){[_groomBag[0],_groomBag[1]]=[_groomBag[1],_groomBag[0]];}
+  }
+  const idx=_groomBag.shift();
+  _groomLast=idx;
+  return arr[idx]||arr[0];
+}
 
 function refreshQuote(){
   const g=generateQuote();
@@ -1562,18 +1651,13 @@ function refreshQuote(){
   qt.style.opacity=0;qa.style.opacity=0;
   setTimeout(()=>{qt.textContent='"'+g.q+'"';qa.textContent=g.a;qt.style.opacity=1;qa.style.opacity=1;},140);
 }
-function refreshProTip(event){
-  if(event)event.stopPropagation();
-  const el=$("proTip");if(!el)return;
-  el.style.opacity=0;setTimeout(()=>{el.textContent=generateProTip();el.style.opacity=1;},140);
-}
 function refreshGroomTip(event){
   if(event)event.stopPropagation();
   const el=$("groomTip");if(!el)return;
   el.style.opacity=0;setTimeout(()=>{el.textContent=generateGroomTip();el.style.opacity=1;},140);
 }
 function fillMotivation(){
-  refreshQuote();refreshProTip();refreshGroomTip();
+  refreshQuote();refreshGroomTip();
 }
 
 /* ============================================================
@@ -2149,28 +2233,55 @@ async function onBreak(){
 function hm2str(m){const h=Math.floor(m/60),mm=m%60;return String(h).padStart(2,"0")+":"+String(mm).padStart(2,"0");}
 
 /* ---------- Personal Time Out (PTO) ---------- */
-function openPTO(){
+async function openPTO(){
   if(!today||!today.inTs||today.outTs){toast("Punch in first");return;}
   const active=ptoActive(today);
   if(active){ endPTO(); return; }
+  const used=await ptoUsesThisWeek(me.id);
+  if(used>=PTO_WEEKLY_LIMIT){
+    openModal(`<div class="grab"></div><h3>Personal Time Out</h3>
+      <p class="msub">Aap is hafte Personal Time Out ka apna limit use kar chuke hain (${used}/${PTO_WEEKLY_LIMIT}). Agla hafta start hote hi ye dobara available hoga. Kisi genuine emergency ke liye, menu se "Raise an approval request" use karein.</p>
+      <button class="bigbtn ghost" onclick="closeModal()">Close</button>`);
+    return;
+  }
   openModal(`<div class="grab"></div><h3>Personal Time Out</h3>
-    <p class="msub">Same system for every employee, every reason - namaz, doctor visit, family necessity, anything unavoidable. Your location is tracked during this time, and the time is accounted for - not deducted automatically. You get a chance to make it up the same day; if not, it is reconciled at month end like any other shortfall.</p>
+    <p class="msub">Same system for every employee, every reason - medical, family, religious, anything unavoidable. Count used this week: <b>${used} / ${PTO_WEEKLY_LIMIT}</b>.</p>
     <label class="flabel">Reason</label>
-    <select id="ptoReason" class="field">
+    <select id="ptoReason" class="field" onchange="document.getElementById('ptoOtherWrap').style.display=this.value==='other'?'block':'none';">
       ${Object.entries(PTO_REASONS).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}
     </select>
+    <div id="ptoOtherWrap" style="display:none;">
+      <label class="flabel">Please specify (this will also be sent to the owner for approval)</label>
+      <textarea id="ptoOtherReason" class="field" rows="2" placeholder="Specify your reason..."></textarea>
+    </div>
+    <label class="flabel">How much time do you need? (minutes)</label>
+    <input id="ptoMinutes" class="field" type="number" min="1" inputmode="numeric" placeholder="e.g. 30">
+    <p class="sub" style="font-size:11.5px;padding:0 2px 6px;line-height:1.5;">This is your own personal time, not company office-time - the company's working hours don't change because of it. This time gets added on top of your required work-hours for today, and you'll need to complete that extra time.</p>
     <button class="bigbtn gold" onclick="startPTO()">Start Personal Time</button>
     <button class="bigbtn ghost" style="margin-top:10px;" onclick="closeModal()">Cancel</button>`);
 }
 async function startPTO(){
-  const reason=($("ptoReason")||{}).value||"other";
+  const reason=($("ptoReason")||{}).value||"medical";
+  const plannedMin=Math.max(0,parseInt(($("ptoMinutes")||{}).value||"0",10));
+  if(!plannedMin){toast("Kitne time ke liye jaana hai, wo daalein");return;}
+  const otherText=reason==="other"?(($("ptoOtherReason")||{}).value||"").trim():"";
+  if(reason==="other"&&!otherText){toast("Reason specify karein");return;}
   closeModal();
   toast("Getting your location");
   const geo=await getGeo(true);
   if(!today.ptoLog)today.ptoLog=[];
-  today.ptoLog.push({start:Date.now(),end:null,reason,startGeo:geo||null,endGeo:null});
+  today.ptoLog.push({start:Date.now(),end:null,reason,plannedMin,otherText:otherText||null,startGeo:geo||null,endGeo:null});
   await putRecord(today);await renderEmp();logUsage("pto_start",PTO_REASONS[reason]||reason);
-  toast("Personal Time started ("+(PTO_REASONS[reason]||reason)+"). Tap 'End Personal Time' when you're back.");
+  if(reason==="other"&&otherText){
+    try{
+      const req={id:"req_"+Date.now()+"_"+Math.random().toString(36).slice(2,6),
+        empId:me.id,empName:me.name,kind:"other",date:todayKey(),
+        msg:"Personal Time Out (Other, "+plannedMin+" min): "+otherText,
+        status:"pending",createdAt:Date.now()};
+      await putRequest(req);
+    }catch(e){}
+  }
+  toast("Personal Time started ("+(PTO_REASONS[reason]||reason)+", ~"+plannedMin+" min planned). This is your personal time, not company office-time - company working hours don't change. This time adds to your required work-hours today, so you'll need to complete it. Tap 'End Personal Time' when you're back.");
 }
 async function endPTO(){
   const active=ptoActive(today);
@@ -2180,7 +2291,7 @@ async function endPTO(){
   active.end=Date.now();active.endGeo=geo||null;
   await putRecord(today);await renderEmp();logUsage("pto_end");
   const mins=Math.max(0,Math.round((active.end-active.start)/60000));
-  toast("Personal Time ended - "+mins+" min. Make it up today if you can; otherwise it's reconciled at month end.");
+  toast("Personal Time ended - "+mins+" min. This adds to your required work-hours today - make it up if you can, otherwise it's reconciled at month end.");
 }
 
 /* ============================================================
