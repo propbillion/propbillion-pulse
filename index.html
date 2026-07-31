@@ -366,6 +366,7 @@ html[data-theme="crimson"][data-mode="dark"] .mon,html[data-theme="titanium"][da
 .t-half{background:var(--red-bg);color:var(--red2);}
 .t-off{background:var(--field);color:var(--sub);}
 .t-blue{background:var(--brand-bg);color:var(--brand);}
+.t-gold{background:var(--gold-bg);color:var(--gold);}
 .ckrow{display:flex;align-items:center;gap:11px;padding:11px 2px;font-size:14px;font-weight:500;letter-spacing:-.01em;border-top:.5px solid var(--line);cursor:pointer;}
 .ckrow:first-of-type{border-top:none;}
 .ckrow input{width:19px;height:19px;accent-color:var(--brand);}
@@ -707,7 +708,11 @@ html[data-theme="crimson"][data-mode="dark"] .mon,html[data-theme="titanium"][da
     </div>
 
     <div id="paneBook" class="hide">
-      <div class="sectit">Booking pipeline</div>
+      <div class="sectit">Customer database - Booking / VDNB / Token (permanent, never deleted)</div>
+      <div class="card" style="display:flex;gap:10px;padding:12px;margin-bottom:12px;">
+        <button class="bigbtn ghost" style="margin:0;" onclick="exportBookingsCSV()">Export Excel (CSV)</button>
+        <button class="bigbtn ghost" style="margin:0;" onclick="exportBookingsPDF()">Export PDF</button>
+      </div>
       <div id="bookList"></div>
     </div>
 
@@ -1089,10 +1094,22 @@ async function getLive(){
   return LS.live();
 }
 
-/* ---------- full reset ---------- */
+/* ---------- full reset ----------
+   NOTE: the "requests" collection holds both regular approval requests
+   AND kind:"booking" customer database entries (Booked/VDNB/Token).
+   The booking entries are the permanent customer database and must
+   NEVER be deleted by a reset, even a full one. */
 async function resetAllData(){
-  if(FB_ON&&db){try{for(const col of ["attendance","requests","live","usage"]){const s=await db.collection(col).get();for(const d of s.docs)await d.ref.delete();}}catch(e){}}
-  LS.saveAtt([]);LS.saveReqs([]);LS.saveLive({});try{localStorage.removeItem("pb_usage_v5");}catch(e){}
+  if(FB_ON&&db){
+    try{
+      const s=await db.collection("requests").get();
+      for(const d of s.docs){const data=d.data();if(data&&data.kind==="booking")continue;await d.ref.delete();}
+    }catch(e){}
+    try{for(const col of ["attendance","live","usage"]){const s2=await db.collection(col).get();for(const d of s2.docs)await d.ref.delete();}}catch(e){}
+  }
+  LS.saveAtt([]);
+  LS.saveReqs(LS.reqs().filter(r=>r.kind==="booking"));
+  LS.saveLive({});try{localStorage.removeItem("pb_usage_v5");}catch(e){}
 }
 
 /* ============================================================
@@ -1820,7 +1837,8 @@ function startLivePing(){
     await autoPunchoutCheck();
     if(today&&today.inTs&&!today.outTs){const g=await getGeo(true);if(g)pingLive(me.id,me.name,g);}
   };
-  ping();liveT=setInterval(ping,60000);
+  ping();liveT=setInterval(ping,30000);
+  window._pbLivePing=ping;
 }
 
 /* auto punch-out */
@@ -2429,12 +2447,13 @@ async function renderMyReqsSheet(){
 let bkFelic=null,bkCost=null;
 function openBooking(){
   closeDrawer();bkFelic=null;bkCost=null;
-  openModal(`<div class="grab"></div><h3>Booking / VDNB</h3>
-    <p class="msub">Tap, choose, submit - no typing-heavy work. The admin verifies and approves. A real lead profile needs at least 4 lines.</p>
+  openModal(`<div class="grab"></div><h3>Booking / VDNB / Token</h3>
+    <p class="msub">Tap, choose, submit - no approval wait. This becomes part of the permanent customer database the moment you submit.</p>
     <label class="flabel">Type of entry</label>
     <select id="bkType" class="field" onchange="bkTypeChange()">
       <option value="booked">Booked - deal closed</option>
       <option value="vdnb">VDNB - visit done, not booked</option>
+      <option value="token">Token done</option>
     </select>
     <label class="flabel">Lead temperature</label>
     <select id="bkTemp" class="field">
@@ -2459,22 +2478,27 @@ function openBooking(){
       <input id="bkUnit" class="field" type="text" placeholder="Unit no (e.g. B3-1204)">
       <label class="flabel">Tentative agreement date</label>
       <input id="bkAgrDate" class="field" type="date" value="${todayKey()}">
-      <input id="bkAmount" class="field" type="number" inputmode="numeric" placeholder="Initial transaction amount (\u20B9)">
+      <input id="bkAmount" class="field" type="number" inputmode="numeric" placeholder="Initial transaction / token amount (\u20B9)">
     </div>
-    <label class="flabel">Customer profile + complete information about the visit (min 4 lines)</label>
-    <textarea id="bkNote" class="field" rows="6" placeholder="Line 1: Client home location&#10;Line 2: Kids school&#10;Line 3: Husband working location&#10;Line 4: Wife working location&#10;Line 5: Budget, intent, next step&#10;Line 6: Every single detail about the visit and the customer"></textarea>
+    <label class="flabel">Customer profile + complete information about the visit (min 500 characters)</label>
+    <textarea id="bkNote" class="field" rows="7" placeholder="Client home location, kids school, husband/wife working location, budget, intent, next step, and every detail about the visit and the customer..."></textarea>
+    <div id="bkNoteCount" class="sub" style="font-size:11px;padding:0 2px 6px;">0 / 500 characters</div>
     <div id="bkBookedProof">
       <div class="proofpick" id="bkFelicBtn" onclick="pickBookingImg('felic')"><span>Felicitation photo with client - required for a booking</span></div>
       <img id="bkFelicPrev" class="proofprev" alt="">
       <div class="proofpick" id="bkCostBtn" onclick="pickBookingImg('cost')"><span>Customer cost sheet - required for a booking</span></div>
       <img id="bkCostPrev" class="proofprev" alt="">
     </div>
-    <button class="bigbtn" onclick="submitBooking()">Send for approval</button>`);
+    <button class="bigbtn" onclick="submitBooking()">Submit</button>`);
+  const noteEl=$("bkNote");
+  if(noteEl)noteEl.oninput=()=>{const n=$("bkNoteCount");if(n)n.textContent=noteEl.value.length+" / 500 characters";};
+  bkTypeChange();
 }
 function bkTypeChange(){
-  const t=$("bkType").value,booked=t==="booked";
-  $("bkBookedFields").style.display=booked?"block":"none";
-  $("bkBookedProof").style.display=booked?"block":"none";
+  const t=$("bkType").value;
+  const showAmt=(t==="booked"||t==="token");
+  $("bkBookedFields").style.display=showAmt?"block":"none";
+  $("bkBookedProof").style.display=t==="booked"?"block":"none";
 }
 function pickBookingImg(which){
   const inp=$("proofInput");inp.value="";
@@ -2497,15 +2521,15 @@ async function submitBooking(){
   const project=$("bkProject").value.trim();
   const source=$("bkSource").value;
   const stage=$("bkStage").value;
-  const unit=type==="booked"?$("bkUnit").value.trim():"";
-  const agrDate=type==="booked"?$("bkAgrDate").value:null;
-  const amount=type==="booked"?(+($("bkAmount").value||0)):0;
+  const showAmt=(type==="booked"||type==="token");
+  const unit=showAmt?$("bkUnit").value.trim():"";
+  const agrDate=showAmt?$("bkAgrDate").value:null;
+  const amount=showAmt?(+($("bkAmount").value||0)):0;
   const note=$("bkNote").value.trim();
 
   if(!cust){toast("Enter client name");return;}
   if(!/^\d{10}$/.test(mobile)){toast("Enter a valid 10-digit contact");return;}
-  const lines=note.split("\n").map(l=>l.trim()).filter(Boolean);
-  if(lines.length<4||note.length<60){toast("Profile needs at least 4 lines (home, school, spouse work, budget)");return;}
+  if(note.length<500){toast("Customer profile needs at least 500 characters - add every detail (home, school, spouse work, budget, visit notes)");return;}
   if(type==="booked"){
     if(!unit){toast("Enter unit no");return;}
     if(!amount||amount<=0){toast("Enter transaction amount");return;}
@@ -2518,10 +2542,10 @@ async function submitBooking(){
     booking:{cust,mobile,config,project,source,stage,unit,agrDate,amount,note,temp,felicImg:bkFelic,costImg:bkCost},
     incentiveAmt:null,incentiveNote:null,credited:false,
     msg:`${cust} \u00b7 ${unit||"VDNB"}${amount?" \u00b7 "+inr(amount):""}`,
-    status:"pending",createdAt:Date.now()
+    status:"approved",decidedAt:Date.now(),decidedBy:"auto-submit",permanent:true,createdAt:Date.now()
   };
   await putRequest(req);bkFelic=null;bkCost=null;
-  closeModal();toast("Booking sent - admin will approve");
+  closeModal();toast("Submitted - saved to the customer database. Owner can see it anytime.");
 }
 async function renderMyBookingsSheet(){
   const reqs=(await myRequests(me.id)).filter(r=>r.kind==="booking");
@@ -2535,7 +2559,7 @@ async function renderMyBookingsSheet(){
       :r.status==="approved"?'<span class="statusbadge sb-ok">Approved</span>'
       :'<span class="statusbadge sb-no">Declined</span>';
     const tdot=b.temp?`<span class="tdot ${b.temp}"></span>`:"";
-    const typeTag=r.bkType==="vdnb"?'<span class="tag t-blue">VDNB</span> ':'<span class="tag t-on">Booked</span> ';
+    const typeTag=r.bkType==="vdnb"?'<span class="tag t-blue">VDNB</span> ':r.bkType==="token"?'<span class="tag t-gold">Token</span> ':'<span class="tag t-on">Booked</span> ';
     let inc="";
     if(r.status==="approved"&&r.incentiveAmt){
       const credit=r.credited?'<span class="credit yes">\u2713 Credited</span>':'<span class="credit no">\u2022 Not credited</span>';
@@ -2861,7 +2885,7 @@ async function renderBookings(){
     const b=r.booking||{};
     const when=new Date(r.createdAt).toLocaleString("en-IN",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"});
     const tdot=b.temp?`<span class="tdot ${b.temp}"></span>`:"";
-    const typeTag=r.bkType==="vdnb"?'<span class="tag t-blue">VDNB</span>':'<span class="tag t-on">Booked</span>';
+    const typeTag=r.bkType==="vdnb"?'<span class="tag t-blue">VDNB</span>':r.bkType==="token"?'<span class="tag t-gold">Token</span>':'<span class="tag t-on">Booked</span>';
     const felic=b.felicImg?`<div class="sub" style="font-size:11px;margin:6px 2px 3px;">Felicitation photo</div><img class="proofimg" src="${b.felicImg}">`:"";
     const cost=b.costImg?`<div class="sub" style="font-size:11px;margin:6px 2px 3px;">Cost sheet</div><img class="proofimg" src="${b.costImg}">`:"";
     const detail=`<div class="bkdetail">
@@ -3013,11 +3037,56 @@ async function exportCSV(){
   dl(`propbillion_salary_${monthKey()}.csv`,csv,"text/csv");
   toast("CSV exported");
 }
+async function exportBookingsCSV(){
+  const all=(await getRequests()).filter(r=>r.kind==="booking");
+  let csv="Date,Employee,Type,Customer,Mobile,BHK/Type,Project,Source,Stage,Unit,Amount,Temperature,Incentive Amount,Credited,Profile Notes\n";
+  for(const r of all){
+    const b=r.booking||{};
+    const typeLbl=r.bkType==="vdnb"?"VDNB":r.bkType==="token"?"Token":"Booked";
+    csv+=[r.date||"",`"${(r.empName||"").replace(/"/g,'""')}"`,typeLbl,
+      `"${(b.cust||"").replace(/"/g,'""')}"`,b.mobile||"",`"${(b.config||"").replace(/"/g,'""')}"`,
+      `"${(b.project||"").replace(/"/g,'""')}"`,b.source||"",b.stage||"",b.unit||"",b.amount||0,
+      b.temp||"",r.incentiveAmt||0,r.credited?"Yes":"No",
+      `"${(b.note||"").replace(/"/g,'""').replace(/\n/g," ")}"`
+    ].join(",")+"\n";
+  }
+  dl(`propbillion_customer_database_${todayKey()}.csv`,csv,"text/csv");
+  toast("Customer database exported as Excel/CSV");
+}
+async function exportBookingsPDF(){
+  const all=(await getRequests()).filter(r=>r.kind==="booking");
+  const ok=await ensureJsPDF();
+  if(!ok){toast("PDF library unavailable - use Excel export instead");return;}
+  const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:"pt",format:"a4"});
+  const W=595;let y=54;
+  doc.setFont("helvetica","bold");doc.setFontSize(18);doc.setTextColor(29,29,31);
+  doc.text("PropBillion - Customer Database",40,y);
+  doc.setFont("helvetica","normal");doc.setFontSize(9);doc.setTextColor(134,134,139);
+  doc.text("Generated "+new Date().toLocaleString("en-IN")+"  \u00b7  "+all.length+" records",40,y+16);
+  y+=36;
+  for(const r of all){
+    const b=r.booking||{};
+    const typeLbl=r.bkType==="vdnb"?"VDNB":r.bkType==="token"?"Token":"Booked";
+    if(y>760){doc.addPage();y=50;}
+    doc.setFont("helvetica","bold");doc.setFontSize(11);doc.setTextColor(29,29,31);
+    doc.text(`${b.cust||"-"}  (${typeLbl})`,40,y);y+=14;
+    doc.setFont("helvetica","normal");doc.setFontSize(9);doc.setTextColor(90,90,95);
+    const line1=`${r.date||""}  \u00b7  ${r.empName||""}  \u00b7  ${b.mobile||""}  \u00b7  ${b.project||""}${b.unit?"  \u00b7  Unit "+b.unit:""}${b.amount?"  \u00b7  "+inr(b.amount):""}`;
+    doc.text(line1,40,y);y+=13;
+    if(b.note){
+      const noteLines=doc.splitTextToSize(b.note,W-80);
+      doc.text(noteLines,40,y);y+=noteLines.length*11+8;
+    }
+    doc.setDrawColor(230,230,232);doc.line(40,y,W-40,y);y+=14;
+  }
+  doc.save(`propbillion_customer_database_${todayKey()}.pdf`);
+}
 function dl(name,content,type){
   const blob=new Blob([content],{type});const url=URL.createObjectURL(blob);
   const a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();
   setTimeout(()=>{URL.revokeObjectURL(url);a.remove();},500);
 }
+
 
 /* ============================================================
    ADMIN - PEOPLE (full management)
@@ -3674,7 +3743,7 @@ async function getUsage(){
   try{return JSON.parse(localStorage.getItem("pb_usage_v5")||"[]").sort((a,b)=>b.at-a.at);}catch(e){return[];}
 }
 window.addEventListener("beforeunload",()=>{try{logUsage("app_close");}catch(e){}});
-document.addEventListener("visibilitychange",()=>{ if(document.hidden)logUsage("app_background"); else {logUsage("app_foreground");_screenTs=Date.now();} });
+document.addEventListener("visibilitychange",()=>{ if(document.hidden)logUsage("app_background"); else {logUsage("app_foreground");_screenTs=Date.now();if(window._pbLivePing)window._pbLivePing();} });
 
 /* ============================================================
    v5 - SECURITY GUARDS (deterrent only - web cannot block OS screenshots)
@@ -3791,25 +3860,43 @@ async function renderGroomWidget(){
   const host=$("groomHost");if(!host||!me)return;
   if(me.gender==="female"){host.innerHTML="";return;}
   const st=await groomStatusFor(me.id);const cy=groomCycleNow();
+  const awaiting=await findAwaitingAfter();
+  const subLine=awaiting?'<span style="color:var(--amber2);">After selfie pending - tap to submit</span>':`${cy.label} \u00b7 \u20B9${st.amount} approved this month`;
   host.innerHTML=`<div class="groomw" onclick="openSheet('grooming')">
     <div class="gi">\u2702\uFE0F</div>
-    <div class="gtxt"><b>Grooming reimbursement</b><span>${cy.label} \u00b7 \u20B9${st.amount} approved this month</span></div>
+    <div class="gtxt"><b>Grooming reimbursement</b><span>${subLine}</span></div>
     <span class="gcyc ${st.c1?"ok":"pend"}">C1 ${st.c1?"\u2713":"\u2022"}</span>
     <span class="gcyc ${st.c2?"ok":"pend"}" style="margin-left:5px;">C2 ${st.c2?"\u2713":"\u2022"}</span>
   </div>`;
 }
-let groomBefore=null,groomAfter=null;
-function openGrooming(){
+let groomBefore=null,groomAfter=null,groomActiveReqId=null;
+async function findAwaitingAfter(){
+  const reqs=await getRequests();
+  return reqs.find(r=>r.kind==="grooming"&&r.empId===me.id&&r.status==="awaiting_after")||null;
+}
+async function openGrooming(){
   closeDrawer();groomBefore=null;groomAfter=null;
   const cy=groomCycleNow();
+  const pending=await findAwaitingAfter();
+  if(pending){
+    groomActiveReqId=pending.id;
+    openModal(`<div class="grab"></div><h3>Grooming reimbursement</h3>
+      <p class="msub">Aapka BEFORE selfie already submit ho chuka hai (${new Date(pending.createdAt).toLocaleDateString("en-IN",{day:"numeric",month:"short"})}). Ab AFTER selfie lekar submit karein - dono ke bina approval nahi ban sakta.</p>
+      <div class="proofpick has"><span>&#10003; Before selfie already submitted</span></div>
+      <img class="proofprev" style="display:block;" src="${pending.beforeImg||""}">
+      <div class="proofpick" id="grAfterBtn" onclick="pickGroom('after')"><span>Take AFTER selfie (camera) - required</span></div>
+      <img id="grAfterPrev" class="proofprev" alt="">
+      <button class="bigbtn" onclick="submitGroomingAfter()">Submit AFTER selfie for approval</button>`);
+    return;
+  }
+  groomActiveReqId=null;
   openModal(`<div class="grab"></div><h3>Grooming reimbursement</h3>
     <p class="msub">Male employees - \u20B9100 per approved haircut, max \u20B9200/month. Cycle 1 is open the 14th-16th, Cycle 2 from the 29th until the 1st. ${cy.open?"<b style='color:var(--green2);'>"+escapeHtml(cy.label)+".</b>":"<b style='color:var(--amber2);'>"+escapeHtml(cy.label)+".</b>"}</p>
+    <p class="sub" style="font-size:11.5px;padding:0 2px 8px;line-height:1.5;">Take your BEFORE selfie now and submit it right away - before your haircut. You'll take and submit the AFTER selfie separately, once the haircut is done. This way nothing is lost even if the app closes in between.</p>
     <label class="flabel">Grooming date</label><input id="grDate" class="field" type="date" value="${todayKey()}">
     <div class="proofpick" id="grBeforeBtn" onclick="pickGroom('before')"><span>Take BEFORE selfie (camera) - required</span></div>
     <img id="grBeforePrev" class="proofprev" alt="">
-    <div class="proofpick" id="grAfterBtn" onclick="pickGroom('after')"><span>Take AFTER selfie (camera) - required</span></div>
-    <img id="grAfterPrev" class="proofprev" alt="">
-    <button class="bigbtn" onclick="submitGrooming()">Send for approval</button>`);
+    <button class="bigbtn" onclick="submitGroomingBefore()">Submit BEFORE selfie</button>`);
 }
 function pickGroom(which){
   startSelfie(which==="before"?"Before-grooming selfie":"After-grooming selfie","Front camera only - show your face and hair clearly",(data)=>{
@@ -3817,18 +3904,35 @@ function pickGroom(which){
     else{groomAfter=data;const b=$("grAfterBtn");if(b){b.classList.add("has");b.innerHTML="<span>\u2713 After captured - tap to retake</span>";}const p=$("grAfterPrev");if(p){p.src=data;p.style.display="block";}}
   });
 }
-async function submitGrooming(){
+async function submitGroomingBefore(){
   const date=$("grDate").value;
-  if(!groomBefore||!groomAfter){toast("Both before and after selfies are required");return;}
+  if(!groomBefore){toast("Before selfie lena zaroori hai");return;}
   const cycle=groomCycleFor(date);
   if(!cycle){toast("Grooming date must be the 14th-16th or the 29th to the 1st");return;}
   const st=await groomStatusFor(me.id,date.slice(0,7));
-  if((cycle===1&&st.c1)||(cycle===2&&st.c2)){toast("This cycle is already submitted this month");return;}
+  if((cycle===1&&st.c1)||(cycle===2&&st.c2)){toast("This cycle is already approved this month");return;}
+  const already=await findAwaitingAfter();
+  if(already){toast("Pehle se ek before-selfie pending hai - after selfie submit karein pehle");return;}
   const req={id:"req_"+Date.now()+"_"+Math.random().toString(36).slice(2,6),
     empId:me.id,empName:me.name,kind:"grooming",groomCycle:cycle,date,
-    beforeImg:groomBefore,afterImg:groomAfter,msg:"Grooming "+date+" (cycle "+cycle+")",
-    status:"pending",createdAt:Date.now()};
-  await putRequest(req);closeModal();toast("Grooming sent for approval");
+    beforeImg:groomBefore,afterImg:null,msg:"Grooming "+date+" (cycle "+cycle+") - before submitted",
+    status:"awaiting_after",createdAt:Date.now()};
+  await putRequest(req);groomBefore=null;
+  closeModal();
+  openModal(`<div class="grab"></div><h3>Before selfie submitted</h3>
+    <p class="msub">Ye safely save ho gaya hai. Ab haircut karwa lein, aur uske baad wapas yahan aakar AFTER selfie bhi submit karein - <b>dono submit hone ke baad hi</b> ye owner ke approval ke liye jayega. Amount approve hote hi automatically aapki salary mein add hoke dikhega.</p>
+    <button class="bigbtn" onclick="closeModal()">Samajh gaya</button>`);
+}
+async function submitGroomingAfter(){
+  if(!groomAfter){toast("After selfie lena zaroori hai");return;}
+  const pending=await findAwaitingAfter();
+  if(!pending){toast("Pehle before selfie submit karein");return;}
+  pending.afterImg=groomAfter;
+  pending.status="pending";
+  pending.msg="Grooming "+pending.date+" (cycle "+pending.groomCycle+")";
+  await putRequest(pending);
+  groomAfter=null;groomActiveReqId=null;
+  closeModal();toast("After selfie submit ho gayi - ab dono photos owner ke approval ke liye ready hain");
 }
 
 /* ============================================================
