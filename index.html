@@ -335,6 +335,8 @@ html[data-theme="crimson"][data-mode="dark"] .mon,html[data-theme="titanium"][da
 .prose h3{font-size:17px;font-weight:640;margin:24px 0 9px;letter-spacing:-.02em;}
 .prose h3:first-child{margin-top:2px;}
 .prose p{font-size:14px;line-height:1.6;color:var(--ink2);margin:0 0 11px;letter-spacing:-.008em;}
+.prose ul{margin:0 0 14px;padding-left:20px;}
+.prose li{font-size:14px;line-height:1.6;color:var(--ink2);margin-bottom:6px;letter-spacing:-.008em;}
 .prose .rule{display:flex;gap:13px;padding:13px 0;border-top:.5px solid var(--line);font-size:14px;line-height:1.5;letter-spacing:-.008em;}
 .prose .rule:first-of-type{border-top:none;}
 .prose .rule .ic{width:32px;height:32px;border-radius:10px;background:var(--brand-bg);display:grid;place-items:center;flex:none;font-size:16px;}
@@ -422,6 +424,9 @@ html[data-theme="crimson"][data-mode="dark"] .mon,html[data-theme="titanium"][da
 .modal .mc{position:relative;background:var(--bg);width:100%;max-width:540px;border-radius:26px 26px 0 0;
   padding:24px 20px calc(26px + var(--safe-bot));animation:slideup .34s cubic-bezier(.32,.72,0,1);max-height:92vh;overflow-y:auto;-webkit-overflow-scrolling:touch;}
 @keyframes slideup{from{transform:translateY(100%);}to{transform:none;}}
+.modalx{position:absolute;top:16px;right:16px;width:32px;height:32px;border-radius:99px;border:none;background:var(--field);color:var(--ink);
+  font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;z-index:2;box-shadow:var(--shadow);}
+.modalx:active{transform:scale(.92);}
 .modal h3{margin:0 0 6px;font-size:20px;font-weight:640;letter-spacing:-.025em;}
 .modal .msub{font-size:13.5px;color:var(--sub);margin:0 0 18px;line-height:1.5;letter-spacing:-.008em;}
 .grab{width:38px;height:5px;border-radius:99px;background:var(--line2);margin:-8px auto 18px;}
@@ -541,13 +546,13 @@ html[data-theme="crimson"][data-mode="dark"] .mon,html[data-theme="titanium"][da
   </div>
   <div id="adminHero" class="login-hero admin-hero hide">
     <div class="logo-mark"><svg viewBox="0 0 48 48" fill="none"><path d="M6 24h10l3-10 3 16 3-6h13" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-    <h1 data-i18n="ownerTitle">Owner Console</h1>
+    <h1 data-i18n="ownerTitle">Management Console</h1>
     <p data-i18n="ownerSub">Admin access only. All rights reserved.</p>
   </div>
 
   <div class="seg" style="margin-top:26px;">
     <button id="tabEmp" class="on" onclick="setLoginTab('emp')" data-i18n="tabEmployee">Employee</button>
-    <button id="tabAdmin" onclick="setLoginTab('admin')" data-i18n="tabOwner">Owner</button>
+    <button id="tabAdmin" onclick="setLoginTab('admin')" data-i18n="tabOwner">Management</button>
   </div>
 
   <div id="empLogin">
@@ -895,7 +900,7 @@ html[data-theme="crimson"][data-mode="dark"] .mon,html[data-theme="titanium"][da
 
 <!-- ============ MODAL / OVERLAYS ============ -->
 <div id="modal" class="modal">
-  <div class="mbg" onclick="closeModal()"></div>
+  <div class="mbg" onclick="if(!$('modal').classList.contains('persist'))closeModal();"></div>
   <div class="mc" id="modalContent"></div>
 </div>
 
@@ -1448,8 +1453,8 @@ const LANGS=[{id:"en",label:"English"},{id:"hi",label:"\u0939\u093F\u0902\u0926\
 const LANG={
   en:{
     loginTitle:"PropBillion Pulse", loginSub:"Sign in to punch in. Your account is private to you.",
-    ownerTitle:"Owner Console", ownerSub:"Admin access only. All rights reserved.",
-    tabEmployee:"Employee", tabOwner:"Owner", selectName:"Select your name",
+    ownerTitle:"Management Console", ownerSub:"Admin access only. All rights reserved.",
+    tabEmployee:"Employee", tabOwner:"Management", selectName:"Select your name",
     yourPassword:"Your password", signIn:"Sign in", forgotPass:"Forgot password?",
     adminPassword:"Admin password", openConsole:"Open console", forgotAdminPass:"Forgot admin password?",
     setPassTitle:"Set your password", setPassSub:"Create a private password for your account.",
@@ -1486,18 +1491,18 @@ const LANG={
     monthlySalary:"Monthly salary", fullDaysLbl:"Full days", halfDaysLbl:"Half days", paidWeekOffsLbl:"Paid week-offs",
     deductedDaysLbl:"Deducted days", timeBalanceLbl:"Time balance (Personal Time / work-hours)", earnedSoFarLbl:"Earned so far",
     tapDayWhy:"Tap any day below to see exactly why pay was added or cut.", recentDaysTpl:"Recent days - {m}",
-    noRecordsYet:"No records yet.", requestMySlipBtn:"Request my salary slip (owner approval)",
+    noRecordsYet:"No records yet.", requestMySlipBtn:"Request my salary slip (management approval)",
     nextRewardLbl:"Next reward", remainingLbl:"Remaining", unlockingSoonLbl:"Unlocking soon", keepGoingLbl:"Keep going",
     rewardTimelineH:"Reward timeline", monthsUnit:"months", unlockedLbl:"unlocked",
     howItWorksH:"How it works", howItWorksBody:"Keep a clean attendance streak - punch every working day, declare week-offs in time. A surprise leave or unpaid absence breaks the streak and the counter restarts. The longer you stay consistent, the bigger the vacation you unlock, up to a fully sponsored international trip at 18 months.",
     intlVacH:"What the 18-month international vacation includes", intlVacBody:"Round-trip flights, visa charges, travel insurance, premium hotel stay and airport-hotel transfers, both ways - fully sponsored by the company.",
-    eligClaimH:"Eligibility & claiming", eligClaimBody:"Rewards are confirmed and scheduled by management once a milestone is reached. Dates are mutually planned so work is not disrupted. Reach out to the owner to claim an unlocked reward.",
+    eligClaimH:"Eligibility & claiming", eligClaimBody:"Rewards are confirmed and scheduled by management once a milestone is reached. Dates are mutually planned so work is not disrupted. Reach out to management to claim an unlocked reward.",
     thisMonthApprovedLbl:"This month approved", doneLbl:"Done", pendingLbl:"Pending",
     submitGroomingBtn:"Submit grooming (before + after)", policyH:"Policy",
     groomPolicyBody:"Male employees can claim \u20B9100 per approved haircut, up to \u20B9200 a month (one per cycle). Grooming must be done on the 14th-16th, or from the 29th until the 1st.",
     groomRule1:"Proper haircut, neat hairstyle, trimmed beard, professional look.",
     groomRule2:"Upload a clear BEFORE and AFTER selfie - both are mandatory.",
-    groomRule3:"Once the owner approves, \u20B9100 is added automatically to that month's salary.",
+    groomRule3:"Once management approves, \u20B9100 is added automatically to that month's salary.",
     groomRule4:"A weekly off is not required - you can groom after office hours within the approved dates.",
     cycle1Open:"Cycle 1 open (14-16)", cycle2Open:"Cycle 2 open (29th - 1st)", cycle1OpensSoon:"Cycle 1 opens on the 14th", cycle2OpensSoon:"Cycle 2 opens on the 29th", windowClosed:"Window closed",
     streakLbl2:"Streak", intlVacLbl:"International Premium Vacation", gettingCloserLbl:"Getting closer",
@@ -1512,8 +1517,8 @@ const LANG={
   },
   hi:{
     loginTitle:"PropBillion Pulse", loginSub:"Punch karne ke liye sign in karein. Aapka account private hai.",
-    ownerTitle:"Owner Console", ownerSub:"Sirf admin access. Sabhi adhikar surakshit.",
-    tabEmployee:"Employee", tabOwner:"Owner", selectName:"Apna naam chunein",
+    ownerTitle:"Management Console", ownerSub:"Sirf admin access. Sabhi adhikar surakshit.",
+    tabEmployee:"Employee", tabOwner:"Management", selectName:"Apna naam chunein",
     yourPassword:"Aapka password", signIn:"Sign in karein", forgotPass:"Password bhool gaye?",
     adminPassword:"Admin password", openConsole:"Console kholein", forgotAdminPass:"Admin password bhool gaye?",
     setPassTitle:"Apna password set karein", setPassSub:"Apne account ke liye ek private password banayein.",
@@ -1550,18 +1555,18 @@ const LANG={
     monthlySalary:"Mahine ki salary", fullDaysLbl:"Full din", halfDaysLbl:"Half din", paidWeekOffsLbl:"Paid week-offs",
     deductedDaysLbl:"Kaate gaye din", timeBalanceLbl:"Time balance (Personal Time / work-hours)", earnedSoFarLbl:"Ab tak kamaya",
     tapDayWhy:"Neeche kisi bhi din par tap karein, exactly dekhne ke liye ki pay kyun add ya cut hui.", recentDaysTpl:"Recent din - {m}",
-    noRecordsYet:"Abhi tak koi record nahi.", requestMySlipBtn:"Meri salary slip mangwayein (owner approval)",
+    noRecordsYet:"Abhi tak koi record nahi.", requestMySlipBtn:"Meri salary slip mangwayein (management approval)",
     nextRewardLbl:"Agla reward", remainingLbl:"Baaki", unlockingSoonLbl:"Jald unlock hoga", keepGoingLbl:"Aage badhte rahein",
     rewardTimelineH:"Reward timeline", monthsUnit:"mahine", unlockedLbl:"unlock ho gaya",
     howItWorksH:"Ye kaise kaam karta hai", howItWorksBody:"Clean attendance streak rakhein - har working din punch karein, week-offs time par declare karein. Surprise leave ya unpaid absence streak todti hai aur counter phir se shuru hota hai. Jitna consistent rahenge, utna bada vacation unlock hoga, 18 mahine par fully sponsored international trip tak.",
     intlVacH:"18-mahine ke international vacation mein kya milta hai", intlVacBody:"Round-trip flights, visa charges, travel insurance, premium hotel stay aur airport-hotel transfers, dono taraf - poori tarah company sponsored.",
-    eligClaimH:"Eligibility aur claim karna", eligClaimBody:"Milestone reach hote hi management reward confirm aur schedule karti hai. Dates mutually plan hote hain taaki kaam disturb na ho. Unlocked reward claim karne ke liye owner se milein.",
+    eligClaimH:"Eligibility aur claim karna", eligClaimBody:"Milestone reach hote hi management reward confirm aur schedule karti hai. Dates mutually plan hote hain taaki kaam disturb na ho. Unlocked reward claim karne ke liye management se milein.",
     thisMonthApprovedLbl:"Is mahine approved", doneLbl:"Ho gaya", pendingLbl:"Baaki",
     submitGroomingBtn:"Grooming submit karein (before + after)", policyH:"Policy",
     groomPolicyBody:"Male employees har approved haircut par \u20B9100 claim kar sakte hain, mahine mein max \u20B9200 (ek cycle mein ek). Grooming 14-16 tareekh ya 29 se 1 tareekh ke beech honi chahiye.",
     groomRule1:"Sahi haircut, neat hairstyle, trimmed beard, professional look.",
     groomRule2:"Ek clear BEFORE aur AFTER selfie upload karein - dono mandatory hain.",
-    groomRule3:"Owner approve karte hi, \u20B9100 automatically us mahine ki salary mein add ho jaata hai.",
+    groomRule3:"Management approve karte hi, \u20B9100 automatically us mahine ki salary mein add ho jaata hai.",
     groomRule4:"Weekly off zaroori nahi hai - aap approved dates ke andar office hours ke baad bhi groom kar sakte hain.",
     cycle1Open:"Cycle 1 open hai (14-16)", cycle2Open:"Cycle 2 open hai (29 se 1 tareekh)", cycle1OpensSoon:"Cycle 1, 14 tareekh ko khulega", cycle2OpensSoon:"Cycle 2, 29 tareekh ko khulega", windowClosed:"Window band hai",
     streakLbl2:"Streak", intlVacLbl:"International Premium Vacation", gettingCloserLbl:"Paas aa rahe hain",
@@ -1576,8 +1581,8 @@ const LANG={
   },
   mr:{
     loginTitle:"PropBillion Pulse", loginSub:"Punch karnyasathi sign in kara. Tumcha account khaji aahe.",
-    ownerTitle:"Owner Console", ownerSub:"Fakt admin access. Sarva hakk surakshit.",
-    tabEmployee:"Employee", tabOwner:"Owner", selectName:"Tumche naav nivda",
+    ownerTitle:"Management Console", ownerSub:"Fakt admin access. Sarva hakk surakshit.",
+    tabEmployee:"Employee", tabOwner:"Management", selectName:"Tumche naav nivda",
     yourPassword:"Tumcha password", signIn:"Sign in kara", forgotPass:"Password visarlat?",
     adminPassword:"Admin password", openConsole:"Console ughda", forgotAdminPass:"Admin password visarlat?",
     setPassTitle:"Tumcha password set kara", setPassSub:"Tumchya account sathi khaji password tayar kara.",
@@ -1614,18 +1619,18 @@ const LANG={
     monthlySalary:"Mahinyachi salary", fullDaysLbl:"Full divas", halfDaysLbl:"Half divas", paidWeekOffsLbl:"Paid week-offs",
     deductedDaysLbl:"Katlele divas", timeBalanceLbl:"Time balance (Personal Time / work-hours)", earnedSoFarLbl:"Ataparyant kamavlele",
     tapDayWhy:"Khali konatyahi divsavar tap kara, pay ka add kiva cut zali te baghnyasathi.", recentDaysTpl:"Recent divas - {m}",
-    noRecordsYet:"Ajun kunatihi record nahi.", requestMySlipBtn:"Majhi salary slip magva (owner approval)",
+    noRecordsYet:"Ajun kunatihi record nahi.", requestMySlipBtn:"Majhi salary slip magva (management approval)",
     nextRewardLbl:"Pudhcha reward", remainingLbl:"Baaki", unlockingSoonLbl:"Lavkarach unlock hoil", keepGoingLbl:"Pudhe chalat raha",
     rewardTimelineH:"Reward timeline", monthsUnit:"mahine", unlockedLbl:"unlock zala",
     howItWorksH:"He kase kaam karte", howItWorksBody:"Clean attendance streak theva - pratyek working divas punch kara, week-offs velet declare kara. Surprise leave kiva unpaid absence streak todte ani counter punha suru hoto. Jitke consistent rahal titka motha vacation unlock hoil, 18 mahinyat fully sponsored international trip paryant.",
     intlVacH:"18-mahinyachya international vacation madhe kay milte", intlVacBody:"Round-trip flights, visa charges, travel insurance, premium hotel stay ani airport-hotel transfers, donhi baju - purnapane company sponsored.",
-    eligClaimH:"Eligibility ani claim karne", eligClaimBody:"Milestone gathlyavar management reward confirm ani schedule karte. Dates mutually plan kele jatat jenekarun kaam disturb honar nahi. Unlocked reward claim karnyasathi owner la bhetta.",
+    eligClaimH:"Eligibility ani claim karne", eligClaimBody:"Milestone gathlyavar management reward confirm ani schedule karte. Dates mutually plan kele jatat jenekarun kaam disturb honar nahi. Unlocked reward claim karnyasathi management la bhetta.",
     thisMonthApprovedLbl:"Ya mahinyat approved", doneLbl:"Zale", pendingLbl:"Baaki",
     submitGroomingBtn:"Grooming submit kara (before + after)", policyH:"Policy",
     groomPolicyBody:"Male employees pratyek approved haircut sathi \u20B9100 claim karu shaktat, mahinyat max \u20B9200 (ek cycle madhe ek). Grooming 14-16 tareekh kiva 29 te 1 tareekh chya darmyan vhayla have.",
     groomRule1:"Barobar haircut, neat hairstyle, trim keleli dadhi, professional look.",
     groomRule2:"Ek clear BEFORE ani AFTER selfie upload kara - donhi mandatory aahet.",
-    groomRule3:"Owner approve kartach, \u20B9100 aapoaap tya mahinyachya salary madhe add hote.",
+    groomRule3:"Management approve kartach, \u20B9100 aapoaap tya mahinyachya salary madhe add hote.",
     groomRule4:"Weekly off garajeche nahi - tumhi approved dates chya aat office hours nantar pan groom karu shakta.",
     cycle1Open:"Cycle 1 open aahe (14-16)", cycle2Open:"Cycle 2 open aahe (29 te 1 tareekh)", cycle1OpensSoon:"Cycle 1, 14 tareekhla suru hoil", cycle2OpensSoon:"Cycle 2, 29 tareekhla suru hoil", windowClosed:"Window band aahe",
     streakLbl2:"Streak", intlVacLbl:"International Premium Vacation", gettingCloserLbl:"Javal yet aahe",
@@ -1917,7 +1922,7 @@ async function sendResetRequest(){
 function adminForgot(){
   openModal(`<div class="grab"></div><h3>Admin password recovery</h3>
     <p class="msub">For security, the admin password changes only from the app code (CONFIG.ADMIN_PASS_HASH) so no one else can reset it. OTP recovery to ${CONFIG.ADMIN_PHONE} will be enabled once an SMS service is connected.</p>
-    <p class="msub">The current owner password is held by you. To change it, update CONFIG.ADMIN_PASS_HASH in the code.</p>
+    <p class="msub">The current management password is held by you. To change it, update CONFIG.ADMIN_PASS_HASH in the code.</p>
     <button class="bigbtn" onclick="closeModal()">Got it</button>`);
 }
 function logout(){
@@ -1961,7 +1966,7 @@ async function enterEmpApp(){
 async function enterAdminApp(){
   hideEl("loginScreen");hideEl("empApp");show("adminApp");
   $("adminApp").classList.add("fadein");
-  $("drawerName").textContent="Owner Console";$("drawerRole").textContent="Full admin access";
+  $("drawerName").textContent="Management Console";$("drawerRole").textContent="Full admin access";
   $("drawer").classList.add("admin-dh");
   hideEl("drawerEmpItems");show("ditemHelp");
   adminTab("today");refreshApprDot();
@@ -2410,7 +2415,7 @@ async function openPTO(){
       ${Object.entries(PTO_REASONS).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}
     </select>
     <div id="ptoOtherWrap" style="display:none;">
-      <label class="flabel">Please specify (this will also be sent to the owner for approval)</label>
+      <label class="flabel">Please specify (this will also be sent to the management for approval)</label>
       <textarea id="ptoOtherReason" class="field" rows="2" placeholder="Specify your reason..."></textarea>
     </div>
     <label class="flabel">How much time do you need? (minutes)</label>
@@ -2450,7 +2455,9 @@ async function endPTO(){
   active.end=Date.now();active.endGeo=geo||null;
   await putRecord(today);await renderEmp();logUsage("pto_end");
   const mins=Math.max(0,Math.round((active.end-active.start)/60000));
-  toast("Personal Time ended - "+mins+" min. This adds to your required work-hours today - make it up if you can, otherwise it's reconciled at month end.");
+  openModalPersistent(`<h3>Personal Time ended</h3>
+    <p class="msub">Duration: <b>${mins} min</b>. This is your own personal time, not company office-time - it adds to your required work-hours for today. Make it up today if you can, otherwise it's reconciled at month end like any other shortfall.</p>
+    <button class="bigbtn" onclick="closeModal()">Got it</button>`);
 }
 
 /* ============================================================
@@ -2493,15 +2500,20 @@ const KIND_LABEL={
 function openWhistleblower(){
   closeDrawer();
   openModal(`<div class="grab"></div><h3>&#128226; PropBillion Whistleblower</h3>
-    <p class="msub">Naam le sakte hain, kisi ke baare mein bhi. Ye submission aapke login se kabhi link nahi hota - na Owner, na koi aur identify kar sakta hai. Sach likhiye; gaali-galauch ya bina wajah kisi ko badnaam karna genuine report nahi mana jayega.</p>
+    <div class="proofpick" onclick="openWbPolicy()" style="margin-bottom:14px;"><span>&#128274; Privacy policy - tap to read the full whistleblower policy</span></div>
+    <p class="msub">Naam le sakte hain, kisi ke baare mein bhi. Ye submission aapke login se kabhi link nahi hota - na Management, na koi aur identify kar sakta hai. Sach likhiye; gaali-galauch ya bina wajah kisi ko badnaam karna genuine report nahi mana jayega.</p>
     <label class="flabel">Kya koi business-harm wali baat hai? (client/lead leak, competitor contact, moonlighting, sabotage) - naam le sakte hain</label>
     <textarea id="wbQ1" class="field" rows="3" placeholder="Detail me likhiye..."></textarea>
     <label class="flabel">Koi financial ya resource misuse jo aapne dekha/suna ho?</label>
     <textarea id="wbQ2" class="field" rows="3" placeholder="Detail me likhiye..."></textarea>
-    <label class="flabel">Kuch aur jo Owner ko pata hona chahiye?</label>
+    <label class="flabel">Kuch aur jo Management ko pata hona chahiye?</label>
     <textarea id="wbQ3" class="field" rows="3" placeholder="Detail me likhiye..."></textarea>
     <button class="bigbtn gold" onclick="submitWhistleblowerPulse()">Submit anonymously</button>
     <p class="msub" style="margin-top:10px;">Poora, detailed Whistleblower form chahiye to PropBillion Voice website bhi use kar sakte hain - yahi database share hota hai.</p>`);
+}
+function openWbPolicy(){
+  openModal(`<div class="grab"></div><h3>Whistleblower policy</h3>${ST("wbPolicy")}
+    <button class="bigbtn ghost" style="margin-top:10px;" onclick="openWhistleblower()">Back to report</button>`);
 }
 async function submitWhistleblowerPulse(){
   const q1=($("wbQ1")||{}).value?.trim()||"",q2=($("wbQ2")||{}).value?.trim()||"",q3=($("wbQ3")||{}).value?.trim()||"";
@@ -2523,11 +2535,11 @@ async function submitWhistleblowerPulse(){
 function openSiteRequest(){
   closeSheet();
   openModal(`<div class="grab"></div><h3>Request new punch-in location</h3>
-    <p class="msub">Stand at the new site right now, then capture your live location here. Owner will confirm it against your live location before approving - once approved, you can punch in/out at this site.</p>
+    <p class="msub">Stand at the new site right now, then capture your live location here. Management will confirm it against your live location before approving - once approved, you can punch in/out at this site.</p>
     <input id="srName" class="field" type="text" placeholder="Site name (e.g. Lodha new site, Kolshet)">
     <div class="proofpick" id="srLocBtn" onclick="captureSiteLoc()"><span>Capture my current location - required</span></div>
     <div id="srLocPrev" class="sub" style="font-size:12px;padding:2px 4px 8px;"></div>
-    <textarea id="srNote" class="field" rows="2" placeholder="Note for owner (optional)"></textarea>
+    <textarea id="srNote" class="field" rows="2" placeholder="Note for management (optional)"></textarea>
     <button class="bigbtn" onclick="submitSiteRequest()">Send for approval</button>`);
 }
 let srCoords=null;
@@ -2550,7 +2562,7 @@ async function submitSiteRequest(){
     msg:name+(note?" - "+note:""),
     status:"pending",createdAt:Date.now()};
   await putRequest(req);srCoords=null;
-  closeModal();toast("Sent for approval - owner will confirm your location");
+  closeModal();toast("Sent for approval - management will confirm your location");
 }
 function openRequest(){
   closeDrawer();pendingProof=null;
@@ -2718,7 +2730,7 @@ async function submitBooking(){
     status:"approved",decidedAt:Date.now(),decidedBy:"auto-submit",permanent:true,createdAt:Date.now()
   };
   await putRequest(req);bkFelic=null;bkCost=null;
-  closeModal();toast("Submitted - saved to the customer database. Owner can see it anytime.");
+  closeModal();toast("Submitted - saved to the customer database. Management can see it anytime.");
 }
 async function renderMyBookingsSheet(){
   const reqs=(await myRequests(me.id)).filter(r=>r.kind==="booking");
@@ -2754,7 +2766,7 @@ let dinnerBill=null;
 function openDinner(bookingId){
   closeSheet();dinnerBill=null;
   openModal(`<div class="grab"></div><h3>Family dinner reward</h3>
-    <p class="msub">After a booking, the company reimburses \u20B9500-\u20B91000 for a family dinner. Upload a proper food bill with a clear date - the owner approves the exact amount.</p>
+    <p class="msub">After a booking, the company reimburses \u20B9500-\u20B91000 for a family dinner. Upload a proper food bill with a clear date - management approves the exact amount.</p>
     <div class="proofpick" id="dinBillBtn" onclick="pickDinnerBill()"><span>Attach food bill - required</span></div>
     <img id="dinBillPrev" class="proofprev" alt="">
     <textarea id="dinNote" class="field" rows="2" placeholder="Restaurant / date / note (optional)"></textarea>
@@ -2889,7 +2901,7 @@ async function adminEditDay(empId){
   const r=await getRecord(empId)||{empId,date:todayKey()};
   const emps=await getEmployees();const e=emps.find(x=>x.id===empId);
   openModal(`<div class="grab"></div><h3>Edit - ${escapeHtml(e?e.name:empId)}</h3>
-    <p class="msub">Owner override. Whatever you set is final.</p>
+    <p class="msub">Management override. Whatever you set is final.</p>
     <label class="flabel">Date</label><input id="edDate" class="field" type="date" value="${r.date||todayKey()}">
     <label class="flabel">Status</label>
     <select id="edStatus" class="field">
@@ -3154,8 +3166,13 @@ async function openActivity(){
    ============================================================ */
 function openDrawer(){$("drawer").classList.add("show");$("scrim").classList.add("show");renderThemeChooser();}
 function closeDrawer(){$("drawer").classList.remove("show");$("scrim").classList.remove("show");}
-function openModal(html){$("modalContent").innerHTML=html;$("modal").classList.add("show");}
-function closeModal(){$("modal").classList.remove("show");}
+function openModal(html){$("modal").classList.remove("persist");$("modalContent").innerHTML=html;$("modal").classList.add("show");}
+function closeModal(){$("modal").classList.remove("show");$("modal").classList.remove("persist");}
+function openModalPersistent(html){
+  $("modal").classList.add("persist");
+  $("modalContent").innerHTML=`<button class="modalx" onclick="closeModal()" aria-label="Close">&#10005;</button>${html}`;
+  $("modal").classList.add("show");
+}
 function openSheetRaw(title,html){$("sheetTitle").textContent=title;$("sheetBody").innerHTML=html;$("sheet").classList.add("show");}
 function closeSheet(){$("sheet").classList.remove("show");}
 async function openSheet(key){
@@ -3649,17 +3666,82 @@ async function doResetOne(kind){
    SHEETS (drawer content)
    ============================================================ */
 const SHEET_HTML={
+  wbPolicy:{en:`<div class="prose">
+<p style="text-align:center;font-weight:700;color:var(--gold);">100% Anonymous &middot; Confidential &middot; Protected</p>
+<p>Effective for all PropBillion team members. Please read before submitting a report.</p>
+<h3>1. Purpose</h3>
+<p>PropBillion Whistleblower system employees ko ek safe aur completely anonymous channel deta hai jahan wo company ke andar kisi bhi genuine concern, misconduct ya unethical behaviour ke baare mein directly management tak baat pahucha sakte hain.</p>
+<p>Ye platform specially un situations ke liye hai jahan aap management ke saamne directly bol nahi paate, lekin aapko lagta hai ki baat unhe pata honi chahiye.</p>
+<h3>2. 100% Anonymity Guarantee</h3>
+<p>PropBillion Whistleblower <b>100% anonymous by design</b> hai.</p>
+<ul>
+<li>Naam collect nahi hota</li>
+<li>Phone number collect nahi hota</li>
+<li>Employee ID collect nahi hoti</li>
+<li>Identity collect nahi hoti</li>
+<li>Reporter ki identity track nahi hoti</li>
+<li>Submission ko kisi specific employee se link nahi kiya ja sakta</li>
+<li>Management bhi identify nahi kar sakti ki report kisne submit ki</li>
+</ul>
+<p>Aap bina identity reveal kiye freely aur honestly report kar sakte hain.</p>
+<h3>3. Kya Report Kar Sakte Hain</h3>
+<p>Aap kisi bhi genuine workplace concern ko report kar sakte hain, including:</p>
+<ul>
+<li>Team Leader, Trainer, Manager ya employee ka misconduct</li>
+<li>Favouritism, partiality ya unfair treatment</li>
+<li>Harassment, bullying, intimidation ya inappropriate behaviour</li>
+<li>Abuse of authority</li>
+<li>Internal gossip, groupism ya deliberate workplace negativity</li>
+<li>Fraud, theft ya company resources ka misuse</li>
+<li>Company data, leads, records ya information ka manipulation</li>
+<li>Confidential information ka misuse</li>
+<li>Company policies ya processes ka serious violation</li>
+<li>Customer ke saath unethical behaviour</li>
+<li>Conflict of interest</li>
+<li>Company ko financial, operational, cultural ya reputational damage pahuchane wali activity</li>
+<li>Koi bhi genuine concern jo aapko lagta hai management ko pata hona chahiye</li>
+</ul>
+<h3>4. Aap Naam Le Sakte Hain</h3>
+<p>Report ke andar aap kisi bhi concerned person ka naam clearly mention kar sakte hain. Naam lena allowed hai.</p>
+<p>Lekin gaali-galauch, threats, abusive language, personal attacks ya bina factual basis kisi ko deliberately badnaam karna allowed nahi hai.</p>
+<p><b>Facts report karein. Personal revenge nahi.</b></p>
+<h3>5. Good-Faith Reporting</h3>
+<p>Whistleblower system genuine aur honest concerns ke liye hai. Jo aapne dekha, suna, experience kiya ya genuinely believe karte hain, wahi report karein.</p>
+<p>Possible ho to incident, date, situation, involved person aur relevant facts clearly explain karein.</p>
+<p>Aapko allegation prove karna zaroori nahi hai. Good-faith mein diya gaya report baad mein prove na ho, tab bhi sirf isi wajah se usse false report nahi maana jayega.</p>
+<h3>6. Zero Retaliation</h3>
+<p>Good-faith whistleblower report ke against retaliation strictly prohibited hai. Kisi employee ko report karne ke reason se threaten, target, harass, demote, unfairly treat ya professionally disadvantage nahi kiya ja sakta.</p>
+<p>Anonymous system hone ki wajah se reporter ki identity management ke paas available hi nahi hoti.</p>
+<h3>7. Reports Ka Review</h3>
+<p>Management reports ko seriousness, facts, available evidence aur patterns ke basis par review karegi. Serious aur credible concern par ek single report bhi review ya investigation trigger kar sakti hai. Repeated independent reports kisi larger pattern ko identify karne mein help kar sakti hain.</p>
+<p>Kisi employee ko sirf report mein naam aane ke basis par guilty nahi maana jayega.</p>
+<h3>8. False Ya Malicious Reports</h3>
+<p>Whistleblower platform personal grudges, revenge ya knowingly false allegations ke liye nahi hai. Agar submission clearly abuse, fabricated information ya deliberately kisi ko badnaam karne ke purpose se ki gayi ho, management usse genuine whistleblower report nahi maan sakti.</p>
+<p>Lekin genuine concern prove na hona aur knowingly false report karna do alag cheezein hain.</p>
+<h3>9. Investigation Integrity</h3>
+<p>Kisi bhi person ko whistleblower matter se related evidence destroy, hide, manipulate ya fabricate nahi karna chahiye.</p>
+<p>Kisi employee ko report withdraw karne ke liye pressure dena, reporter ki identity discover karne ki koshish karna ya investigation influence karna serious misconduct maana ja sakta hai.</p>
+<h3>10. Final Principle</h3>
+<p><b>Ye jagah sach bolne ke liye hai, bhadaas nikalne ke liye nahi.</b></p>
+<p>Agar company ke andar kuch aisa ho raha hai jo employees, customers, culture, integrity, operations ya PropBillion ko genuinely damage kar sakta hai, report karein.</p>
+<p>Aap kisi ka bhi naam le sakte hain. Aap management, Team Leader, Trainer ya kisi bhi employee se related genuine concern raise kar sakte hain.</p>
+<p><b>Aapki identity collect nahi hoti. Aapki identity track nahi hoti. Aapki identity kisi submission se link nahi ho sakti. Management bhi identify nahi kar sakti ki report kisne ki.</b></p>
+<p style="text-align:center;margin-top:20px;font-weight:700;">Speak freely. Report facts. Stay anonymous.</p>
+<p style="text-align:center;color:var(--gold);font-weight:700;">PropBillion Whistleblower<br>100% Anonymous. 100% Protected.</p>
+</div>`},
   rules:{en:`<div class="prose">
+    <h3>Whistleblower policy</h3>
+    <p>PropBillion has a 100% anonymous whistleblower channel - report any genuine concern (misconduct, harassment, favouritism, fraud, or anything that could harm the company) with zero identity tracking. Names are never collected, and even management cannot trace a report back to you. For the complete policy, go to <b>Blow the Whistle</b> in this menu - the full policy is right there.</p>
     <h3>Punching in and out</h3>
     <p>Punch in and out only from an admin-approved work site, with a clear selfie. Your live location is shared with management while you are punched in.</p>
     <div class="rule"><div class="ic">&#9200;</div><div><b>On time</b> until the set benchmark. After that the day is marked late. Too many lates in a month becomes a half day.</div></div>
     <div class="rule"><div class="ic">&#9749;</div><div><b>Breaks</b> - up to one hour a day (15 + 15 + 30 min), allowed only between 11:00 and 17:00. Tap the break button to start the timer and tap again to stop. One hour is always counted whether taken or not; exceed it and you must punch out that much later, else the day becomes a half day.</div></div>
-    <div class="rule"><div class="ic">&#128338;</div><div><b>Personal Time Out</b> - use this for any unavoidable personal or religious requirement (namaz, a medical appointment, a family necessity, essential personal work). Same rule for every employee and every reason - your location is tracked during this time, and it does not deduct pay automatically. Make it up the same day if you can; any shortfall across the month is accounted against your required work-hours per day, shown in your salary preview.</div></div>
+    <div class="rule"><div class="ic">&#128338;</div><div><b>Personal Time Out</b> - use this for any unavoidable personal or religious requirement (medical, family necessity, religious observance, essential personal work). Choose a reason, enter how much time you need, and start - up to <b>2 times a week</b>. This is your own personal time, not company office-time; it does not change the company's working hours, but adds on top of your required work-hours for that day, which you'll need to complete. Your location is tracked during this time. Make it up the same day if you can; any shortfall across the month is reconciled at month end like any other shortfall.</div></div>
     <div class="rule"><div class="ic">&#127796;</div><div><b>Week-off</b> must be declared at least one day in advance in the app. Surprise or same-day leave is deducted and also cancels that week's week-off. No week-off on Friday, Saturday or Sunday.</div></div>
     <div class="rule"><div class="ic">&#127942;</div><div><b>Perfect month</b> - a full 100/100 score (with 20+ days) earns an instant bonus and a free off, with zero approvals.</div></div>
-    <div class="rule"><div class="ic">&#9986;&#65039;</div><div><b>Grooming reimbursement</b> - male employees get &#8377;100 per approved haircut (max &#8377;200/month) on the 14th-16th or from the 29th until the 1st, with before and after selfies.</div></div>
-    <div class="rule"><div class="ic">&#127869;&#65039;</div><div><b>Booking reward</b> - after every approved booking the company reimburses a &#8377;500-&#8377;1000 family dinner. Upload a proper dated food bill and the owner approves the exact amount, added to your salary.</div></div>
-    <div class="rule"><div class="ic">&#128184;</div><div><b>Incentives</b> - on an approved booking the owner records a tentative incentive. The exact amount is confirmed when the company raises the bill; you can track credited vs pending in My Bookings / Incentives.</div></div>
+    <div class="rule"><div class="ic">&#9986;&#65039;</div><div><b>Grooming reimbursement</b> - male employees get &#8377;100 per approved haircut (max &#8377;200/month) on the 14th-16th or from the 29th until the 1st. Submitted in two steps: take and submit your BEFORE selfie first (before the haircut), then separately take and submit your AFTER selfie once it's done - nothing is lost even if the app closes in between. The amount is added to your salary automatically once management approves both.</div></div>
+    <div class="rule"><div class="ic">&#127869;&#65039;</div><div><b>Booking reward</b> - after every approved booking the company reimburses a &#8377;500-&#8377;1000 family dinner. Upload a proper dated food bill and management approves the exact amount, added to your salary.</div></div>
+    <div class="rule"><div class="ic">&#128184;</div><div><b>Incentives</b> - on an approved booking management records a tentative incentive. The exact amount is confirmed when the company raises the bill; you can track credited vs pending in My Bookings / Incentives.</div></div>
     <div class="rule"><div class="ic">&#9992;&#65039;</div><div><b>Vacation rewards</b> - a clean attendance streak unlocks sponsored vacations, up to a fully sponsored international trip at 18 months.</div></div>
     <h3>Approvals</h3>
     <p>Made a genuine mistake? Raise a request from the menu within the approval window, with photo proof. No proof, no request. The admin's decision and note appear in My request status.</p>
@@ -3671,16 +3753,18 @@ const SHEET_HTML={
     <p>Screenshots and copy-paste are discouraged inside the app and copy is blocked. Company data is confidential; misuse is treated as a serious breach.</p>
   </div>`,
     hi:`<div class="prose">
+    <h3>Whistleblower policy</h3>
+    <p>PropBillion ke paas ek 100% anonymous whistleblower channel hai - koi bhi genuine concern (misconduct, harassment, favouritism, fraud, ya company ko nuksaan pahuchane wali koi bhi baat) report karein, bina kisi identity tracking ke. Naam kabhi collect nahi hota, aur management bhi report ko wapas aap tak trace nahi kar sakti. Poori policy padhne ke liye is menu mein <b>Blow the Whistle</b> mein jaayein - wahan poori policy di gayi hai.</p>
     <h3>Punch in aur out karna</h3>
     <p>Sirf admin-approved work site se hi punch in aur out karein, saath mein clear selfie ke. Jab tak aap punched in hain, aapki live location management ke saath share hoti hai.</p>
     <div class="rule"><div class="ic">&#9200;</div><div><b>On time</b> - set benchmark tak on time maana jaata hai. Uske baad din late mark hota hai. Ek mahine mein zyada lates hone par din half day ban jaata hai.</div></div>
     <div class="rule"><div class="ic">&#9749;</div><div><b>Break</b> - ek din mein max ek ghanta (15+15+30 min), sirf 11:00 se 17:00 ke beech allowed. Break button tap karke timer shuru karein, dobara tap karke band karein. Ek ghanta hamesha count hota hai, liya ho ya nahi; zyada liya to utni der se punch out karna hoga, warna din half day ban jaayega.</div></div>
-    <div class="rule"><div class="ic">&#128338;</div><div><b>Personal Time Out</b> - kisi bhi zaroori personal ya religious kaam ke liye use karein (namaz, doctor appointment, family zarurat, zaroori kaam). Har employee aur har wajah ke liye same rule hai - is dauran location track hoti hai, aur ye automatically salary nahi katta. Usi din pura karne ki koshish karein; mahine bhar ki kami aapke required work-hours ke against salary preview mein dikhti hai.</div></div>
+    <div class="rule"><div class="ic">&#128338;</div><div><b>Personal Time Out</b> - kisi bhi zaroori personal ya religious kaam ke liye use karein (medical, family zarurat, religious observance, zaroori kaam). Reason chunein, kitna time chahiye wo daalein, aur shuru karein - ek hafte mein <b>max 2 baar</b>. Ye aapka khud ka personal time hai, company ka office-time nahi; isse company ke working hours nahi badalte, lekin ye us din ke required work-hours ke upar add ho jaata hai, jo aapko poora karna hota hai. Is dauran location track hoti hai. Usi din pura karne ki koshish karein; mahine bhar ki kami month-end par reconcile hoti hai.</div></div>
     <div class="rule"><div class="ic">&#127796;</div><div><b>Week-off</b> - kam se kam ek din pehle app mein declare karna zaroori hai. Surprise ya same-day leave katti jaati hai aur us hafte ka week-off bhi cancel ho jaata hai. Friday, Saturday ya Sunday ko week-off nahi le sakte.</div></div>
     <div class="rule"><div class="ic">&#127942;</div><div><b>Perfect month</b> - poore 100/100 score (20+ din ke saath) par turant bonus aur ek free off milta hai, koi approval nahi chahiye.</div></div>
-    <div class="rule"><div class="ic">&#9986;&#65039;</div><div><b>Grooming reimbursement</b> - male employees ko har approved haircut par &#8377;100 milte hain (max &#8377;200/mahina) 14-16 tareekh ya 29 se 1 tareekh tak, before-after selfies ke saath.</div></div>
-    <div class="rule"><div class="ic">&#127869;&#65039;</div><div><b>Booking reward</b> - har approved booking ke baad company &#8377;500-&#8377;1000 tak family dinner reimburse karti hai. Sahi dated food bill upload karein, owner exact amount approve karega, jo salary mein add hoga.</div></div>
-    <div class="rule"><div class="ic">&#128184;</div><div><b>Incentives</b> - approved booking par owner ek tentative incentive record karta hai. Exact amount tab confirm hota hai jab company bill raise karti hai; My Bookings / Incentives mein credited vs pending track kar sakte hain.</div></div>
+    <div class="rule"><div class="ic">&#9986;&#65039;</div><div><b>Grooming reimbursement</b> - male employees ko har approved haircut par &#8377;100 milte hain (max &#8377;200/mahina) 14-16 tareekh ya 29 se 1 tareekh tak. Do steps mein submit hota hai: pehle BEFORE selfie le kar submit karein (haircut se pehle), phir haircut ho jaane ke baad alag se AFTER selfie le kar submit karein - beech mein app band ho jaaye to bhi kuch lost nahi hota. Dono management se approve hote hi amount automatically salary mein add ho jaata hai.</div></div>
+    <div class="rule"><div class="ic">&#127869;&#65039;</div><div><b>Booking reward</b> - har approved booking ke baad company &#8377;500-&#8377;1000 tak family dinner reimburse karti hai. Sahi dated food bill upload karein, management exact amount approve karegi, jo salary mein add hoga.</div></div>
+    <div class="rule"><div class="ic">&#128184;</div><div><b>Incentives</b> - approved booking par management ek tentative incentive record karti hai. Exact amount tab confirm hota hai jab company bill raise karti hai; My Bookings / Incentives mein credited vs pending track kar sakte hain.</div></div>
     <div class="rule"><div class="ic">&#9992;&#65039;</div><div><b>Vacation rewards</b> - clean attendance streak sponsored vacations unlock karti hai, 18 mahine par fully sponsored international trip tak.</div></div>
     <h3>Approvals</h3>
     <p>Genuine galti ho gayi? Menu se approval window ke andar photo proof ke saath request raise karein. Bina proof ke request nahi banegi. Admin ka decision aur note My request status mein dikhega.</p>
@@ -3692,16 +3776,18 @@ const SHEET_HTML={
     <p>App ke andar screenshots aur copy-paste allowed nahi hai aur copy block hai. Company data confidential hai; misuse ko serious breach maana jaata hai.</p>
   </div>`,
     mr:`<div class="prose">
+    <h3>Whistleblower policy</h3>
+    <p>PropBillion kade ek 100% anonymous whistleblower channel aahe - konatahi genuine concern (misconduct, harassment, favouritism, fraud, kiva company la nuksaan pohachavnari kunatihi goshta) report kara, konatyahi identity tracking shivay. Naav kadhihi collect hot nahi, ani management suddha report tumchyaparyant trace karu shakat nahi. Purna policy vachnyasathi ya menu madhil <b>Blow the Whistle</b> madhe jaa - tithe purna policy dili aahe.</p>
     <h3>Punch in ani out</h3>
     <p>Phakt admin-approved work site varun punch in ani out kara, sobat clear selfie. Jitka vel tumhi punched in aahat titka vel tumchi live location management la share hote.</p>
     <div class="rule"><div class="ic">&#9200;</div><div><b>On time</b> - set benchmark paryant vel on time samjala jato. Tyanantar divas late mark hoto. Mahinyat jasta lates zhalyavar divas half day banto.</div></div>
     <div class="rule"><div class="ic">&#9749;</div><div><b>Break</b> - divasatun jastit jast ek taas (15+15+30 min), phakt 11:00 te 17:00 chya dhrmyan. Break button tap karun timer suru kara, punha tap karun band kara. Ek taas nehami count hoto, ghetla asel kiva nasel; jasta ghetlyas titkya ushira punch out karava lagel, nahitar divas half day banel.</div></div>
-    <div class="rule"><div class="ic">&#128338;</div><div><b>Personal Time Out</b> - konatyahi avashyak personal kiva religious karanasathi vapra (namaz, doctor appointment, family garaj, mahatvache kaam). Pratyek employee ani pratyek karanasathi hach niyam aahe - ya vel location track hote, ani salary automatic kapli jat nahi. Tyach divshi bharun kadhnyachi koshish kara. Mahinyacha tota tumchya roj chya required work-hours virudhh salary preview madhe disto.</div></div>
+    <div class="rule"><div class="ic">&#128338;</div><div><b>Personal Time Out</b> - konatyahi avashyak personal kiva religious karanasathi vapra (medical, family garaj, religious observance, mahatvache kaam). Reason nivda, kiti vel have te taka, ani suru kara - ek aathwadyat <b>max 2 velela</b>. He tumche svatache personal time aahe, company cha office-time nahi; yamule company chya working hours badalat nahi, pan te tya divsachya required work-hours varti add hote, je tumhala pura karava lagte. Ya velat location track hote. Tyach divshi bharun kadhnyachi koshish kara; mahinyacha tota month-end la reconcile hoto.</div></div>
     <div class="rule"><div class="ic">&#127796;</div><div><b>Week-off</b> - kimaan ek divas adhi app madhe declare karne garajeche aahe. Surprise kiva same-day leave katli jate ani tya aathwadyacha week-off pan cancel hoto. Friday, Saturday kiva Sunday la week-off gheta yet nahi.</div></div>
     <div class="rule"><div class="ic">&#127942;</div><div><b>Perfect month</b> - purna 100/100 score (20+ divas sobat) var tatkal bonus ani ek free off milto, kunatihi approval lagat nahi.</div></div>
-    <div class="rule"><div class="ic">&#9986;&#65039;</div><div><b>Grooming reimbursement</b> - male employees na pratyek approved haircut sathi &#8377;100 miltat (max &#8377;200/mahina) 14-16 tareekh kiva 29 te 1 tareekh, before-after selfies sobat.</div></div>
-    <div class="rule"><div class="ic">&#127869;&#65039;</div><div><b>Booking reward</b> - pratyek approved booking nantar company &#8377;500-&#8377;1000 paryant family dinner reimburse karte. Sahi dated food bill upload kara, owner exact amount approve karel, jo salary madhe add hoil.</div></div>
-    <div class="rule"><div class="ic">&#128184;</div><div><b>Incentives</b> - approved booking var owner ek tentative incentive record karto. Exact amount company bill raise kartana confirm hote; My Bookings / Incentives madhe credited vs pending track karta yete.</div></div>
+    <div class="rule"><div class="ic">&#9986;&#65039;</div><div><b>Grooming reimbursement</b> - male employees na pratyek approved haircut sathi &#8377;100 miltat (max &#8377;200/mahina) 14-16 tareekh kiva 29 te 1 tareekh. Don steps madhe submit hote: pahile BEFORE selfie ghyun submit kara (haircut adhi), nantar haircut zhalyavar vegle AFTER selfie ghyun submit kara - madhech app band zali tari kahi lost hot nahi. Donhi management kadun approve zhalyavar amount aapoaap salary madhe add hote.</div></div>
+    <div class="rule"><div class="ic">&#127869;&#65039;</div><div><b>Booking reward</b> - pratyek approved booking nantar company &#8377;500-&#8377;1000 paryant family dinner reimburse karte. Sahi dated food bill upload kara, management exact amount approve karel, jo salary madhe add hoil.</div></div>
+    <div class="rule"><div class="ic">&#128184;</div><div><b>Incentives</b> - approved booking var management ek tentative incentive record karte. Exact amount company bill raise kartana confirm hote; My Bookings / Incentives madhe credited vs pending track karta yete.</div></div>
     <div class="rule"><div class="ic">&#9992;&#65039;</div><div><b>Vacation rewards</b> - clean attendance streak sponsored vacations unlock karte, 18 mahinyat fully sponsored international trip paryant.</div></div>
     <h3>Approvals</h3>
     <p>Khari chuk zhali? Menu madhun approval window chya aat photo proof sobat request pathva. Proof shivay request banat nahi. Admin cha decision ani note My request status madhe disto.</p>
@@ -3949,7 +4035,7 @@ async function getBattery(){
 let _sessId=null,_screenTs=Date.now(),_curScreen="login";
 function logUsage(action,extra){
   if(!me&&!isAdmin)return;
-  const who=isAdmin?"admin":(me?me.id:"?"),name=isAdmin?"Owner":(me?me.name:"?");
+  const who=isAdmin?"admin":(me?me.id:"?"),name=isAdmin?"Management":(me?me.name:"?");
   const ev={id:"u_"+Date.now()+"_"+Math.random().toString(36).slice(2,6),who,name,action,extra:extra||"",sess:_sessId,at:Date.now()};
   try{const a=JSON.parse(localStorage.getItem("pb_usage_v5")||"[]");a.push(ev);if(a.length>1200)a.splice(0,a.length-1200);localStorage.setItem("pb_usage_v5",JSON.stringify(a));}catch(e){}
   if(FB_ON&&db){try{db.collection("usage").doc(ev.id).set(ev);}catch(e){}}
@@ -4142,7 +4228,7 @@ async function submitGroomingBefore(){
   await putRequest(req);groomBefore=null;
   closeModal();
   openModal(`<div class="grab"></div><h3>Before selfie submitted</h3>
-    <p class="msub">Ye safely save ho gaya hai. Ab haircut karwa lein, aur uske baad wapas yahan aakar AFTER selfie bhi submit karein - <b>dono submit hone ke baad hi</b> ye owner ke approval ke liye jayega. Amount approve hote hi automatically aapki salary mein add hoke dikhega.</p>
+    <p class="msub">Ye safely save ho gaya hai. Ab haircut karwa lein, aur uske baad wapas yahan aakar AFTER selfie bhi submit karein - <b>dono submit hone ke baad hi</b> ye management ke approval ke liye jayega. Amount approve hote hi automatically aapki salary mein add hoke dikhega.</p>
     <button class="bigbtn" onclick="closeModal()">Samajh gaya</button>`);
 }
 async function submitGroomingAfter(){
@@ -4154,7 +4240,7 @@ async function submitGroomingAfter(){
   pending.msg="Grooming "+pending.date+" (cycle "+pending.groomCycle+")";
   await putRequest(pending);
   groomAfter=null;groomActiveReqId=null;
-  closeModal();toast("After selfie submit ho gayi - ab dono photos owner ke approval ke liye ready hain");
+  closeModal();toast("After selfie submit ho gayi - ab dono photos management ke approval ke liye ready hain");
 }
 
 /* ============================================================
@@ -4199,7 +4285,7 @@ function openSlipRequest(){
   closeDrawer();
   const mk=monthKey();
   openModal(`<div class="grab"></div><h3>Request salary slip</h3>
-    <p class="msub">Salary slips are issued only on owner approval. Choose the period and give a clear reason.</p>
+    <p class="msub">Salary slips are issued only on management approval. Choose the period and give a clear reason.</p>
     <label class="flabel">From month</label><input id="slFrom" class="field" type="month" value="${mk}">
     <label class="flabel">To month</label><input id="slTo" class="field" type="month" value="${mk}">
     <textarea id="slReason" class="field" rows="3" placeholder="Reason (e.g. bank loan, rent agreement) - be specific"></textarea>
@@ -4216,7 +4302,7 @@ async function submitSlipRequest(){
 function openDataRequest(){
   closeDrawer();
   openModal(`<div class="grab"></div><h3>Request data export</h3>
-    <p class="msub">Data exports need owner approval. Pick what data you need, the range and a clear reason.</p>
+    <p class="msub">Data exports need management approval. Pick what data you need, the range and a clear reason.</p>
     <label class="flabel">Type of data</label>
     <select id="dxType" class="field">
       <option value="">Select data type</option>
