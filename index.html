@@ -3137,7 +3137,7 @@ async function renderToday(){
     </div>`;
   }
   $("stPresent").textContent=present;$("stLate").textContent=latec;$("stAbsent").textContent=absent;
-  $("todayList").innerHTML=html||'<p class="sub" style="padding:14px 0;">No employees yet. Add them in People.</p>';
+  {const el=$("todayList");if(el)el.innerHTML=html||'<p class="sub" style="padding:14px 0;">No employees yet. Add them in People.</p>';}
 }
 async function empDayDetail(empId){
   const emps=await getEmployees();const e=emps.find(x=>x.id===empId);
@@ -3224,8 +3224,8 @@ async function renderApprovals(){
   const reqs=await getRequests();
   const pending=reqs.filter(r=>r.status==="pending"&&r.kind!=="booking");
   const done=reqs.filter(r=>r.status!=="pending"&&r.kind!=="booking").slice(0,12);
-  $("apprList").innerHTML=pending.length?pending.map(r=>apprCard(r)).join(""):'<p class="sub" style="padding:10px 4px;">No pending requests.</p>';
-  $("apprHist").innerHTML=done.length?done.map(r=>apprCard(r,true)).join(""):'<p class="sub" style="padding:10px 4px;">No history yet.</p>';
+  {const el=$("apprList");if(el)el.innerHTML=pending.length?pending.map(r=>apprCard(r)).join(""):'<p class="sub" style="padding:10px 4px;">No pending requests.</p>';}
+  {const el=$("apprHist");if(el)el.innerHTML=done.length?done.map(r=>apprCard(r,true)).join(""):'<p class="sub" style="padding:10px 4px;">No history yet.</p>';}
   refreshApprDot();
 }
 function apprCard(r,hist){
@@ -3410,8 +3410,9 @@ async function renderBookings(){
   for(const r of all)if(r.status==="approved"&&r.incentiveAmt){if(r.credited)tGot+=+r.incentiveAmt;else tDue+=+r.incentiveAmt;}
   const totalsHtml=`<div class="incsum"><div class="got"><div class="in num">${inr(tGot)}</div><div class="il">Incentive credited</div></div>
     <div class="due"><div class="in num">${inr(tDue)}</div><div class="il">Yet to credit</div></div></div>`;
-  if(!all.length){$("bookList").innerHTML=totalsHtml+'<p class="sub" style="padding:12px 4px;">No bookings yet.</p>';return;}
-  $("bookList").innerHTML=totalsHtml+all.map(r=>{
+  if(!all.length){const el0=$("bookList");if(el0)el0.innerHTML=totalsHtml+'<p class="sub" style="padding:12px 4px;">No bookings yet.</p>';return;}
+  const bl=$("bookList");if(!bl)return;
+  bl.innerHTML=totalsHtml+all.map(r=>{
     const b=r.booking||{};
     const when=new Date(r.createdAt).toLocaleString("en-IN",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"});
     const tdot=b.temp?`<span class="tdot ${b.temp}"></span>`:"";
@@ -3677,6 +3678,12 @@ async function managePerson(empId){
       <button class="bigbtn ghost" onclick="toggleFlag('${e.id}','disabled')">${e.disabled?"Activate":"Disable"} account</button>
       <button class="bigbtn ghost" onclick="toggleFlag('${e.id}','isTeamLeader')">${e.isTeamLeader?"Remove":"Make"} Team Leader</button>
     </div>
+    ${e.isTeamLeader?`
+    <div class="sectit">Team Leader permissions (sab default OFF)</div>
+    <div class="card" style="padding:14px 16px;">
+      <p class="sub" style="font-size:12.5px;margin-bottom:10px;">Jo tick karoge wahi is Team Leader ko dikhega/milega. Baaki sab chupa rahega.</p>
+      ${LEADER_PERMS.map(p=>`<label class="ckrow"><input type="checkbox" onchange="toggleLeaderPerm('${e.id}','${p.key}',this.checked)" ${(e.leaderPerms||{})[p.key]?"checked":""}> ${escapeHtml(p.label)}</label>`).join("")}
+    </div>`:""}
 
     <div class="sectit">Baseline (pre-load before going live)</div>
     <div class="card" style="padding:14px 16px;">
@@ -4255,27 +4262,64 @@ const SHEET_HTML={
 };
 function ST(key){const l=LS.lang();return (SHEET_HTML[key]&&(SHEET_HTML[key][l]||SHEET_HTML[key].en))||"";}
 
+const LEADER_PERMS=[
+  {key:"attendance",   label:"Team ka aaj ka attendance dekhna"},
+  {key:"punch_exception",label:"Punch location exceptions approve karna"},
+  {key:"site_request",   label:"Naye punch-location requests approve karna"},
+  {key:"grooming",        label:"Grooming reward requests approve karna"},
+  {key:"slip_data",       label:"Salary slip / data export requests approve karna"},
+  {key:"family_dinner",   label:"Family dinner reward requests approve karna"},
+  {key:"general",         label:"Baaki leave/exception requests approve karna (week-off, missed punch, late/early waiver, password reset, wagaira)"}
+];
+function kindToLeaderPerm(kind){
+  if(kind==="punch_exception")return "punch_exception";
+  if(kind==="site_request")return "site_request";
+  if(kind==="grooming")return "grooming";
+  if(kind==="slip_request"||kind==="data_request")return "slip_data";
+  if(kind==="family_dinner")return "family_dinner";
+  return "general";
+}
+async function toggleLeaderPerm(id,key,val){
+  const emps=await getEmployees();const e=emps.find(x=>x.id===id);if(!e)return;
+  const perms={...(e.leaderPerms||{}),[key]:val};
+  await putEmployee({id,leaderPerms:perms});
+  toast(val?"Permission ON":"Permission OFF");
+}
 const SHEETS={
   myteam: async()=>{
     if(!me||!me.isTeamLeader)return {title:"My Team",html:'<p class="sub">Not available.</p>'};
+    const perms=me.leaderPerms||{};
     const mySites=(me.siteIds||[]).filter(Boolean);
     if(!mySites.length)return {title:"My Team",html:'<p class="sub">Aapko abhi koi site assign nahi hui - management se site assign karwaein taaki team dikhe.</p>'};
     const emps=await getEmployees();
     const team=emps.filter(e=>e.id!==me.id&&e.siteIds&&e.siteIds.some(s=>mySites.includes(s)));
-    if(!team.length)return {title:"My Team",html:'<p class="sub">Aapki site(s) pe abhi koi aur employee assigned nahi hai.</p>'};
-    const recs=await dayRoster();const byId={};recs.forEach(r=>byId[r.empId]=r);
-    const live=await getLive();
-    const rows=team.map(e=>{
-      const r=byId[e.id];const v=dayVerdict(r);
-      const isLive=live[e.id]&&(Date.now()-live[e.id].at<5*60000);
-      const tagCls=v.tag==="ontime"?"t-on":v.tag==="late"?"t-late":v.tag==="half"?"t-half":"t-off";
-      const inT=r&&r.inTs?fmtTime(r.inTs):"-";
-      const outT=r&&r.outTs?fmtTime(r.outTs):(r&&r.inTs?"On shift":"-");
-      return `<div class="erow"><div class="av">${initials(e.name)}</div>
-        <div class="nm"><b>${escapeHtml(e.name)}</b><span>In ${inT} · Out ${outT}${isLive?' · <span class="tag t-on">Live</span>':""}</span></div>
-        <div class="amt"><span class="tag ${tagCls}">${v.label}</span></div></div>`;
-    }).join("");
-    return {title:"My Team - today",html:`<div class="prose"><p class="sub" style="margin-bottom:10px;">Aapki site(s) ke teammates ka aaj ka attendance (read-only).</p>${rows}</div>`};
+    const teamIds=new Set(team.map(e=>e.id));
+    let html="";
+    if(perms.attendance){
+      if(!team.length){html+='<div class="prose"><p class="sub">Aapki site(s) pe abhi koi aur employee assigned nahi hai.</p></div>';}
+      else{
+        const recs=await dayRoster();const byId={};recs.forEach(r=>byId[r.empId]=r);
+        const live=await getLive();
+        const rows=team.map(e=>{
+          const r=byId[e.id];const v=dayVerdict(r);
+          const isLive=live[e.id]&&(Date.now()-live[e.id].at<5*60000);
+          const tagCls=v.tag==="ontime"?"t-on":v.tag==="late"?"t-late":v.tag==="half"?"t-half":"t-off";
+          const inT=r&&r.inTs?fmtTime(r.inTs):"-";
+          const outT=r&&r.outTs?fmtTime(r.outTs):(r&&r.inTs?"On shift":"-");
+          return `<div class="erow"><div class="av">${initials(e.name)}</div>
+            <div class="nm"><b>${escapeHtml(e.name)}</b><span>In ${inT} · Out ${outT}${isLive?' · <span class="tag t-on">Live</span>':""}</span></div>
+            <div class="amt"><span class="tag ${tagCls}">${v.label}</span></div></div>`;
+        }).join("");
+        html+=`<div class="prose" style="margin-bottom:14px;"><b style="font-size:12px;color:var(--sub);text-transform:uppercase;">Aaj ka attendance</b><div style="margin-top:8px;">${rows}</div></div>`;
+      }
+    }
+    const approvalKeys=["punch_exception","site_request","grooming","slip_data","family_dinner","general"].filter(k=>perms[k]);
+    if(approvalKeys.length){
+      const reqs=(await getRequests()).filter(r=>r.status==="pending"&&teamIds.has(r.empId)&&approvalKeys.includes(kindToLeaderPerm(r.kind)));
+      html+=`<div class="prose"><b style="font-size:12px;color:var(--sub);text-transform:uppercase;">Pending approvals</b><div style="margin-top:8px;">${reqs.length?reqs.map(r=>apprCard(r)).join(""):'<p class="sub">Koi pending request nahi hai.</p>'}</div></div>`;
+    }
+    if(!html)html='<p class="sub">Management ne abhi aapke liye koi permission on nahi ki hai. Unse baat karein.</p>';
+    return {title:"My Team",html};
   },
   locations: async()=>{
     const sites=allowedSitesFor(me);
