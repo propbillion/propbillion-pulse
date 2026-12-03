@@ -965,6 +965,7 @@ const CONFIG = {
 };
 const FB_ON=!!CONFIG.FIREBASE.apiKey; let db=null;
 const sb = window.supabase ? window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY) : null;
+const SB_ON=!!sb;
 let sbAdminReady=false;
 async function ensureSbAdmin(){
   if(!sb||sbAdminReady)return sbAdminReady;
@@ -974,6 +975,42 @@ async function ensureSbAdmin(){
     sbAdminReady=true;
   }catch(e){sbAdminReady=false;}
   return sbAdminReady;
+}
+
+/* ---------- Supabase generic doc-store helpers ----------
+   Every pulse_* table is a simple (id, ...indexed cols, data jsonb,
+   updated_at) blob store, mirroring the Firestore doc shape these
+   functions used to talk to - so every call site below only had to
+   swap its backend, not its data model. Any helper returning
+   `undefined` means "couldn't reach Supabase, caller should fall
+   back to the localStorage cache"; null/[] means "reached it and
+   that is genuinely what's there". */
+async function sbReady(){ return SB_ON && await ensureSbAdmin(); }
+async function sbGetOne(table,id){
+  if(!(await sbReady()))return undefined;
+  try{const {data,error}=await sb.from(table).select("data").eq("id",id).maybeSingle();
+    if(error)throw error; return data?data.data:null;}catch(e){return undefined;}
+}
+async function sbGetAll(table,col,val){
+  if(!(await sbReady()))return undefined;
+  try{let q=sb.from(table).select("data");if(col)q=q.eq(col,val);const {data,error}=await q;
+    if(error)throw error; return (data||[]).map(r=>r.data);}catch(e){return undefined;}
+}
+async function sbUpsert(table,row){
+  if(!(await sbReady()))return false;
+  try{const {error}=await sb.from(table).upsert(row);if(error)throw error;return true;}catch(e){return false;}
+}
+async function sbDelete(table,id){
+  if(!(await sbReady()))return false;
+  try{const {error}=await sb.from(table).delete().eq("id",id);if(error)throw error;return true;}catch(e){return false;}
+}
+async function sbDeleteWhere(table,col,val){
+  if(!(await sbReady()))return false;
+  try{const {error}=await sb.from(table).delete().eq(col,val);if(error)throw error;return true;}catch(e){return false;}
+}
+async function sbDeleteAll(table,keyCol="id"){
+  if(!(await sbReady()))return false;
+  try{const {error}=await sb.from(table).delete().neq(keyCol,"__none__");if(error)throw error;return true;}catch(e){return false;}
 }
 
 /* ---------- localStorage layer (v4, migrates v3) ---------- */
@@ -1033,29 +1070,29 @@ let RULES={
 let SITES=(CONFIG.SITES||[]).slice();
 
 async function loadConfig(){
-  if(FB_ON&&db){try{const s=await db.collection("meta").doc("config").get();
-    if(s.exists){const d=s.data();if(d.rules)RULES={...RULES,...d.rules};if(d.sites)SITES=d.sites;}}catch(e){}}
-  else{const d=LS.cfg();if(d){if(d.rules)RULES={...RULES,...d.rules};if(d.sites)SITES=d.sites;}}
+  const d=await sbGetOne("pulse_meta","config");
+  if(d!==undefined){if(d){if(d.rules)RULES={...RULES,...d.rules};if(d.sites)SITES=d.sites;LS.saveCfg(d);}return;}
+  const c=LS.cfg();if(c){if(c.rules)RULES={...RULES,...c.rules};if(c.sites)SITES=c.sites;}
 }
 async function saveConfig(){
   const payload={rules:RULES,sites:SITES};
-  if(FB_ON&&db){try{await db.collection("meta").doc("config").set(payload,{merge:true});}catch(e){}}
   LS.saveCfg(payload);
+  await sbUpsert("pulse_meta",{id:"config",data:payload,updated_at:new Date().toISOString()});
 }
 
 /* ---------- data: employees ---------- */
 async function getEmployees(){
-  if(FB_ON&&db){try{const s=await db.collection("employees").get();const a=s.docs.map(d=>d.data());
-    if(a.length){LS.saveEmps(a);return a;}}catch(e){}}
+  const a=await sbGetAll("pulse_employees");
+  if(a!==undefined&&a.length){LS.saveEmps(a);return a;}
   return LS.emps();
 }
 async function putEmployee(emp){
-  if(FB_ON&&db){try{await db.collection("employees").doc(emp.id).set(emp,{merge:true});}catch(e){}}
+  await sbUpsert("pulse_employees",{id:emp.id,data:emp,updated_at:new Date().toISOString()});
   const a=LS.emps();const i=a.findIndex(e=>e.id===emp.id);
   if(i>=0)a[i]={...a[i],...emp};else a.push(emp);LS.saveEmps(a);
 }
 async function deleteEmployee(id){
-  if(FB_ON&&db){try{await db.collection("employees").doc(id).delete();}catch(e){}}
+  await sbDelete("pulse_employees",id);
   LS.saveEmps(LS.emps().filter(e=>e.id!==id));
 }
 async function hashPass(s){
@@ -1067,44 +1104,44 @@ function genTempPass(){const a="ABCDEFGHJKMNPQRSTUVWXYZ23456789";let s="";for(le
 
 /* ---------- data: attendance ---------- */
 async function getRecord(empId,dk=todayKey()){
-  if(FB_ON&&db){try{const s=await db.collection("attendance").doc(recId(empId,dk)).get();return s.exists?s.data():null;}catch(e){}}
+  const d=await sbGetOne("pulse_attendance",recId(empId,dk));
+  if(d!==undefined)return d;
   return LS.att().find(r=>r.empId===empId&&r.date===dk)||null;
 }
 async function putRecord(rec){
   rec.updatedAt=Date.now();
   const a=LS.att();const i=a.findIndex(r=>r.empId===rec.empId&&r.date===rec.date);
   if(i>=0)a[i]=rec;else a.push(rec);LS.saveAtt(a);
-  if(FB_ON&&db){
-    try{await db.collection("attendance").doc(recId(rec.empId,rec.date)).set(rec,{merge:true});}
-    catch(e){enqueueSync("attendance",recId(rec.empId,rec.date),rec);}
-  }
+  const id=recId(rec.empId,rec.date);
+  const ok=await sbUpsert("pulse_attendance",{id,emp_id:rec.empId,date:rec.date,data:rec,updated_at:new Date().toISOString()});
+  if(!ok&&SB_ON)enqueueSync("attendance",id,rec);
 }
 async function deleteRecordsFor(empId){
-  if(FB_ON&&db){try{const s=await db.collection("attendance").where("empId","==",empId).get();for(const d of s.docs)await d.ref.delete();}catch(e){}}
+  await sbDeleteWhere("pulse_attendance","emp_id",empId);
   LS.saveAtt(LS.att().filter(r=>r.empId!==empId));
 }
 async function monthRecords(empId,mk=monthKey()){
-  if(FB_ON&&db){try{const s=await db.collection("attendance").where("empId","==",empId).get();
-    return s.docs.map(d=>d.data()).filter(r=>r.date.startsWith(mk));}catch(e){}}
+  const a=await sbGetAll("pulse_attendance","emp_id",empId);
+  if(a!==undefined)return a.filter(r=>r.date.startsWith(mk));
   return LS.att().filter(r=>r.empId===empId&&r.date.startsWith(mk));
 }
 async function dayRoster(dk=todayKey()){
-  if(FB_ON&&db){try{const s=await db.collection("attendance").where("date","==",dk).get();return s.docs.map(d=>d.data());}catch(e){}}
+  const a=await sbGetAll("pulse_attendance","date",dk);
+  if(a!==undefined)return a;
   return LS.att().filter(r=>r.date===dk);
 }
 
 /* ---------- data: requests ---------- */
 async function getRequests(){
-  if(FB_ON&&db){try{const s=await db.collection("requests").get();const a=s.docs.map(d=>d.data()).sort((x,y)=>y.createdAt-x.createdAt);LS.saveReqs(a);return a;}catch(e){}}
+  const a=await sbGetAll("pulse_requests");
+  if(a!==undefined){const s=a.sort((x,y)=>y.createdAt-x.createdAt);LS.saveReqs(s);return s;}
   return LS.reqs().sort((a,b)=>b.createdAt-a.createdAt);
 }
 async function putRequest(req){
   const a=LS.reqs();const i=a.findIndex(r=>r.id===req.id);
   if(i>=0)a[i]=req;else a.push(req);LS.saveReqs(a);
-  if(FB_ON&&db){
-    try{await db.collection("requests").doc(req.id).set(req,{merge:true});}
-    catch(e){enqueueSync("request",req.id,req);}
-  }
+  const ok=await sbUpsert("pulse_requests",{id:req.id,emp_id:req.empId,created_at:req.createdAt||Date.now(),data:req,updated_at:new Date().toISOString()});
+  if(!ok&&SB_ON)enqueueSync("request",req.id,req);
 }
 async function myRequests(empId){return (await getRequests()).filter(r=>r.empId===empId);}
 
@@ -1121,15 +1158,15 @@ async function pingLive(empId,name,geo){
       if(impliedKmh>120)suspicious=true; // implausible jump between two 30s-pings for local broker movement
     }
   }
-  live[empId]={name,geo,at:Date.now(),suspicious,impliedKmh};
+  const rec={empId,name,geo,at:Date.now(),suspicious,impliedKmh};
+  live[empId]=rec;
   LS.saveLive(live);
-  if(FB_ON&&db){
-    try{await db.collection("live").doc(empId).set({empId,name,geo,at:Date.now(),suspicious,impliedKmh},{merge:true});}
-    catch(e){enqueueSync("live",empId,{empId,name,geo,at:Date.now(),suspicious,impliedKmh});}
-  }
+  const ok=await sbUpsert("pulse_live",{emp_id:empId,data:rec,updated_at:new Date().toISOString()});
+  if(!ok&&SB_ON)enqueueSync("live",empId,rec);
 }
 async function getLive(){
-  if(FB_ON&&db){try{const s=await db.collection("live").get();const o={};s.docs.forEach(d=>o[d.id]=d.data());return o;}catch(e){}}
+  const a=await sbGetAll("pulse_live");
+  if(a!==undefined){const o={};a.forEach(r=>o[r.empId]=r);return o;}
   return LS.live();
 }
 
@@ -1142,10 +1179,11 @@ async function addToBin(kind,label,items){
   if(!items||!items.length)return;
   const entry={id:"bin_"+Date.now()+"_"+Math.random().toString(36).slice(2,6),kind,label,count:items.length,items,deletedAt:Date.now(),deletedBy:"admin"};
   const bin=LS.bin();bin.unshift(entry);LS.saveBin(bin);
-  if(FB_ON&&db){try{await db.collection("recyclebin").doc(entry.id).set(entry);}catch(e){}}
+  await sbUpsert("pulse_recyclebin",{id:entry.id,deleted_at:entry.deletedAt,data:entry});
 }
 async function getBinItems(){
-  if(FB_ON&&db){try{const s=await db.collection("recyclebin").orderBy("deletedAt","desc").get();const a=s.docs.map(d=>d.data());LS.saveBin(a);return a;}catch(e){}}
+  const a=await sbGetAll("pulse_recyclebin");
+  if(a!==undefined){const s=a.sort((x,y)=>y.deletedAt-x.deletedAt);LS.saveBin(s);return s;}
   return LS.bin();
 }
 async function restoreBinEntry(binId){
@@ -1153,8 +1191,8 @@ async function restoreBinEntry(binId){
   for(const it of entry.items){
     if(entry.kind==="attendance")await putRecord(it);
     else if(entry.kind==="requests")await putRequest(it);
-    else if(entry.kind==="live"){const live=LS.live();live[it.empId]=it;LS.saveLive(live);if(FB_ON&&db){try{await db.collection("live").doc(it.empId).set(it);}catch(e){}}}
-    else if(entry.kind==="usage"){try{const a=JSON.parse(localStorage.getItem("pb_usage_v5")||"[]");a.push(it);localStorage.setItem("pb_usage_v5",JSON.stringify(a));}catch(e){} if(FB_ON&&db){try{await db.collection("usage").doc(it.id).set(it);}catch(e){}}}
+    else if(entry.kind==="live"){const live=LS.live();live[it.empId]=it;LS.saveLive(live);await sbUpsert("pulse_live",{emp_id:it.empId,data:it,updated_at:new Date().toISOString()});}
+    else if(entry.kind==="usage"){try{const a=JSON.parse(localStorage.getItem("pb_usage_v5")||"[]");a.push(it);localStorage.setItem("pb_usage_v5",JSON.stringify(a));}catch(e){} await sbUpsert("pulse_usage",{id:it.id,at:it.at,data:it});}
   }
   await purgeBinEntry(binId,true);
   toast(entry.count+" record(s) restored");
@@ -1162,7 +1200,7 @@ async function restoreBinEntry(binId){
 }
 async function purgeBinEntry(binId,silent){
   const bin=LS.bin().filter(b=>b.id!==binId);LS.saveBin(bin);
-  if(FB_ON&&db){try{await db.collection("recyclebin").doc(binId).delete();}catch(e){}}
+  await sbDelete("pulse_recyclebin",binId);
   if(!silent){toast("Permanently deleted - cannot be undone");renderRecycleBin();}
 }
 function confirmPurgeBinEntry(binId){
@@ -1194,32 +1232,30 @@ function openRecycleBin(){
 
 /* ---------- GRANULAR RESETS (each type separate - never bundled) ---------- */
 async function resetAttendanceAll(){
-  let recs=[];
-  if(FB_ON&&db){try{const s=await db.collection("attendance").get();recs=s.docs.map(d=>d.data());}catch(e){}}
-  if(!recs.length)recs=LS.att();
+  let recs=await sbGetAll("pulse_attendance");
+  if(recs===undefined||!recs.length)recs=LS.att();
   await addToBin("attendance","All attendance records",recs);
-  if(FB_ON&&db){try{const s=await db.collection("attendance").get();for(const d of s.docs)await d.ref.delete();}catch(e){}}
+  await sbDeleteAll("pulse_attendance");
   LS.saveAtt([]);
 }
 async function resetRequestsAll(){
-  let all=[];
-  if(FB_ON&&db){try{const s=await db.collection("requests").get();all=s.docs.map(d=>d.data());}catch(e){}}
-  if(!all.length)all=LS.reqs();
+  let all=await sbGetAll("pulse_requests");
+  if(all===undefined||!all.length)all=LS.reqs();
   const nonBooking=all.filter(r=>r.kind!=="booking");
   await addToBin("requests","Approvals & requests (customer bookings never included)",nonBooking);
-  if(FB_ON&&db){try{const s=await db.collection("requests").get();for(const d of s.docs){if(d.data().kind!=="booking")await d.ref.delete();}}catch(e){}}
+  if(await sbReady()){try{await sb.from("pulse_requests").delete().neq("id","__none__").filter("data->>kind","neq","booking");}catch(e){}}
   LS.saveReqs(LS.reqs().filter(r=>r.kind==="booking"));
 }
 async function resetLiveAll(){
   const live=await getLive();const items=Object.keys(live).map(k=>live[k]);
   await addToBin("live","Live location cache",items);
-  if(FB_ON&&db){try{const s=await db.collection("live").get();for(const d of s.docs)await d.ref.delete();}catch(e){}}
+  await sbDeleteAll("pulse_live","emp_id");
   LS.saveLive({});
 }
 async function resetUsageAll(){
   let items=[];try{items=JSON.parse(localStorage.getItem("pb_usage_v5")||"[]");}catch(e){}
   await addToBin("usage","App usage / activity logs",items);
-  if(FB_ON&&db){try{const s=await db.collection("usage").get();for(const d of s.docs)await d.ref.delete();}catch(e){}}
+  await sbDeleteAll("pulse_usage");
   try{localStorage.removeItem("pb_usage_v5");}catch(e){}
 }
 async function resetAllData(){
@@ -1268,8 +1304,8 @@ function ptoActive(rec){
 const PTO_WEEKLY_LIMIT=2;
 async function ptoUsesThisWeek(empId){
   let recs=[];
-  if(FB_ON&&db){try{const s=await db.collection("attendance").where("empId","==",empId).get();recs=s.docs.map(d=>d.data());}catch(e){}}
-  if(!recs.length)recs=LS.att().filter(r=>r.empId===empId);
+  recs=await sbGetAll("pulse_attendance","emp_id",empId);
+  if(recs===undefined||!recs.length)recs=LS.att().filter(r=>r.empId===empId);
   const wk=isoWeek(new Date());
   let count=0;
   for(const r of recs){if(r.date&&isoWeek(new Date(r.date))===wk&&r.ptoLog)count+=r.ptoLog.length;}
@@ -2299,15 +2335,20 @@ function enqueueSync(kind,docId,payload){
   saveSyncQueue(q);
 }
 async function flushSyncQueue(){
-  if(!FB_ON||!db||!navigator.onLine)return;
+  if(!SB_ON||!navigator.onLine||!(await sbReady()))return;
   const q=syncQueue();if(!q.length)return;
   const remain=[];
   for(const item of q){
-    try{
-      if(item.kind==="attendance"){await db.collection("attendance").doc(item.docId).set({...item.payload,offlineSync:true,syncedAt:Date.now()},{merge:true});}
-      else if(item.kind==="request"){await db.collection("requests").doc(item.docId).set(item.payload,{merge:true});}
-      else if(item.kind==="live"){await db.collection("live").doc(item.docId).set(item.payload,{merge:true});}
-    }catch(e){remain.push(item);}
+    let ok=false;
+    if(item.kind==="attendance"){
+      const rec={...item.payload,offlineSync:true,syncedAt:Date.now()};
+      ok=await sbUpsert("pulse_attendance",{id:item.docId,emp_id:rec.empId,date:rec.date,data:rec,updated_at:new Date().toISOString()});
+    }else if(item.kind==="request"){
+      ok=await sbUpsert("pulse_requests",{id:item.docId,emp_id:item.payload.empId,created_at:item.payload.createdAt||Date.now(),data:item.payload,updated_at:new Date().toISOString()});
+    }else if(item.kind==="live"){
+      ok=await sbUpsert("pulse_live",{emp_id:item.docId,data:item.payload,updated_at:new Date().toISOString()});
+    }
+    if(!ok)remain.push(item);
   }
   saveSyncQueue(remain);
   if(remain.length<q.length)try{toast("Offline data synced");}catch(e){}
@@ -3056,7 +3097,7 @@ async function saveAdminEdit(empId){
 async function deleteDay(empId){
   if(!confirm("Delete this day's record?"))return;
   const dk=$("edDate").value||todayKey();
-  if(FB_ON&&db){try{await db.collection("attendance").doc(recId(empId,dk)).delete();}catch(e){}}
+  await sbDelete("pulse_attendance",recId(empId,dk));
   LS.saveAtt(LS.att().filter(r=>!(r.empId===empId&&r.date===dk)));
   closeModal();toast("Deleted");renderToday();
 }
@@ -3597,8 +3638,8 @@ async function resetEmpData(id){
 }
 async function doResetEmp(id){
   let recs=[];
-  if(FB_ON&&db){try{const s=await db.collection("attendance").where("empId","==",id).get();recs=s.docs.map(d=>d.data());}catch(e){}}
-  if(!recs.length)recs=LS.att().filter(r=>r.empId===id);
+  recs=await sbGetAll("pulse_attendance","emp_id",id);
+  if(recs===undefined||!recs.length)recs=LS.att().filter(r=>r.empId===id);
   const emps=await getEmployees();const e=emps.find(x=>x.id===id);
   await addToBin("attendance","Attendance - "+(e?e.name:id),recs);
   await deleteRecordsFor(id);closeModal();toast("Attendance reset - recoverable from Recycle bin");renderToday();
@@ -4200,7 +4241,7 @@ function logUsage(action,extra){
   const who=isAdmin?"admin":(me?me.id:"?"),name=isAdmin?"Management":(me?me.name:"?");
   const ev={id:"u_"+Date.now()+"_"+Math.random().toString(36).slice(2,6),who,name,action,extra:extra||"",sess:_sessId,at:Date.now()};
   try{const a=JSON.parse(localStorage.getItem("pb_usage_v5")||"[]");a.push(ev);if(a.length>1200)a.splice(0,a.length-1200);localStorage.setItem("pb_usage_v5",JSON.stringify(a));}catch(e){}
-  if(FB_ON&&db){try{db.collection("usage").doc(ev.id).set(ev);}catch(e){}}
+  sbUpsert("pulse_usage",{id:ev.id,at:ev.at,data:ev});
 }
 function startUsageSession(){ _sessId="s_"+Date.now(); logUsage("app_open"); _screenTs=Date.now(); }
 function trackScreen(name){
@@ -4209,7 +4250,7 @@ function trackScreen(name){
   _curScreen=name;_screenTs=Date.now();logUsage("screen_view",name);
 }
 async function getUsage(){
-  if(FB_ON&&db){try{const s=await db.collection("usage").orderBy("at","desc").limit(400).get();return s.docs.map(d=>d.data());}catch(e){}}
+  const u=await sbGetAll("pulse_usage");if(u!==undefined)return u.sort((a,b)=>b.at-a.at).slice(0,400);
   try{return JSON.parse(localStorage.getItem("pb_usage_v5")||"[]").sort((a,b)=>b.at-a.at);}catch(e){return[];}
 }
 window.addEventListener("beforeunload",()=>{try{logUsage("app_close");}catch(e){}});
@@ -4252,8 +4293,8 @@ const VAC_MILESTONES=[
 ];
 async function computeVacationStreak(emp){
   let recs=[];
-  if(FB_ON&&db){try{const s=await db.collection("attendance").where("empId","==",emp.id).get();recs=s.docs.map(d=>d.data());}catch(e){}}
-  if(!recs.length)recs=LS.att().filter(r=>r.empId===emp.id);
+  recs=await sbGetAll("pulse_attendance","emp_id",emp.id);
+  if(recs===undefined||!recs.length)recs=LS.att().filter(r=>r.empId===emp.id);
   const map={};recs.forEach(r=>map[r.date]=r);
   let streak=0;const start=new Date();const join=emp.createdAt?new Date(emp.createdAt):null;
   const baseDays=(emp.baseline&&emp.baseline.streakDays)?emp.baseline.streakDays:0;
@@ -4562,6 +4603,7 @@ async function boot(){
   applyTheme(LS.theme(),LS.mode());
   applyLanguage(LS.lang());
   await initFirebase();
+  await ensureSbAdmin();
   await loadConfig();
   await migrateV3();
   await seedRosterIfEmpty();
