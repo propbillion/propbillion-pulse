@@ -2169,8 +2169,28 @@ function siteCheck(emp,lat,lng){
 let camStream=null,camMode=null,selfieCb=null;
 let fitModel=null,fitModelState="idle";
 let fitLoopHandle=null,fitOK=false;
+let punchInFlight=false; // Phase 6 fix: stops the punch button double-firing on a fast double-tap
+
+// Phase 6 fix: WhatsApp/Instagram/Facebook's in-app browser blocks
+// getUserMedia (camera) on Android - this was the root cause of "punch
+// button taps but selfie never opens". Detect it up front and tell the
+// employee to open in Chrome BEFORE they waste a punch attempt, instead of
+// only failing silently at camera-open time. Capacitor's native WebView
+// (the real Android app) is never flagged here - only in-app browsers are.
+function isInAppBrowser(){
+  if(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())return false;
+  const ua=navigator.userAgent||"";
+  return /FBAN|FBAV|Instagram|Line\/|WhatsApp|MicroMessenger|Snapchat/i.test(ua);
+}
+function warnIfInAppBrowser(){
+  if(!isInAppBrowser())return false;
+  toast("Camera is blocked inside WhatsApp/Instagram's built-in browser. Tap the ⋮ menu and choose \"Open in Chrome\" or \"Open in browser\", then punch in from there.");
+  return true;
+}
 
 function onPunch(){
+  if(punchInFlight)return; // duplicate-tap guard
+  if(warnIfInAppBrowser())return;
   if(today&&today.inTs&&!today.outTs)startCam("out");
   else if(!today||!today.inTs)startCam("in");
 }

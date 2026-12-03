@@ -1,6 +1,6 @@
 {
   "appId": "com.propbillion.attendance",
-  "appName": "PropBillion Attendance",
+  "appName": "PropBillion Pulse",
   "webDir": "www",
   "android": {
     "allowMixedContent": false
