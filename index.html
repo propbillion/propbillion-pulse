@@ -1151,10 +1151,21 @@ async function getEmployees(){
   if(a!==undefined&&a.length){LS.saveEmps(a);return a;}
   return LS.emps();
 }
-async function putEmployee(emp){
-  await sbUpsert("pulse_employees",{id:emp.id,data:emp,updated_at:new Date().toISOString()});
-  const a=LS.emps();const i=a.findIndex(e=>e.id===emp.id);
-  if(i>=0)a[i]={...a[i],...emp};else a.push(emp);LS.saveEmps(a);
+async function putEmployee(patch){
+  // IMPORTANT: every caller passes a PARTIAL patch (e.g. {id,salary}),
+  // never the full record - so this must merge onto the current record
+  // before saving, or every edit would silently wipe every other field
+  // of that employee on the server (name, salary, passHash, perms...).
+  // Merge base = freshest copy we can get right now: the server's
+  // current row if reachable, else our local cache.
+  const current=await sbGetOne("pulse_employees",patch.id);
+  const a=LS.emps();const i=a.findIndex(e=>e.id===patch.id);
+  const base=current!==undefined?(current||{}):(i>=0?a[i]:{});
+  const merged={...base,...patch};
+  if(i>=0)a[i]=merged;else a.push(merged);LS.saveEmps(a);
+  const ok=await sbUpsert("pulse_employees",{id:merged.id,data:merged,updated_at:new Date().toISOString()});
+  if(!ok&&SB_ON)enqueueSync("employee",merged.id,merged);
+  return merged;
 }
 async function deleteEmployee(id){
   await sbDelete("pulse_employees",id);
@@ -2495,6 +2506,8 @@ async function flushSyncQueue(){
       ok=await sbUpsert("pulse_requests",{id:item.docId,emp_id:item.payload.empId,created_at:item.payload.createdAt||Date.now(),data:item.payload,updated_at:new Date().toISOString()});
     }else if(item.kind==="live"){
       ok=await sbUpsert("pulse_live",{emp_id:item.docId,data:item.payload,updated_at:new Date().toISOString()});
+    }else if(item.kind==="employee"){
+      ok=await sbUpsert("pulse_employees",{id:item.docId,data:item.payload,updated_at:new Date().toISOString()});
     }
     if(!ok)remain.push(item);
   }
@@ -3439,9 +3452,9 @@ async function approvePunchException(reqId){
   rec.adminEdited=true;
   await putRecord(rec);
   r.status="approved";r.decisionNote=(note?note+" \u2014 ":"")+"Location confirmed - punch "+r.excMode+" recorded";
-  r.decidedAt=Date.now();r.decidedBy="admin";
+  r.decidedAt=Date.now();r.decidedBy=isAdmin?"admin":(me?me.name:"admin");
   await putRequest(r);
-  renderApprovals();renderToday();
+  renderApprovals();renderToday();refreshOpenSheetIfMyTeam();
   toast("Punch "+r.excMode+" recorded for "+(r.empName||"employee"));
 }
 async function approveSiteRequest(reqId){
@@ -3453,9 +3466,9 @@ async function approveSiteRequest(reqId){
   const emps=await getEmployees();const e=emps.find(x=>x.id===r.empId);
   if(e&&e.siteIds&&e.siteIds.length){await putEmployee({id:e.id,siteIds:[...e.siteIds,newSite.id]});}
   r.status="approved";r.decisionNote=(note?note+" \u2014 ":"")+"Site added: "+newSite.name+" ("+radius+"m)";
-  r.decidedAt=Date.now();r.decidedBy="admin";
+  r.decidedAt=Date.now();r.decidedBy=isAdmin?"admin":(me?me.name:"admin");
   await putRequest(r);
-  renderApprovals();renderSites();
+  renderApprovals();renderSites();refreshOpenSheetIfMyTeam();
   toast("Site added and approved - employee can now punch there");
 }
 async function decide(reqId,choice,extraNote){
@@ -3465,9 +3478,10 @@ async function decide(reqId,choice,extraNote){
   else{const mode=choice==="approve_deduct"?"deduct":choice==="approve_half"?"half":"full";
     note=await applyApproval(r,mode);r.status="approved";}
   if(extraNote)note=note+" \u2014 "+extraNote;
-  r.decisionNote=note;r.decidedAt=Date.now();r.decidedBy="admin";
+  r.decisionNote=note;r.decidedAt=Date.now();r.decidedBy=isAdmin?"admin":(me?me.name:"admin");
   await putRequest(r);
   if(r.kind==="booking")renderBookings();else renderApprovals();
+  refreshOpenSheetIfMyTeam();
   toast(r.status==="approved"?"Approved and system updated":"Declined");
 }
 async function applyApproval(r,mode){
@@ -3593,7 +3607,14 @@ async function openActivity(){
 /* ============================================================
    OVERLAY OPEN / CLOSE
    ============================================================ */
-function openDrawer(){$("drawer").classList.add("show");$("scrim").classList.add("show");renderThemeChooser();}
+async function openDrawer(){
+  $("drawer").classList.add("show");$("scrim").classList.add("show");renderThemeChooser();
+  if(me){
+    const emps=await getEmployees();const fresh=emps.find(x=>x.id===me.id);
+    if(fresh){me=fresh;if(me.isTeamLeader)show("ditemMyTeamWrap");else hideEl("ditemMyTeamWrap");}
+  }
+  refreshNotifDot();
+}
 function closeDrawer(){$("drawer").classList.remove("show");$("scrim").classList.remove("show");}
 function openModal(html){$("modal").classList.remove("persist");$("modalContent").innerHTML=html;$("modal").classList.add("show");}
 function closeModal(){$("modal").classList.remove("show");$("modal").classList.remove("persist");}
@@ -3603,13 +3624,21 @@ function openModalPersistent(html){
   $("modal").classList.add("show");
 }
 function openSheetRaw(title,html){$("sheetTitle").textContent=title;$("sheetBody").innerHTML=html;$("sheet").classList.add("show");}
-function closeSheet(){$("sheet").classList.remove("show");}
+function closeSheet(){$("sheet").classList.remove("show");openSheetKey=null;}
+let openSheetKey=null;
 async function openSheet(key){
   closeDrawer();
   const s=SHEETS[key];if(!s)return;
+  openSheetKey=key;
   const out=typeof s==="function"?await s():s;
   openSheetRaw(out.title,out.html);
   if(typeof out.after==="function")setTimeout(out.after,30);
+}
+async function refreshOpenSheetIfMyTeam(){
+  if(openSheetKey==="myteam"&&$("sheet").classList.contains("show")){
+    const out=await SHEETS.myteam();
+    openSheetRaw(out.title,out.html);
+  }
 }
 
 /* ============================================================
@@ -3797,13 +3826,13 @@ async function managePerson(empId){
     </div>
     <div class="sectit">Permissions (sab default OFF)</div>
     <div class="card" style="padding:14px 16px;">
-      <p class="sub" style="font-size:12.5px;margin-bottom:12px;">Left column = isko ye dikhega/milega. Right column = isko ispar notification on/off karne ka access milega (sirf un notifications ke liye jo tumne Setup mein ON ki hain).</p>
-      ${LEADER_PERMS.map(p=>`<div class="ruler" style="align-items:center;">
-        <span style="font-size:12.5px;">${escapeHtml(p.label)}</span>
-        <span style="display:flex;gap:14px;">
+      <p class="sub" style="font-size:12.5px;margin-bottom:12px;">Access = isko ye dikhega/milega. Notif control = isko ispar notification on/off karne ka access milega (sirf un notifications ke liye jo tumne Setup mein ON ki hain).</p>
+      ${LEADER_PERMS.map((p,idx)=>`<div style="padding:10px 0;${idx?'border-top:.5px solid var(--line);':''}">
+        <div style="font-size:12.5px;margin-bottom:6px;">${escapeHtml(p.label)}</div>
+        <div style="display:flex;gap:18px;flex-wrap:wrap;">
           <label class="ckrow" style="margin:0;"><input type="checkbox" onchange="toggleLeaderPerm('${e.id}','${p.key}',this.checked)" ${(e.leaderPerms||{})[p.key]?"checked":""}> Access</label>
           <label class="ckrow" style="margin:0;"><input type="checkbox" onchange="toggleLeaderNotifCtrl('${e.id}','${p.key}',this.checked)" ${(e.notifCtrl||{})[p.key]?"checked":""}> Notif control</label>
-        </span>
+        </div>
       </div>`).join("")}
     </div>`:""}
 
@@ -4472,11 +4501,16 @@ const SHEETS={
     return {title:"Notifications",html:`<div class="prose">${rows}</div>`};
   },
   myteam: async()=>{
-    if(!me||!me.isTeamLeader)return {title:"My Team",html:'<p class="sub">Not available.</p>'};
+    if(!me)return {title:"My Team",html:'<p class="sub">Not available.</p>'};
+    // refetch this employee fresh - admin may have changed permissions/role
+    // since login, and this must never run on a stale cached copy.
+    const emps=await getEmployees();
+    const fresh=emps.find(x=>x.id===me.id);
+    if(fresh){me=fresh;}
+    if(!me.isTeamLeader)return {title:"My Team",html:'<p class="sub">Not available.</p>'};
     const perms=me.leaderPerms||{};
     const mySites=(me.siteIds||[]).filter(Boolean);
     if(!mySites.length)return {title:"My Team",html:'<p class="sub">Aapko abhi koi site assign nahi hui - management se site assign karwaein taaki team dikhe.</p>'};
-    const emps=await getEmployees();
     const team=emps.filter(e=>e.id!==me.id&&e.siteIds&&e.siteIds.some(s=>mySites.includes(s)));
     const teamIds=new Set(team.map(e=>e.id));
     let html="";
