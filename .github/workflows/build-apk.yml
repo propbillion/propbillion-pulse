@@ -42,6 +42,17 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
 
+      - name: Accept Android SDK licenses + install exact platform/build-tools
+        # android-actions/setup-android installs the base cmdline-tools but
+        # does NOT auto-accept every SDK license, and it does not always
+        # pre-install the exact compileSdk/targetSdk (36) + build-tools this
+        # project needs. The previous run hung here because sdkmanager was
+        # waiting on an interactive "Accept? (y/N)" prompt that never
+        # answers in CI. `yes |` auto-accepts all of them non-interactively.
+        run: |
+          yes | sdkmanager --licenses || true
+          sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
