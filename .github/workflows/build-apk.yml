@@ -1,0 +1,148 @@
+name: Build PropBillion Pulse APK
+
+# Why this workflow exists: the Claude Code cloud container that prepared
+# this repo cannot reach dl.google.com / maven.google.com / the Gradle
+# services host (outbound network is allowlisted and those hosts are not
+# on it), so an Android SDK + Android Gradle Plugin build cannot run there.
+# GitHub-hosted runners have full internet and the Android SDK
+# preinstalled, so the actual APK compile happens here instead.
+#
+# Produces:
+#   - app-debug.apk        (every push to main, and every PR) - installable
+#     immediately for testing, no signing required.
+#   - app-release.apk      (signed) - ONLY if you add the four secrets
+#     below in Settings -> Secrets and variables -> Actions. Without them
+#     this job still succeeds but skips the signed build and tells you so.
+#
+# Required secrets for a SIGNED release APK (create a keystore once with
+# `keytool -genkeypair -v -keystore pulse-release.jks -keyalg RSA -keysize 2048
+#  -validity 10000 -alias pulse`, then base64 it: `base64 -i pulse-release.jks`):
+#   ANDROID_KEYSTORE_BASE64   - base64 contents of your .jks file
+#   ANDROID_KEYSTORE_PASSWORD
+#   ANDROID_KEY_ALIAS
+#   ANDROID_KEY_PASSWORD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch: {}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Setup Android SDK (platform 36 + build-tools)
+        # github-hosted ubuntu-latest runners already ship a full Android
+        # SDK under ANDROID_SDK_ROOT/ANDROID_HOME - no action needed to
+        # install one. (android-actions/setup-android@v3 was tried here
+        # first and failed: it tries to install the legacy "tools" package,
+        # which Google removed from the SDK repository years ago, so that
+        # action is broken against the current repo regardless of this
+        # project.) We just accept licenses and make sure the exact
+        # platform/build-tools this project's variables.gradle asks for
+        # (compileSdk/targetSdk pinned back to 36 - the Capacitor 9 scaffold
+        # defaults to 37, but platform 37 isn't published in the SDK repo yet).
+        run: |
+          echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
+          yes | "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --licenses || true
+          "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" \
+            "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Install JS deps
+        run: npm install
+
+      - name: Copy web assets into Capacitor www/
+        run: |
+          mkdir -p www
+          cp index.html manifest.json favicon.ico *.png www/ 2>/dev/null || true
+
+      - name: Capacitor sync
+        run: npx cap sync android
+
+      - name: Grant execute to gradlew
+        run: chmod +x android/gradlew
+
+      - name: Build debug APK
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-debug
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Decode signing keystore (if configured)
+        id: keystore
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          # Note: "secrets" cannot be referenced directly in a step "if:"
+          # condition (GitHub Actions rejects the whole workflow file if you
+          # try - that was the original cause of this workflow failing to
+          # even start). Routing it through env + a shell check here is the
+          # supported pattern.
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > android/app/pulse-release.jks
+            echo "has_keystore=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_keystore=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build signed release APK
+        if: steps.keystore.outputs.has_keystore == 'true'
+        working-directory: android
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          ./gradlew assembleRelease --no-daemon \
+            -Pandroid.injected.signing.store.file=pulse-release.jks \
+            -Pandroid.injected.signing.store.password="$ANDROID_KEYSTORE_PASSWORD" \
+            -Pandroid.injected.signing.key.alias="$ANDROID_KEY_ALIAS" \
+            -Pandroid.injected.signing.key.password="$ANDROID_KEY_PASSWORD"
+
+      - name: Upload signed release APK
+        if: steps.keystore.outputs.has_keystore == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-release-signed
+          path: android/app/build/outputs/apk/release/app-release.apk
+
+      - name: Build signed release AAB (Play Store upload format)
+        if: steps.keystore.outputs.has_keystore == 'true'
+        working-directory: android
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          ./gradlew bundleRelease --no-daemon \
+            -Pandroid.injected.signing.store.file=pulse-release.jks \
+            -Pandroid.injected.signing.store.password="$ANDROID_KEYSTORE_PASSWORD" \
+            -Pandroid.injected.signing.key.alias="$ANDROID_KEY_ALIAS" \
+            -Pandroid.injected.signing.key.password="$ANDROID_KEY_PASSWORD"
+
+      - name: Upload signed release AAB
+        if: steps.keystore.outputs.has_keystore == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-release-bundle-aab
+          path: android/app/build/outputs/bundle/release/app-release.aab
+
+      - name: No signing secrets configured
+        if: steps.keystore.outputs.has_keystore != 'true'
+        run: echo "::warning::ANDROID_KEYSTORE_BASE64 secret not set - skipped signed release build. Only app-debug.apk was produced. Add the four signing secrets (see top of this file) to get a signed APK."
