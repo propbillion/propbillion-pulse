@@ -579,6 +579,7 @@ html[data-theme="crimson"][data-mode="dark"] .mon,html[data-theme="titanium"][da
 
   <div class="seg" style="margin-top:26px;">
     <button id="tabEmp" class="on" onclick="setLoginTab('emp')" data-i18n="tabEmployee">Employee</button>
+    <button id="tabTL" onclick="setLoginTab('tl')">Hierarchy</button>
     <button id="tabAdmin" onclick="setLoginTab('admin')" data-i18n="tabOwner">Management</button>
   </div>
 
@@ -2034,11 +2035,13 @@ function drawDonut(elId,pct){
 function setLoginTab(t){
   loginTab=t;
   $("tabEmp").classList.toggle("on",t==="emp");
+  $("tabTL").classList.toggle("on",t==="tl");
   $("tabAdmin").classList.toggle("on",t==="admin");
-  $("empLogin").classList.toggle("hide",t!=="emp");
+  $("empLogin").classList.toggle("hide",t==="admin");
   $("adminLogin").classList.toggle("hide",t!=="admin");
-  $("empHero").classList.toggle("hide",t!=="emp");
-  $("adminHero").classList.toggle("hide",t==="emp");
+  $("empHero").classList.toggle("hide",t==="admin");
+  $("adminHero").classList.toggle("hide",t!=="admin");
+  buildLoginRoster();
 }
 let loginSelectedId="",loginSelectedName="";
 async function buildLoginRoster(){
@@ -2047,12 +2050,14 @@ async function buildLoginRoster(){
   getEmployees().catch(()=>{}); // fire-and-forget: warms the local cache so the name picker never has to block on network
 }
 let _namePickerBusy=false;
+function loginRosterFilter(e){return loginTab==="tl"?!!e.isTeamLeader:!e.isTeamLeader;}
 function renderNamePickerRows(emps){
-  const list=emps.filter(e=>!e.disabled);
+  const list=emps.filter(e=>!e.disabled).filter(loginRosterFilter);
   const rows=list.map(e=>`<div class="ditem" style="cursor:pointer;" onclick='pickLoginName(${JSON.stringify(e.id)},${JSON.stringify(e.name)})'>
-      <div class="av" style="width:32px;height:32px;font-size:13px;">${initials(e.name)}</div><b>${escapeHtml(e.name)}</b>
+      <div class="av" style="width:32px;height:32px;font-size:13px;">${initials(e.name)}</div>
+      <div><b>${escapeHtml(e.name)}</b>${loginTab==="tl"?`<div class="sub" style="font-size:11px;">${escapeHtml(roleName(e.roleId))}</div>`:""}</div>
     </div>`).join("");
-  return rows||'<p class="sub">No employees yet.</p>';
+  return rows||(loginTab==="tl"?'<p class="sub">Koi hierarchy role abhi assign nahi hua.</p>':'<p class="sub">No employees yet.</p>');
 }
 function openNamePicker(){
   if(_namePickerBusy)return;
