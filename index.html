@@ -2651,7 +2651,51 @@ function openWhistleblower(){
     <div class="proofpick" id="wbFileBtn" onclick="pickWbFile()"><span>Add photo or video from gallery</span></div>
     <div id="wbFileName" class="sub" style="font-size:12px;padding:2px 4px 8px;"></div>
     <button class="bigbtn gold" onclick="submitWhistleblowerPulse()">Submit anonymously</button>
-    <p class="msub" style="margin-top:10px;">Poora, detailed Whistleblower form chahiye to PropBillion Voice website bhi use kar sakte hain - yahi database share hota hai.</p>`);
+    <p class="msub" style="margin-top:10px;">Poora, detailed Whistleblower form chahiye to PropBillion Voice website bhi use kar sakte hain - yahi database share hota hai.</p>
+    <div class="proofpick" onclick="openWbCheckStatus()" style="margin-top:10px;"><span>&#128172; Pehle se submit kiya hua report check karein / reply bhejein</span></div>`);
+}
+function openWbCheckStatus(){
+  closeDrawer();
+  openModal(`<div class="grab"></div><h3>&#128172; Check my report</h3>
+    <p class="msub">Jab aapne report submit kiya tha, ek code screen pe dikhaya gaya tha. Wahi code yahan daalein - ye code hi aapki anonymous identity hai, isse hi aapka report aur Management ka reply dikhega.</p>
+    <input id="wbCode" class="field" type="text" style="text-transform:uppercase;" placeholder="Apna code daalein (e.g. AB12CD34EF)" maxlength="12">
+    <button class="bigbtn" onclick="loadWbThread()">Check</button>
+    <div id="wbThreadBody" style="margin-top:14px;"></div>`);
+}
+async function loadWbThread(){
+  const codeEl=$("wbCode");const code=(codeEl?codeEl.value:"").trim().toUpperCase();
+  const body=$("wbThreadBody");
+  if(!code){toast("Code daalein");return;}
+  if(!sb){toast("Not available right now");return;}
+  body.innerHTML='<p class="sub">Loading...</p>';
+  try{
+    const hash=await hashPass(code);
+    const {data,error}=await sb.rpc("wb_get_thread",{p_return_code_hash:hash});
+    if(error)throw error;
+    if(!data||!data.length){body.innerHTML='<p class="sub">Is code se koi report nahi mila. Code dubara check karein.</p>';return;}
+    const r=data[0];
+    const thread=Array.isArray(r.thread)?r.thread:[];
+    const msgsHtml=thread.length?thread.map(m=>`
+      <div class="areq" style="margin-bottom:6px;${m.from==="owner"?"background:var(--brand2,#f0c24e22);":""}">
+        <b style="font-size:11px;text-transform:uppercase;color:var(--sub);">${m.from==="owner"?"Management":"Aap"}</b>
+        <p class="msg">${escapeHtml(m.text)}</p>
+        <div class="when" style="font-size:10px;color:var(--sub);">${new Date(m.at).toLocaleString("en-IN",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})}</div>
+      </div>`).join(""):'<p class="sub">Abhi tak koi reply nahi hai.</p>';
+    body.innerHTML=`${msgsHtml}
+      <textarea id="wbReplyMsg" class="field" rows="2" placeholder="Follow-up message likhein..." style="margin-top:10px;"></textarea>
+      <button class="bigbtn gold" onclick="sendWbReply('${hash}')">Bhejein</button>`;
+  }catch(e){body.innerHTML='<p class="sub">Abhi load nahi ho paya - internet check karke dobara try karein.</p>';}
+}
+async function sendWbReply(hash){
+  const el=$("wbReplyMsg");const text=(el?el.value:"").trim();
+  if(!text){toast("Kuch likhiye");return;}
+  try{
+    const {data,error}=await sb.rpc("wb_append_message",{p_return_code_hash:hash,p_text:text});
+    if(error)throw error;
+    if(!data){toast("Nahi bhej paaye - code check karein");return;}
+    toast("Bhej diya");
+    loadWbThread();
+  }catch(e){toast("Bhej nahi paaye - internet check karein");}
 }
 function openWbPolicy(){
   openModal(`<div class="grab"></div><h3>Whistleblower policy</h3>${ST("wbPolicy")}
@@ -2691,12 +2735,19 @@ async function submitWhistleblowerPulse(){
     anything_else_owner_should_know:q3||"(khaali chhoda gaya)",
     attachment_url:attachmentUrl||"(none)"
   };
+  const returnCode=genReturnCode();
   try{
-    const {error}=await sb.from("whistleblower_feedback").insert([{answers}]);
+    const hash=await hashPass(returnCode);
+    const {error}=await sb.rpc("wb_submit",{p_answers:answers,p_return_code_hash:hash});
     if(error)throw error;
-    wbFile=null;closeModal();toast("Submitted anonymously. Shukriya.");
+    wbFile=null;
+    openModal(`<div class="grab"></div><h3>&#9989; Submitted anonymously</h3>
+      <p class="msub">Shukriya. Ye code SAVE kar lijiye - isi se aap baad mein apna report check kar sakte hain aur Management ka reply dekh sakte hain. Ye code kahin bhi stored nahi hai, agar bhool gaye to ye report wapas access nahi ho payega.</p>
+      <div class="field" style="text-align:center;font-size:22px;font-weight:800;letter-spacing:2px;user-select:all;">${returnCode}</div>
+      <button class="bigbtn gold" style="margin-top:14px;" onclick="closeModal()">Theek hai, save kar liya</button>`);
   }catch(e){toast("Submission failed - internet check karke dobara try karein.");}
 }
+function genReturnCode(){const a="ABCDEFGHJKMNPQRSTUVWXYZ23456789";let s="";for(let i=0;i<10;i++)s+=a[Math.floor(Math.random()*a.length)];return s;}
 
 function openSiteRequest(){
   closeSheet();
@@ -2987,9 +3038,35 @@ async function renderWb(){
     list.innerHTML=data.map(r=>{
       const when=new Date(r.submitted_at).toLocaleString("en-IN",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"});
       const qas=Object.entries(r.answers||{}).map(([k,v])=>`<div class="qa" style="margin-bottom:8px;"><b style="display:block;font-size:11px;color:var(--sub);text-transform:uppercase;">${escapeHtml(k.replace(/_/g," "))}</b>${escapeHtml(String(v))}</div>`).join("");
-      return `<div class="areq">${qas}<div class="when" style="margin-top:6px;color:var(--sub);font-size:11px;">${when}</div></div>`;
+      const thread=Array.isArray(r.thread)?r.thread:[];
+      const canReply=!!r.return_code_hash;
+      const threadHtml=thread.length?thread.map(m=>`
+        <div style="margin:4px 0;padding:8px 10px;border-radius:10px;background:${m.from==="owner"?"var(--brand,#F0C24E)22":"var(--line2,#0001)"};">
+          <b style="font-size:10px;text-transform:uppercase;color:var(--sub);">${m.from==="owner"?"Aapka reply":"Reporter"}</b>
+          <p class="msg" style="margin:2px 0 0;">${escapeHtml(m.text)}</p>
+        </div>`).join(""):"";
+      const replyHtml=canReply?`
+        <div style="margin-top:8px;">
+          ${threadHtml}
+          <textarea id="wbReply_${r.id}" class="field" rows="2" placeholder="Reply bhejein (reporter ko agli baar code se dikhega)..." style="margin-top:6px;"></textarea>
+          <button class="bigbtn ghost" style="margin-top:6px;" onclick="sendWbOwnerReply('${r.id}')">Reply bhejein</button>
+        </div>`:(thread.length?threadHtml:'<p class="sub" style="font-size:11px;">Reply ka option nahi hai - ye purane report hai (return code ke bina submit hua tha).</p>');
+      return `<div class="areq">${qas}<div class="when" style="margin-top:6px;color:var(--sub);font-size:11px;">${when}</div>${replyHtml}</div>`;
     }).join("");
   }catch(e){list.innerHTML='<p class="sub" style="padding:14px 0;">Could not load reports right now.</p>';}
+}
+async function sendWbOwnerReply(id){
+  const el=$("wbReply_"+id);const text=(el?el.value:"").trim();
+  if(!text){toast("Kuch likhiye");return;}
+  const ready=await ensureSbAdmin();
+  if(!ready||!sb){toast("Connect nahi ho paya");return;}
+  try{
+    const {data,error}=await sb.rpc("wb_owner_reply",{p_id:id,p_text:text});
+    if(error)throw error;
+    if(!data){toast("Reply save nahi hua");return;}
+    toast("Reply bhej diya");
+    renderWb();
+  }catch(e){toast("Reply nahi bhej paaye - internet check karein");}
 }
 async function refreshApprDot(){
   const reqs=await getRequests();const n=reqs.filter(r=>r.status==="pending").length;
