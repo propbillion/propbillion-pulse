@@ -73,6 +73,15 @@ create table if not exists pulse_usage (
 );
 create index if not exists pulse_usage_at_idx on pulse_usage(at desc);
 
+create table if not exists pulse_notifications (
+  id text primary key,
+  to_emp_id text,                 -- null = owner's inbox
+  created_at bigint,
+  data jsonb not null
+);
+create index if not exists pulse_notifications_to_idx on pulse_notifications(to_emp_id);
+create index if not exists pulse_notifications_created_idx on pulse_notifications(created_at desc);
+
 -- RLS: enable on every table, allow any authenticated session (the
 -- shared owner login) full access. Anonymous (anon key with no signed-in
 -- session) gets nothing.
@@ -83,6 +92,7 @@ alter table pulse_meta       enable row level security;
 alter table pulse_live       enable row level security;
 alter table pulse_recyclebin enable row level security;
 alter table pulse_usage      enable row level security;
+alter table pulse_notifications enable row level security;
 
 do $$
 declare
@@ -90,7 +100,8 @@ declare
 begin
   for t in select unnest(array[
     'pulse_employees','pulse_attendance','pulse_requests',
-    'pulse_meta','pulse_live','pulse_recyclebin','pulse_usage'
+    'pulse_meta','pulse_live','pulse_recyclebin','pulse_usage',
+    'pulse_notifications'
   ])
   loop
     execute format('drop policy if exists "authenticated_full_access" on %I;', t);

@@ -889,6 +889,12 @@ html[data-theme="crimson"][data-mode="dark"] .mon,html[data-theme="titanium"][da
       </div>
     </div>
 
+    <div class="dsec">Updates</div>
+    <div class="ditem" onclick="openSheet('notifications')">
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      <span>Notifications</span><span id="notifDot" style="display:none;width:7px;height:7px;border-radius:99px;background:var(--red);margin-left:6px;"></span> <span class="chev">&rsaquo;</span>
+    </div>
+
     <div class="dsec" data-i18n="secInformation">Information</div>
     <div class="ditem" onclick="openSheet('rules')">
       <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 12h6M9 16h6M9 8h6"/><rect x="4" y="3" width="16" height="18" rx="2"/></svg>
@@ -1072,7 +1078,9 @@ const LS={
   lang(){return localStorage.getItem("pb_lang_v1")||"en";},
   saveLang(l){localStorage.setItem("pb_lang_v1",l);},
   bin(){try{return JSON.parse(localStorage.getItem("pb_bin_v1")||"[]");}catch{return[];}},
-  saveBin(b){localStorage.setItem("pb_bin_v1",JSON.stringify(b));}
+  saveBin(b){localStorage.setItem("pb_bin_v1",JSON.stringify(b));},
+  notifs(){try{return JSON.parse(localStorage.getItem("pb_notifs_v1")||"[]");}catch{return[];}},
+  saveNotifs(n){localStorage.setItem("pb_notifs_v1",JSON.stringify(n));}
 };
 
 let me=null, isAdmin=false, today=null, loginTab="emp";
@@ -1145,10 +1153,14 @@ async function getRecord(empId,dk=todayKey()){
 async function putRecord(rec){
   rec.updatedAt=Date.now();
   const a=LS.att();const i=a.findIndex(r=>r.empId===rec.empId&&r.date===rec.date);
+  const old=i>=0?a[i]:null;
   if(i>=0)a[i]=rec;else a.push(rec);LS.saveAtt(a);
   const id=recId(rec.empId,rec.date);
   const ok=await sbUpsert("pulse_attendance",{id,emp_id:rec.empId,date:rec.date,data:rec,updated_at:new Date().toISOString()});
   if(!ok&&SB_ON)enqueueSync("attendance",id,rec);
+  if(rec.inStatus==="late"&&(!old||old.inStatus!=="late")){
+    notifyRecipientsFor(rec.empId,"late_punch","Late punch-in",(rec.name||"Employee")+" punched in LATE today.",id);
+  }
 }
 async function deleteRecordsFor(empId){
   await sbDeleteWhere("pulse_attendance","emp_id",empId);
@@ -1173,11 +1185,70 @@ async function getRequests(){
 }
 async function putRequest(req){
   const a=LS.reqs();const i=a.findIndex(r=>r.id===req.id);
+  const old=i>=0?a[i]:null;
   if(i>=0)a[i]=req;else a.push(req);LS.saveReqs(a);
   const ok=await sbUpsert("pulse_requests",{id:req.id,emp_id:req.empId,created_at:req.createdAt||Date.now(),data:req,updated_at:new Date().toISOString()});
   if(!ok&&SB_ON)enqueueSync("request",req.id,req);
+  if(req.kind!=="booking"){
+    const label=(typeof KIND_LABEL!=="undefined"&&KIND_LABEL[req.kind])||req.kind;
+    if(!old&&req.status==="pending"){
+      notifyRecipientsFor(req.empId,"req_new","New request: "+label,(req.empName||"Employee")+" raised a "+label+" request.",req.id);
+    }else if(old&&old.status==="pending"&&req.status!==old.status){
+      notifyRecipientsFor(req.empId,"req_decided",label+" "+req.status,"Your "+label+" request was "+req.status+(req.decisionNote?(" - "+req.decisionNote):"")+".",req.id);
+    }
+  }
 }
 async function myRequests(empId){return (await getRequests()).filter(r=>r.empId===empId);}
+
+/* ---------- data: notifications ----------
+   Every notification row belongs to exactly one inbox: toEmpId=null is
+   the owner's inbox, toEmpId=<id> is that employee/Team Leader's inbox.
+   Recipients for any event = {owner, the employee involved, Team
+   Leaders who share a site with that employee} minus whoever performed
+   the action - so nobody gets pinged about their own move, and the
+   owner specifically never gets notified of their own changes. */
+function actorId(){return isAdmin?"owner":(me?me.id:null);}
+async function teamLeadersFor(empId){
+  const emps=await getEmployees();const emp=emps.find(x=>x.id===empId);
+  const siteIds=(emp&&emp.siteIds)||[];if(!siteIds.length)return [];
+  return emps.filter(x=>x.isTeamLeader&&x.id!==empId&&x.siteIds&&x.siteIds.some(s=>siteIds.includes(s)));
+}
+async function pushNotification(toEmpId,kind,title,body,relatedId){
+  const id="ntf_"+Date.now()+"_"+Math.random().toString(36).slice(2,8);
+  const row={id,toEmpId:toEmpId||null,kind,title,body,relatedId:relatedId||null,createdAt:Date.now(),readAt:null};
+  const all=LS.notifs();all.push(row);LS.saveNotifs(all);
+  await sbUpsert("pulse_notifications",{id,to_emp_id:toEmpId||null,created_at:row.createdAt,data:row});
+}
+async function notifyRecipientsFor(empId,kind,title,body,relatedId){
+  const actor=actorId();
+  const recipients=new Set(["owner"]);
+  if(empId)recipients.add(empId);
+  if(empId)(await teamLeadersFor(empId)).forEach(t=>recipients.add(t.id));
+  recipients.delete(actor);
+  for(const r of recipients)await pushNotification(r==="owner"?null:r,kind,title,body,relatedId);
+}
+async function getNotifications(){
+  const who=isAdmin?null:(me?me.id:null);
+  const a=await sbGetAll("pulse_notifications");
+  const list=a!==undefined?a:LS.notifs();
+  if(a!==undefined)LS.saveNotifs(list);
+  return list.filter(n=>(n.toEmpId||null)===who).sort((x,y)=>y.createdAt-x.createdAt);
+}
+async function markAllNotifRead(){
+  const list=await getNotifications();const unread=list.filter(n=>!n.readAt);
+  const all=LS.notifs();
+  for(const n of unread){
+    n.readAt=Date.now();
+    const i=all.findIndex(x=>x.id===n.id);if(i>=0)all[i]=n;
+    await sbUpsert("pulse_notifications",{id:n.id,to_emp_id:n.toEmpId||null,created_at:n.createdAt,data:n});
+  }
+  LS.saveNotifs(all);
+  refreshNotifDot();
+}
+async function refreshNotifDot(){
+  const list=await getNotifications();const n=list.filter(x=>!x.readAt).length;
+  const d=$("notifDot");if(d)d.style.display=n===0?"none":"inline-block";
+}
 
 /* ---------- data: live location ---------- */
 async function pingLive(empId,name,geo){
@@ -2080,7 +2151,7 @@ async function enterEmpApp(){
   await renderEmp();
   startLivePing();
   startUsageSession();installGuards();applyLanguage(LS.lang());renderThemeChooser();applyDailyAccent();trackScreen("employee_home");
-  flushSyncQueue();
+  flushSyncQueue();refreshNotifDot();
   window.scrollTo(0,0);
 }
 async function enterAdminApp(){
@@ -2089,7 +2160,7 @@ async function enterAdminApp(){
   $("drawerName").textContent="Management Console";$("drawerRole").textContent="Full admin access";
   $("drawer").classList.add("admin-dh");
   hideEl("drawerEmpItems");show("ditemHelp");
-  adminTab("today");refreshApprDot();
+  adminTab("today");refreshApprDot();refreshNotifDot();
   startUsageSession();installGuards();renderThemeChooser();
   window.scrollTo(0,0);
 }
@@ -4286,6 +4357,21 @@ async function toggleLeaderPerm(id,key,val){
   toast(val?"Permission ON":"Permission OFF");
 }
 const SHEETS={
+  notifications: async()=>{
+    const list=await getNotifications();
+    await markAllNotifRead();
+    if(!list.length)return {title:"Notifications",html:'<p class="sub">Koi notification nahi hai abhi.</p>'};
+    const rows=list.map(n=>{
+      const dt=new Date(n.createdAt);
+      const when=dt.toLocaleDateString("en-IN",{day:"numeric",month:"short"})+", "+fmtTime(n.createdAt);
+      return `<div class="card" style="padding:12px 14px;margin-bottom:8px;${n.readAt?"":"border-color:var(--brand);"}">
+        <b style="font-size:13.5px;">${escapeHtml(n.title)}</b>
+        <p class="sub" style="font-size:12.5px;margin:4px 0 0;">${escapeHtml(n.body)}</p>
+        <p class="sub" style="font-size:11px;margin-top:6px;">${when}</p>
+      </div>`;
+    }).join("");
+    return {title:"Notifications",html:`<div class="prose">${rows}</div>`};
+  },
   myteam: async()=>{
     if(!me||!me.isTeamLeader)return {title:"My Team",html:'<p class="sub">Not available.</p>'};
     const perms=me.leaderPerms||{};
