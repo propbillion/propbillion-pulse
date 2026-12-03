@@ -122,6 +122,27 @@ jobs:
           name: app-release-signed
           path: android/app/build/outputs/apk/release/app-release.apk
 
+      - name: Build signed release AAB (Play Store upload format)
+        if: steps.keystore.outputs.has_keystore == 'true'
+        working-directory: android
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          ./gradlew bundleRelease --no-daemon \
+            -Pandroid.injected.signing.store.file=pulse-release.jks \
+            -Pandroid.injected.signing.store.password="$ANDROID_KEYSTORE_PASSWORD" \
+            -Pandroid.injected.signing.key.alias="$ANDROID_KEY_ALIAS" \
+            -Pandroid.injected.signing.key.password="$ANDROID_KEY_PASSWORD"
+
+      - name: Upload signed release AAB
+        if: steps.keystore.outputs.has_keystore == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-release-bundle-aab
+          path: android/app/build/outputs/bundle/release/app-release.aab
+
       - name: No signing secrets configured
         if: steps.keystore.outputs.has_keystore != 'true'
         run: echo "::warning::ANDROID_KEYSTORE_BASE64 secret not set - skipped signed release build. Only app-debug.apk was produced. Add the four signing secrets (see top of this file) to get a signed APK."
