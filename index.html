@@ -831,6 +831,13 @@ html[data-theme="crimson"][data-mode="dark"] .mon,html[data-theme="titanium"][da
         <div class="wb-txt"><b data-i18n="blowWhistle">Blow the Whistle</b><span data-i18n="blowWhistleSub">Anonymous - speak up, no names traced back to you</span></div>
         <span class="chev">&rsaquo;</span>
       </div>
+      <div id="ditemMyTeamWrap" class="hide">
+        <div class="dsec">My Team</div>
+        <div class="ditem" id="ditemMyTeam" onclick="openSheet('myteam')">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>My Team - today's attendance</span> <span class="chev">&rsaquo;</span>
+        </div>
+      </div>
       <div class="dsec" data-i18n="secSales">Sales</div>
       <div class="ditem" onclick="openBooking()">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2l2.4 7.4H22l-6 4.6 2.3 7.4L12 17l-6.3 4.4L8 14 2 9.4h7.6z"/></svg>
@@ -2063,6 +2070,7 @@ async function enterEmpApp(){
   $("drawer").classList.remove("admin-dh");
   show("drawerEmpItems");hideEl("ditemHelp");
   show("ditemHelp");
+  if(me.isTeamLeader)show("ditemMyTeamWrap");else hideEl("ditemMyTeamWrap");
   fillMotivation();startClock();
   today=await getRecord(me.id);
   if(today&&today.inTs&&!today.outTs&&today.inOffline){
@@ -3627,6 +3635,7 @@ async function renderPeople(){
     if(e.locked)flags.push('<span class="tag t-half">Locked</span>');
     if(!e.passHash)flags.push('<span class="tag t-blue">No password set</span>');
     if(isLive)flags.push('<span class="tag t-on">Live</span>');
+    if(e.isTeamLeader)flags.push('<span class="tag t-gold">Team Leader</span>');
     return `<div class="erow" onclick="managePerson('${e.id}')">
       <div class="av">${initials(e.name)}</div>
       <div class="nm"><b>${escapeHtml(e.name)}</b><span>${inr(e.salary||0)}/mo \u00b7 ${(allowedSitesFor(e).length||SITES.length)?(e.siteIds&&e.siteIds.length?e.siteIds.length+" site(s)":"all sites"):"no site"} ${flags.join(" ")}</span></div>
@@ -3666,6 +3675,7 @@ async function managePerson(empId){
       <button class="bigbtn ghost" onclick="adminResetPass('${e.id}')">Reset password (clear - employee sets new)</button>
       <button class="bigbtn ghost" onclick="toggleFlag('${e.id}','locked')">${e.locked?"Unlock":"Lock"} account</button>
       <button class="bigbtn ghost" onclick="toggleFlag('${e.id}','disabled')">${e.disabled?"Activate":"Disable"} account</button>
+      <button class="bigbtn ghost" onclick="toggleFlag('${e.id}','isTeamLeader')">${e.isTeamLeader?"Remove":"Make"} Team Leader</button>
     </div>
 
     <div class="sectit">Baseline (pre-load before going live)</div>
@@ -3728,9 +3738,12 @@ async function adminResetPass(id){
 async function toggleFlag(id,flag){
   const emps=await getEmployees();const e=emps.find(x=>x.id===id);
   const val=!e[flag];const patch={id};patch[flag]=val;
-  if(val)patch.sessionKill=Date.now();
+  if(val&&flag!=="isTeamLeader")patch.sessionKill=Date.now();
   await putEmployee(patch);
-  toast((flag==="locked"?(val?"Locked":"Unlocked"):(val?"Disabled":"Activated")));
+  const msg=flag==="locked"?(val?"Locked":"Unlocked")
+    :flag==="isTeamLeader"?(val?"Made Team Leader - they'll see a My Team view on their next login":"Removed Team Leader access")
+    :(val?"Disabled":"Activated");
+  toast(msg);
   renderPeople();managePerson(id);
 }
 async function saveBaseline(id){
@@ -4243,6 +4256,27 @@ const SHEET_HTML={
 function ST(key){const l=LS.lang();return (SHEET_HTML[key]&&(SHEET_HTML[key][l]||SHEET_HTML[key].en))||"";}
 
 const SHEETS={
+  myteam: async()=>{
+    if(!me||!me.isTeamLeader)return {title:"My Team",html:'<p class="sub">Not available.</p>'};
+    const mySites=(me.siteIds||[]).filter(Boolean);
+    if(!mySites.length)return {title:"My Team",html:'<p class="sub">Aapko abhi koi site assign nahi hui - management se site assign karwaein taaki team dikhe.</p>'};
+    const emps=await getEmployees();
+    const team=emps.filter(e=>e.id!==me.id&&e.siteIds&&e.siteIds.some(s=>mySites.includes(s)));
+    if(!team.length)return {title:"My Team",html:'<p class="sub">Aapki site(s) pe abhi koi aur employee assigned nahi hai.</p>'};
+    const recs=await dayRoster();const byId={};recs.forEach(r=>byId[r.empId]=r);
+    const live=await getLive();
+    const rows=team.map(e=>{
+      const r=byId[e.id];const v=dayVerdict(r);
+      const isLive=live[e.id]&&(Date.now()-live[e.id].at<5*60000);
+      const tagCls=v.tag==="ontime"?"t-on":v.tag==="late"?"t-late":v.tag==="half"?"t-half":"t-off";
+      const inT=r&&r.inTs?fmtTime(r.inTs):"-";
+      const outT=r&&r.outTs?fmtTime(r.outTs):(r&&r.inTs?"On shift":"-");
+      return `<div class="erow"><div class="av">${initials(e.name)}</div>
+        <div class="nm"><b>${escapeHtml(e.name)}</b><span>In ${inT} · Out ${outT}${isLive?' · <span class="tag t-on">Live</span>':""}</span></div>
+        <div class="amt"><span class="tag ${tagCls}">${v.label}</span></div></div>`;
+    }).join("");
+    return {title:"My Team - today",html:`<div class="prose"><p class="sub" style="margin-bottom:10px;">Aapki site(s) ke teammates ka aaj ka attendance (read-only).</p>${rows}</div>`};
+  },
   locations: async()=>{
     const sites=allowedSitesFor(me);
     const list=(sites.length?sites:SITES).map(s=>`
