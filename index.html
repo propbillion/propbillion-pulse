@@ -112,6 +112,33 @@ html[data-theme="crimson"][data-mode="dark"]{
   --shadow:0 1px 2px rgba(0,0,0,.5),0 10px 30px rgba(0,0,0,.55);
   --shadow2:0 14px 44px rgba(0,0,0,.65);
 }
+/* ---- VERDANT JADE ---- */
+html[data-theme="verdant"][data-mode="light"]{
+  --bg:#F3FBF7; --bg2:#FFFFFF; --card:#FFFFFF; --ink:#0C241A; --ink2:#2E4A3E; --sub:#6E8C7E;
+  --line:#DCF0E6; --line2:#C6E5D6; --field:#EAFAF2; --field2:#F8FEFB;
+  --brand:#0F9D73; --brand2:#0B7A59; --brand-bg:#DCF3E9;
+  --green:#34C759; --green2:#248A3D; --green-bg:#E5F8EA;
+  --amber:#FF9F0A; --amber2:#B26B00; --amber-bg:#FFF4E0;
+  --red:#FF3B30; --red2:#C72A20; --red-bg:#FFEBEA;
+  --violet:#5A8FD6; --violet-bg:#E4EDFB;
+  --gold:#0B7A59; --gold-bg:#DCF3E9;
+  --onBrand:#FFFFFF; --onAccent:#FFFFFF;
+  --shadow:0 1px 2px rgba(10,60,40,.06),0 8px 28px rgba(10,60,40,.10);
+  --shadow2:0 12px 40px rgba(10,60,40,.16);
+}
+html[data-theme="verdant"][data-mode="dark"]{
+  --bg:#0D1613; --bg2:#121D19; --card:#16211C; --ink:#EAF7F0; --ink2:#C3D9CC; --sub:#86A396;
+  --line:#243830; --line2:#31483E; --field:#16211C; --field2:#121D19;
+  --brand:#22C38E; --brand2:#139A6E; --brand-bg:#103226;
+  --green:#30D158; --green2:#30D158; --green-bg:#10301A;
+  --amber:#FFD60A; --amber2:#FFD60A; --amber-bg:#2E2A0B;
+  --red:#FF6961; --red2:#FF6961; --red-bg:#321411;
+  --violet:#5FE0C8; --violet-bg:#0F2E28;
+  --gold:#5FE0C8; --gold-bg:#0F2E28;
+  --onBrand:#071A12; --onAccent:#071A12;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px rgba(0,0,0,.5);
+  --shadow2:0 14px 44px rgba(0,0,0,.6);
+}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
 html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
   font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Segoe UI",Roboto,Inter,system-ui,sans-serif;
@@ -1437,13 +1464,15 @@ function scoreColor(p){return p>=85?"#34C759":p>=60?"#FF9F0A":"#FF3B30";}
 const THEMES=[
   {id:"mellow",  light:["#FFFEFB","#F0C24E","#C99A2E","#2E2712"], dark:["#17140C","#F0C24E","#C99A2E","#F5EFDD"]},
   {id:"titanium",light:["#F5F7FA","#1CA0E0","#0E4C6B","#12181C"], dark:["#121316","#29B6F6","#5FE0C8","#F2F3F5"]},
-  {id:"crimson", light:["#FBF3F0","#C8102E","#B9860F","#241012"], dark:["#0B0B0C","#C8102E","#FFC300","#F2EFE9"]}
+  {id:"crimson", light:["#FBF3F0","#C8102E","#B9860F","#241012"], dark:["#0B0B0C","#C8102E","#FFC300","#F2EFE9"]},
+  {id:"verdant", light:["#F3FBF7","#0F9D73","#0B7A59","#0C241A"], dark:["#0D1613","#22C38E","#139A6E","#EAF7F0"]}
 ];
 const MODES=[{id:"light",labelKey:"modeLight"},{id:"dark",labelKey:"modeDark"}];
 const THEME_META_COLOR={
   mellow_light:"#F0C24E", mellow_dark:"#17140C",
   titanium_light:"#1CA0E0", titanium_dark:"#0B1418",
-  crimson_light:"#C8102E", crimson_dark:"#0B0B0C"
+  crimson_light:"#C8102E", crimson_dark:"#0B0B0C",
+  verdant_light:"#0F9D73", verdant_dark:"#0D1613"
 };
 function applyTheme(id,mode){
   if(!THEMES.find(t=>t.id===id))id="mellow";
@@ -1553,6 +1582,7 @@ const LANG={
     themeName_mellow:"Mellow Yellow", themeMood_mellow:"Soft buttercream & white",
     themeName_titanium:"Titanium Electric", themeMood_titanium:"Technical & modern",
     themeName_crimson:"Crimson Aurum", themeMood_crimson:"Bold carbon & red",
+    themeName_verdant:"Verdant Jade", themeMood_verdant:"Fresh jade & mint",
     modeLight:"Morning", modeDark:"Evening", modeApplied:"{mode} mode on",
     sheetRulesTitle:"Rules & Regulations", sheetSelfieTitle:"Selfie rules",
     sheetHelpTitle:"Data & help desk", sheetAboutTitle:"About PropBillion"
@@ -1617,6 +1647,7 @@ const LANG={
     themeName_mellow:"Mellow Yellow", themeMood_mellow:"Halka buttercream aur white",
     themeName_titanium:"Titanium Electric", themeMood_titanium:"Technical aur modern",
     themeName_crimson:"Crimson Aurum", themeMood_crimson:"Bold carbon aur red",
+    themeName_verdant:"Verdant Jade", themeMood_verdant:"Taaza jade aur mint",
     modeLight:"Morning", modeDark:"Evening", modeApplied:"{mode} mode on ho gaya",
     sheetRulesTitle:"Rules & Regulations", sheetSelfieTitle:"Selfie ke niyam",
     sheetHelpTitle:"Data & help desk", sheetAboutTitle:"PropBillion ke baare mein"
@@ -1681,6 +1712,7 @@ const LANG={
     themeName_mellow:"Mellow Yellow", themeMood_mellow:"Halka buttercream aani white",
     themeName_titanium:"Titanium Electric", themeMood_titanium:"Technical aani modern",
     themeName_crimson:"Crimson Aurum", themeMood_crimson:"Bold carbon aani red",
+    themeName_verdant:"Verdant Jade", themeMood_verdant:"Taja jade aani mint",
     modeLight:"Morning", modeDark:"Evening", modeApplied:"{mode} mode chalu zhala",
     sheetRulesTitle:"Rules & Regulations", sheetSelfieTitle:"Selfie che niyam",
     sheetHelpTitle:"Data & help desk", sheetAboutTitle:"PropBillion baddal"
