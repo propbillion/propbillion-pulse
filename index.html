@@ -795,6 +795,22 @@ html[data-theme="crimson"][data-mode="dark"] .mon,html[data-theme="titanium"][da
       <div class="card" style="padding:6px 16px;"><div id="siteList"></div></div>
       <button class="bigbtn ghost" style="margin-top:12px;" onclick="openAddSite()">Add work site</button>
 
+      <div class="sectit">Notifications - master switch (sab default OFF)</div>
+      <div class="card" style="padding:14px 16px;">
+        <p class="sub" style="font-size:12.5px;margin-bottom:10px;">Jo tick karoge usi cheez ka notification kisiko bhi jayega - owner, Team Leader, employee sabko. Baaki chup rahega. Kisiko bhi bina tumhari marzi notification access nahi milega.</p>
+        <div id="notifKindList"></div>
+      </div>
+
+      <div class="sectit">Hierarchy / roles</div>
+      <div class="card" style="padding:14px 16px;">
+        <p class="sub" style="font-size:12.5px;margin-bottom:10px;">"Team Leader" built-in hai. Naya role (jaise Zone Head, Supervisor) yahan add karo, phir People &rarr; us employee ko open karke role select kar do.</p>
+        <div id="roleList"></div>
+        <div style="display:flex;gap:8px;margin-top:10px;">
+          <input id="newRoleName" class="field" placeholder="Role name, e.g. Zone Head">
+          <button class="bigbtn ghost" style="width:auto;padding:0 16px;" onclick="addCustomRole()">Add</button>
+        </div>
+      </div>
+
       <button class="bigbtn" style="margin-top:20px;" onclick="saveSetup()">Save all settings</button>
 
       <div class="sectit">Recycle bin</div>
@@ -1110,14 +1126,21 @@ let RULES={
   shiftMinutes:510
 };
 let SITES=(CONFIG.SITES||[]).slice();
+/* Owner's master notification switches - every kind starts OFF; nothing
+   fires org-wide until the owner ticks it in Setup. Keyed by the same
+   categories as LEADER_PERMS (see kindToLeaderPerm). */
+let NOTIF_KINDS_ON={};
+/* Owner-defined hierarchy beyond the built-in "Team Leader" - each a
+   {id,name} the owner can assign to an employee alongside leaderPerms. */
+let CUSTOM_ROLES=[];
 
 async function loadConfig(){
   const d=await sbGetOne("pulse_meta","config");
-  if(d!==undefined){if(d){if(d.rules)RULES={...RULES,...d.rules};if(d.sites)SITES=d.sites;LS.saveCfg(d);}return;}
-  const c=LS.cfg();if(c){if(c.rules)RULES={...RULES,...c.rules};if(c.sites)SITES=c.sites;}
+  if(d!==undefined){if(d){if(d.rules)RULES={...RULES,...d.rules};if(d.sites)SITES=d.sites;NOTIF_KINDS_ON=d.notifKinds||{};CUSTOM_ROLES=d.customRoles||[];LS.saveCfg(d);}return;}
+  const c=LS.cfg();if(c){if(c.rules)RULES={...RULES,...c.rules};if(c.sites)SITES=c.sites;NOTIF_KINDS_ON=c.notifKinds||{};CUSTOM_ROLES=c.customRoles||[];}
 }
 async function saveConfig(){
-  const payload={rules:RULES,sites:SITES};
+  const payload={rules:RULES,sites:SITES,notifKinds:NOTIF_KINDS_ON,customRoles:CUSTOM_ROLES};
   LS.saveCfg(payload);
   await sbUpsert("pulse_meta",{id:"config",data:payload,updated_at:new Date().toISOString()});
 }
@@ -1191,10 +1214,11 @@ async function putRequest(req){
   if(!ok&&SB_ON)enqueueSync("request",req.id,req);
   if(req.kind!=="booking"){
     const label=(typeof KIND_LABEL!=="undefined"&&KIND_LABEL[req.kind])||req.kind;
+    const cat=typeof kindToLeaderPerm!=="undefined"?kindToLeaderPerm(req.kind):"general";
     if(!old&&req.status==="pending"){
-      notifyRecipientsFor(req.empId,"req_new","New request: "+label,(req.empName||"Employee")+" raised a "+label+" request.",req.id);
+      notifyRecipientsFor(req.empId,"req_new","New request: "+label,(req.empName||"Employee")+" raised a "+label+" request.",req.id,cat);
     }else if(old&&old.status==="pending"&&req.status!==old.status){
-      notifyRecipientsFor(req.empId,"req_decided",label+" "+req.status,"Your "+label+" request was "+req.status+(req.decisionNote?(" - "+req.decisionNote):"")+".",req.id);
+      notifyRecipientsFor(req.empId,"req_decided",label+" "+req.status,"Your "+label+" request was "+req.status+(req.decisionNote?(" - "+req.decisionNote):"")+".",req.id,cat);
     }
   }
 }
@@ -1219,13 +1243,26 @@ async function pushNotification(toEmpId,kind,title,body,relatedId){
   const all=LS.notifs();all.push(row);LS.saveNotifs(all);
   await sbUpsert("pulse_notifications",{id,to_emp_id:toEmpId||null,created_at:row.createdAt,data:row});
 }
-async function notifyRecipientsFor(empId,kind,title,body,relatedId){
+async function notifyRecipientsFor(empId,kind,title,body,relatedId,category){
+  const cat=category||(kind==="late_punch"?"attendance":"general");
+  if(!NOTIF_KINDS_ON[cat])return; // owner hasn't turned this notification kind on - nothing fires, for anyone
   const actor=actorId();
   const recipients=new Set(["owner"]);
   if(empId)recipients.add(empId);
-  if(empId)(await teamLeadersFor(empId)).forEach(t=>recipients.add(t.id));
+  let tls=[];
+  if(empId){tls=await teamLeadersFor(empId);tls.forEach(t=>recipients.add(t.id));}
   recipients.delete(actor);
-  for(const r of recipients)await pushNotification(r==="owner"?null:r,kind,title,body,relatedId);
+  for(const r of recipients){
+    if(r!=="owner"&&r!==empId){
+      // this recipient is a Team Leader (or other role) - honor their own on/off
+      // preference, but only if the owner actually delegated that control to them
+      const tl=tls.find(t=>t.id===r);
+      const ctrl=tl&&tl.notifCtrl&&tl.notifCtrl[cat];
+      const pref=tl&&tl.leaderNotifOn&&tl.leaderNotifOn[cat];
+      if(ctrl&&pref===false)continue;
+    }
+    await pushNotification(r==="owner"?null:r,kind,title,body,relatedId);
+  }
 }
 async function getNotifications(){
   const who=isAdmin?null:(me?me.id:null);
@@ -3707,7 +3744,7 @@ async function renderPeople(){
     if(e.locked)flags.push('<span class="tag t-half">Locked</span>');
     if(!e.passHash)flags.push('<span class="tag t-blue">No password set</span>');
     if(isLive)flags.push('<span class="tag t-on">Live</span>');
-    if(e.isTeamLeader)flags.push('<span class="tag t-gold">Team Leader</span>');
+    if(e.isTeamLeader)flags.push('<span class="tag t-gold">'+escapeHtml(roleName(e.roleId))+'</span>');
     return `<div class="erow" onclick="managePerson('${e.id}')">
       <div class="av">${initials(e.name)}</div>
       <div class="nm"><b>${escapeHtml(e.name)}</b><span>${inr(e.salary||0)}/mo \u00b7 ${(allowedSitesFor(e).length||SITES.length)?(e.siteIds&&e.siteIds.length?e.siteIds.length+" site(s)":"all sites"):"no site"} ${flags.join(" ")}</span></div>
@@ -3747,13 +3784,27 @@ async function managePerson(empId){
       <button class="bigbtn ghost" onclick="adminResetPass('${e.id}')">Reset password (clear - employee sets new)</button>
       <button class="bigbtn ghost" onclick="toggleFlag('${e.id}','locked')">${e.locked?"Unlock":"Lock"} account</button>
       <button class="bigbtn ghost" onclick="toggleFlag('${e.id}','disabled')">${e.disabled?"Activate":"Disable"} account</button>
-      <button class="bigbtn ghost" onclick="toggleFlag('${e.id}','isTeamLeader')">${e.isTeamLeader?"Remove":"Make"} Team Leader</button>
+      <button class="bigbtn ghost" onclick="toggleFlag('${e.id}','isTeamLeader')">${e.isTeamLeader?"Remove leadership role":"Give a leadership role"}</button>
     </div>
     ${e.isTeamLeader?`
-    <div class="sectit">Team Leader permissions (sab default OFF)</div>
+    <div class="sectit">Role name (hierarchy)</div>
     <div class="card" style="padding:14px 16px;">
-      <p class="sub" style="font-size:12.5px;margin-bottom:10px;">Jo tick karoge wahi is Team Leader ko dikhega/milega. Baaki sab chupa rahega.</p>
-      ${LEADER_PERMS.map(p=>`<label class="ckrow"><input type="checkbox" onchange="toggleLeaderPerm('${e.id}','${p.key}',this.checked)" ${(e.leaderPerms||{})[p.key]?"checked":""}> ${escapeHtml(p.label)}</label>`).join("")}
+      <p class="sub" style="font-size:12.5px;margin-bottom:10px;">Naya role banane ke liye Setup &rarr; Hierarchy / roles mein jaake naam add karo, yahan select ho jayega.</p>
+      <select id="mp_role" class="field" onchange="setEmpRole('${e.id}',this.value)">
+        <option value="tl" ${(!e.roleId||e.roleId==="tl")?"selected":""}>Team Leader</option>
+        ${CUSTOM_ROLES.map(r=>`<option value="${r.id}" ${e.roleId===r.id?"selected":""}>${escapeHtml(r.name)}</option>`).join("")}
+      </select>
+    </div>
+    <div class="sectit">Permissions (sab default OFF)</div>
+    <div class="card" style="padding:14px 16px;">
+      <p class="sub" style="font-size:12.5px;margin-bottom:12px;">Left column = isko ye dikhega/milega. Right column = isko ispar notification on/off karne ka access milega (sirf un notifications ke liye jo tumne Setup mein ON ki hain).</p>
+      ${LEADER_PERMS.map(p=>`<div class="ruler" style="align-items:center;">
+        <span style="font-size:12.5px;">${escapeHtml(p.label)}</span>
+        <span style="display:flex;gap:14px;">
+          <label class="ckrow" style="margin:0;"><input type="checkbox" onchange="toggleLeaderPerm('${e.id}','${p.key}',this.checked)" ${(e.leaderPerms||{})[p.key]?"checked":""}> Access</label>
+          <label class="ckrow" style="margin:0;"><input type="checkbox" onchange="toggleLeaderNotifCtrl('${e.id}','${p.key}',this.checked)" ${(e.notifCtrl||{})[p.key]?"checked":""}> Notif control</label>
+        </span>
+      </div>`).join("")}
     </div>`:""}
 
     <div class="sectit">Baseline (pre-load before going live)</div>
@@ -3979,6 +4030,17 @@ function renderSetup(){
   $("rkAutoOut").value=RULES.autoOutHour;
   $("rkShiftHrs").value=(RULES.shiftMinutes/60).toFixed(1);
   renderSites();
+  renderNotifKindList();
+  renderRoleList();
+}
+function renderNotifKindList(){
+  const el=$("notifKindList");if(!el)return;
+  el.innerHTML=LEADER_PERMS.map(p=>`<label class="ckrow"><input type="checkbox" onchange="toggleNotifKind('${p.key}',this.checked)" ${NOTIF_KINDS_ON[p.key]?"checked":""}> ${escapeHtml(p.label)}</label>`).join("");
+}
+async function toggleNotifKind(key,val){
+  NOTIF_KINDS_ON={...NOTIF_KINDS_ON,[key]:val};
+  await saveConfig();
+  toast(val?"Notification ON":"Notification OFF");
 }
 function renderSites(){
   $("siteList").innerHTML=SITES.map(s=>`
@@ -4356,6 +4418,43 @@ async function toggleLeaderPerm(id,key,val){
   await putEmployee({id,leaderPerms:perms});
   toast(val?"Permission ON":"Permission OFF");
 }
+async function toggleLeaderNotifCtrl(id,key,val){
+  const emps=await getEmployees();const e=emps.find(x=>x.id===id);if(!e)return;
+  const ctrl={...(e.notifCtrl||{}),[key]:val};
+  await putEmployee({id,notifCtrl:ctrl});
+  toast(val?"Notification control given":"Notification control removed");
+}
+async function setEmpRole(id,roleId){
+  await putEmployee({id,roleId});
+  toast("Role set");
+}
+async function toggleLeaderNotifOn(key,val){
+  if(!me)return;
+  const prefs={...(me.leaderNotifOn||{}),[key]:val};
+  await putEmployee({id:me.id,leaderNotifOn:prefs});
+  me.leaderNotifOn=prefs;
+  toast(val?"Notification ON for your team":"Notification OFF for your team");
+}
+function roleName(roleId){
+  if(!roleId||roleId==="tl")return "Team Leader";
+  const r=CUSTOM_ROLES.find(x=>x.id===roleId);return r?r.name:"Team Leader";
+}
+async function addCustomRole(){
+  const name=($("newRoleName").value||"").trim();if(!name)return;
+  CUSTOM_ROLES.push({id:"role_"+Date.now().toString(36),name});
+  await saveConfig();$("newRoleName").value="";renderRoleList();
+  toast("Role added");
+}
+async function removeCustomRole(id){
+  CUSTOM_ROLES=CUSTOM_ROLES.filter(r=>r.id!==id);
+  await saveConfig();renderRoleList();
+  toast("Role removed");
+}
+function renderRoleList(){
+  const el=$("roleList");if(!el)return;
+  el.innerHTML=CUSTOM_ROLES.length?CUSTOM_ROLES.map(r=>`<div class="bkrow" style="padding:6px 0;"><span>${escapeHtml(r.name)}</span><button class="bigbtn ghost" style="width:auto;padding:4px 12px;" onclick="removeCustomRole('${r.id}')">Remove</button></div>`).join("")
+    :'<p class="sub" style="font-size:12px;">Koi custom role nahi bana abhi - "Team Leader" hi available hai.</p>';
+}
 const SHEETS={
   notifications: async()=>{
     const list=await getNotifications();
@@ -4404,8 +4503,19 @@ const SHEETS={
       const reqs=(await getRequests()).filter(r=>r.status==="pending"&&teamIds.has(r.empId)&&approvalKeys.includes(kindToLeaderPerm(r.kind)));
       html+=`<div class="prose"><b style="font-size:12px;color:var(--sub);text-transform:uppercase;">Pending approvals</b><div style="margin-top:8px;">${reqs.length?reqs.map(r=>apprCard(r)).join(""):'<p class="sub">Koi pending request nahi hai.</p>'}</div></div>`;
     }
+    const ctrl=me.notifCtrl||{};
+    const ctrlKeys=LEADER_PERMS.map(p=>p.key).filter(k=>ctrl[k]&&NOTIF_KINDS_ON[k]);
+    if(ctrlKeys.length){
+      const pref=me.leaderNotifOn||{};
+      const rows=ctrlKeys.map(k=>{
+        const lbl=(LEADER_PERMS.find(p=>p.key===k)||{}).label||k;
+        const on=pref[k]!==false;
+        return `<label class="ckrow"><input type="checkbox" onchange="toggleLeaderNotifOn('${k}',this.checked)" ${on?"checked":""}> ${escapeHtml(lbl)} - notification apni team ke liye</label>`;
+      }).join("");
+      html+=`<div class="prose"><b style="font-size:12px;color:var(--sub);text-transform:uppercase;">Notification settings</b><div style="margin-top:8px;">${rows}</div></div>`;
+    }
     if(!html)html='<p class="sub">Management ne abhi aapke liye koi permission on nahi ki hai. Unse baat karein.</p>';
-    return {title:"My Team",html};
+    return {title:roleName(me.roleId)+" - My Team",html};
   },
   locations: async()=>{
     const sites=allowedSitesFor(me);
